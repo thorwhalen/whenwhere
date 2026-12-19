@@ -157,3 +157,39 @@ def test_cli_validate(tmp_path):
                         "--ref", "2026-12-19"], capture_output=True, text=True)
     out = json.loads(r.stdout)
     assert r.returncode == 1 and any(f["check"] == "open-during" for f in out)
+
+
+def test_unknown_param_is_an_error():
+    with pytest.raises(TypeError):
+        validate(trip(), max_kms=10)
+
+
+def test_router_km_is_reported():
+    def router(a, b, mode):
+        return {"optimistic": 1, "typical": 2, "km": 999}
+
+    legs = check_legs(trip(), router=router)
+    assert legs and all(f.evidence["km"] == 999 for f in legs)
+
+
+def _cli(*args):
+    r = subprocess.run([sys.executable, "-m", "whenwhere", *args],
+                       capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def test_cli_json_flag_anywhere_and_errors(tmp_path):
+    code, out = _cli("--json", "distance", "0,0", "0,1")
+    assert code == 0 and "km" in json.loads(out)
+    code, out = _cli("travel-time", "0,0", "0,1", "--mode", "teleport", "--json")
+    assert code == 2 and "teleport" in json.loads(out)["error"]
+
+
+def test_cli_params_and_checks(tmp_path):
+    p = tmp_path / "trip.json"
+    p.write_text(json.dumps(trip()))
+    code, out = _cli("validate", str(p), "--json", "--ref", "2026-12-19",
+                     "--checks", "times", "--params", '{"windows": {"museum": "11:00-12:00"}}')
+    assert code == 0 and {f["check"] for f in json.loads(out)} == {"plausible-time"}
+    code, out = _cli("validate", str(p), "--json", "--params", '{"max_kms": 1}')
+    assert code == 2

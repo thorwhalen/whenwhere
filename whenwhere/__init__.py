@@ -27,13 +27,12 @@ from whenwhere.base import (
 from whenwhere.dates import (
     allen,
     as_date,
-    day_heading,
     day_span,
     plausible_date,
     resolve_year,
-    shift_date,
     within_trip,
 )
+from whenwhere.headings import day_heading, shift_date
 from whenwhere.geo import (
     DFLT_MODES,
     Mode,

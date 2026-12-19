@@ -34,7 +34,13 @@ import inspect
 from collections.abc import Callable, Iterable, Mapping
 
 from whenwhere.base import ERROR, MET, UNKNOWN, VIOLATED, WARNING, Finding
-from whenwhere.dates import as_date, plausible_date, within_trip
+from whenwhere.dates import (
+    DFLT_MAX_FUTURE,
+    DFLT_MAX_PAST,
+    as_date,
+    plausible_date,
+    within_trip,
+)
 from whenwhere.geo import DFLT_MODES, estimate_minutes, has_coordinates, haversine_km
 from whenwhere.hours import DFLT_WINDOWS, as_minutes, open_during, plausible_time
 
@@ -101,11 +107,22 @@ def check_within_trip(it: Itinerary, *, severity: str = ERROR) -> list[Finding]:
     return out
 
 
-def check_plausible_dates(it: Itinerary, *, ref=None, **kwargs) -> list[Finding]:
+def check_plausible_dates(
+    it: Itinerary,
+    *,
+    ref=None,
+    max_past: dt.timedelta | None = DFLT_MAX_PAST,
+    max_future: dt.timedelta | None = DFLT_MAX_FUTURE,
+) -> list[Finding]:
     """The trip's own dates are not typos (a wrong year, a wrong century)."""
-    pd_kwargs = {k: v for k, v in kwargs.items() if k in ("max_past", "max_future")}
     return [
-        plausible_date(it[k], ref=ref, subject=f"trip {k}", **pd_kwargs)
+        plausible_date(
+            it[k],
+            ref=ref,
+            subject=f"trip {k}",
+            max_past=max_past,
+            max_future=max_future,
+        )  # fmt: skip
         for k in ("start", "end")
         if it.get(k)
     ]
@@ -265,9 +282,10 @@ def check_legs(
     for prev, nxt in zip(timed, timed[1:]):
         leave = _when(prev, "end") or _when(prev, "start")
         gap = (_when(nxt, "start") - leave).total_seconds() / 60
-        km = haversine_km(prev["place"], nxt["place"])
-        mode = nxt.get("mode") or ("walk" if km < walk_km else "car")
+        crow_km = haversine_km(prev["place"], nxt["place"])
+        mode = nxt.get("mode") or ("walk" if crow_km < walk_km else "car")
         est = route(prev["place"], nxt["place"], mode)
+        km = est.get("km", crow_km)  # a router's route length when it gives one
         subject = f"leg {prev.get('id', '?')} -> {nxt.get('id', '?')}"
         ev = {"mode": mode, "km": round(km, 1), "gap_min": round(gap),
               "optimistic_min": round(est["optimistic"]), "typical_min": round(est["typical"]),
@@ -288,6 +306,7 @@ def check_legs(
     return out
 
 
+#: The checks :func:`validate` runs by default, by name for the CLI.
 DFLT_CHECKS: tuple[Callable[..., list[Finding]], ...] = (
     check_within_trip,
     check_plausible_dates,
@@ -307,16 +326,26 @@ def validate(
 ) -> list[Finding]:
     """Run ``checks`` over itinerary ``it``; each check receives the ``params`` it names.
 
+    A parameter that no selected check takes raises ``TypeError`` (a typo never passes
+    silently). A parameter several checks name (``severity``, ``exempt_categories``) goes to
+    each of them.
+
     >>> it = {"start": "2028-10-06", "end": "2028-10-08", "items": [
     ...     {"id": "1", "date": "2028-10-07", "start": "02:00", "category": "museum"},
     ...     {"id": "2", "date": "2028-10-10", "start": "10:00", "category": "museum"}]}
     >>> [(f.check, f.subject) for f in validate(it, ref="2026-12-19") if not f.ok]
     [('within-trip', 'item 2'), ('plausible-time', 'item 1')]
     """
+    checks = list(checks)
+    accepted = {c: inspect.signature(c).parameters for c in checks}
+    unused = set(params) - {k for ps in accepted.values() for k in ps}
+    if unused:
+        raise TypeError(
+            f"no selected check takes {sorted(unused)}; "
+            f"checks: {[c.__name__ for c in checks]}"
+        )
     out: list[Finding] = []
     for check in checks:
-        accepted = inspect.signature(check).parameters
-        takes_all = any(p.kind is p.VAR_KEYWORD for p in accepted.values())
-        kw = params if takes_all else {k: v for k, v in params.items() if k in accepted}
+        kw = {k: v for k, v in params.items() if k in accepted[check]}
         out.extend(check(it, **kw))
     return out
