@@ -18,10 +18,13 @@ seam with a working default.
 
 ### Modules
 
-| [`base`](whenwhere.base.html.md#module-whenwhere.base)           | The one record every check returns: a `Finding`.                                                                            |
-|---------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
-| [`dates`](whenwhere.dates.html.md#module-whenwhere.dates)         | Dates: half-open intervals, Allen's relations, and the date checks.                                                         |
-| [`geo`](whenwhere.geo.html.md#module-whenwhere.geo)             | Places and distances, and travel time by mode.                                                                              |
-| [`headings`](whenwhere.headings.html.md#module-whenwhere.headings)   | Reading day headings in itinerary drafts: "Day 3", "Days 2-3: Hill country", "Tuesday, 14 March", "Mar 9-11", "2028-10-06". |
-| [`hours`](whenwhere.hours.html.md#module-whenwhere.hours)         | Times of day: plausible hours for a kind of activity, and opening hours.                                                    |
-| [`itinerary`](whenwhere.itinerary.html.md#module-whenwhere.itinerary) | Itinerary feasibility: run the date, time, place and travel checks over a whole trip.                                       |
+| [`base`](whenwhere.base.html.md#module-whenwhere.base)                    | The one record every check returns: a `Finding`.                                                                            |
+|------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| [`completeness`](whenwhere.completeness.html.md#whenwhere.completeness)(findings) | The share of items whose date was read rather than proposed (1.0 with no items).                                            |
+| [`dates`](whenwhere.dates.html.md#module-whenwhere.dates)                  | Dates: half-open intervals, Allen's relations, and the date checks.                                                         |
+| [`geo`](whenwhere.geo.html.md#module-whenwhere.geo)                      | Places and distances, and travel time by mode.                                                                              |
+| [`headings`](whenwhere.headings.html.md#module-whenwhere.headings)            | Reading day headings in itinerary drafts: "Day 3", "Days 2-3: Hill country", "Tuesday, 14 March", "Mar 9-11", "2028-10-06". |
+| [`hours`](whenwhere.hours.html.md#module-whenwhere.hours)                  | Times of day: plausible hours for a kind of activity, and opening hours.                                                    |
+| [`itinerary`](whenwhere.itinerary.html.md#module-whenwhere.itinerary)          | Itinerary feasibility: run the date, time, place and travel checks over a whole trip.                                       |
+| [`reading`](whenwhere.reading.html.md#module-whenwhere.reading)              | Reading a date written by a person, settled by the trip it belongs to.                                                      |
+| [`words`](whenwhere.words.html.md#module-whenwhere.words)                  | Month and weekday names in several languages, as numbers.                                                                   |

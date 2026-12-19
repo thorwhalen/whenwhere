@@ -1,0 +1,14 @@
+whenwhere.reading
+=================
+
+.. automodule:: whenwhere.reading
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      numeric_readings
+      read_date
+      weekday_dates
+   

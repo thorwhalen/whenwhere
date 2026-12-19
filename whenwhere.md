@@ -1,4 +1,4 @@
-> built 2026-12-19 11:57 UTC from 12db561 (master) · whenwhere 0.0.1. Details: build_info.json
+> built 2026-12-19 12:06 UTC from f459b9d (master) · whenwhere 0.0.2. Details: build_info.json
 
 # index.html.md
 
@@ -59,6 +59,19 @@ whenwhere heading "Tuesday, 14 March - Night train"
 
 `validate(trip, checks=..., **params)` runs them and passes each the parameters it names. A check is a plain function `(trip, **params) -> list[Finding]`, so adding your own is writing one function.
 
+## Reading dates as people write them
+
+```python
+from whenwhere import read_date, complete_dates
+
+read_date("07/05", start="2028-05-03", end="2028-05-12")["date"]   # 2028-05-07: the reading inside the trip
+read_date("05/07", start="2028-05-01", end="2028-07-31")["basis"]  # 'both readings fall inside the trip: ask'
+read_date("2 janvier", start="2028-12-29", end="2029-01-03")["date"]  # 2029-01-02 (the December-January turn)
+read_date("Thursday", start="2028-05-01", end="2028-05-07")["date"]   # 2028-05-04
+```
+
+Month and weekday names are read in English, German, French, Italian, Spanish and Portuguese (`month_number`, `weekday_number`). A numeric date is read both ways and the trip settles it; if both readings fit, nothing is chosen. `complete_dates(draft, start=..., end=...)` dates every line of a draft (its own date, its day number, “the next day”, its heading, else a proposed date flagged for a person) and `completeness(findings)` says what share was read rather than proposed.
+
 ## Estimates and seams
 
 Travel times are **estimates**: great-circle distance × a detour factor ÷ a speed, plus a fixed overhead per mode (`DFLT_MODES`). Each mode has an optimistic and a typical speed; a leg is *violated* only when even the optimistic time does not fit, and a *warning* when the typical time does not. For real routes or timetables pass `router=` (a function `(a, b, mode) -> {"optimistic", "typical", "km"}`).
@@ -104,13 +117,16 @@ seam with a working default.
 
 ### Modules
 
-| [`base`](_autosummary/whenwhere.base.html.md#module-whenwhere.base)           | The one record every check returns: a `Finding`.                                                                            |
-|---------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
-| [`dates`](_autosummary/whenwhere.dates.html.md#module-whenwhere.dates)         | Dates: half-open intervals, Allen's relations, and the date checks.                                                         |
-| [`geo`](_autosummary/whenwhere.geo.html.md#module-whenwhere.geo)             | Places and distances, and travel time by mode.                                                                              |
-| [`headings`](_autosummary/whenwhere.headings.html.md#module-whenwhere.headings)   | Reading day headings in itinerary drafts: "Day 3", "Days 2-3: Hill country", "Tuesday, 14 March", "Mar 9-11", "2028-10-06". |
-| [`hours`](_autosummary/whenwhere.hours.html.md#module-whenwhere.hours)         | Times of day: plausible hours for a kind of activity, and opening hours.                                                    |
-| [`itinerary`](_autosummary/whenwhere.itinerary.html.md#module-whenwhere.itinerary) | Itinerary feasibility: run the date, time, place and travel checks over a whole trip.                                       |
+| [`base`](_autosummary/whenwhere.base.html.md#module-whenwhere.base)                    | The one record every check returns: a `Finding`.                                                                            |
+|------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| [`completeness`](_autosummary/whenwhere.completeness.html.md#whenwhere.completeness)(findings) | The share of items whose date was read rather than proposed (1.0 with no items).                                            |
+| [`dates`](_autosummary/whenwhere.dates.html.md#module-whenwhere.dates)                  | Dates: half-open intervals, Allen's relations, and the date checks.                                                         |
+| [`geo`](_autosummary/whenwhere.geo.html.md#module-whenwhere.geo)                      | Places and distances, and travel time by mode.                                                                              |
+| [`headings`](_autosummary/whenwhere.headings.html.md#module-whenwhere.headings)            | Reading day headings in itinerary drafts: "Day 3", "Days 2-3: Hill country", "Tuesday, 14 March", "Mar 9-11", "2028-10-06". |
+| [`hours`](_autosummary/whenwhere.hours.html.md#module-whenwhere.hours)                  | Times of day: plausible hours for a kind of activity, and opening hours.                                                    |
+| [`itinerary`](_autosummary/whenwhere.itinerary.html.md#module-whenwhere.itinerary)          | Itinerary feasibility: run the date, time, place and travel checks over a whole trip.                                       |
+| [`reading`](_autosummary/whenwhere.reading.html.md#module-whenwhere.reading)              | Reading a date written by a person, settled by the trip it belongs to.                                                      |
+| [`words`](_autosummary/whenwhere.words.html.md#module-whenwhere.words)                  | Month and weekday names in several languages, as numbers.                                                                   |
 
 
 # _autosummary/whenwhere.base.html.md
@@ -172,6 +188,23 @@ The findings worth showing a person: violations, and optionally the unknowns.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
+
+
+# _autosummary/whenwhere.completeness.html.md
+
+# whenwhere.completeness
+
+### whenwhere.completeness(findings)
+
+The share of items whose date was read rather than proposed (1.0 with no items).
+
+```pycon
+>>> completeness([Finding("date-complete", "a", "met"), Finding("date-complete", "b", "unknown")])
+0.5
+```
+
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
 
 # _autosummary/whenwhere.dates.html.md
@@ -798,22 +831,222 @@ each of them.
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
 
 
+# _autosummary/whenwhere.reading.html.md
+
+# whenwhere.reading
+
+Reading a date written by a person, settled by the trip it belongs to.
+
+[`read_date()`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.read_date) reads ISO dates, numeric dates (`07/05`, `7.5.`, `7-5-28`), dates
+with a month name in English, German, French, Italian, Spanish or Portuguese (“7 May”,
+“May 7th”, “7. Mai”, “le 7 mai”, “7 de mayo”), with or without a weekday and a year, and
+weekday-only headings (“Tuesday”) anchored to the trip. It never guesses silently: it returns
+every reading, the one it chose (or `None`), and the basis of the choice:
+
+- a numeric date is read both ways (day first and month first); the reading inside the trip
+  wins; if both fit, nothing is chosen and the caller asks;
+- a missing year comes from the trip’s window, which handles a trip across the December to
+  January turn; with no window, from the reference date (`whenwhere.resolve_year()`);
+- a weekday that disagrees with the date is reported, not corrected.
+
+```pycon
+>>> r = read_date("07/05", start="2028-05-03", end="2028-05-12")
+>>> r["date"], r["readings"], r["basis"]
+(datetime.date(2028, 5, 7), ['2028-05-07', '2028-07-05'], 'the only reading inside the trip')
+>>> read_date("Jan 2", start="2028-12-28", end="2029-01-04")["date"]
+datetime.date(2029, 1, 2)
+>>> r = read_date("Mittwoch, 3. Mai", start="2028-05-01", end="2028-05-09")
+>>> r["date"], r["weekday_ok"]
+(datetime.date(2028, 5, 3), True)
+```
+
+### Functions
+
+| [`numeric_readings`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.numeric_readings)(text, \*[, order])                | The `(month, day, year or None)` readings of the first numeric date in `text`.      |
+|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| [`read_date`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.read_date)(text, \*[, start, end, ref, order, ...]) | Read the date in `text`: `{date, readings, basis, ambiguous, weekday, weekday_ok}`. |
+| [`weekday_dates`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.weekday_dates)(weekday, \*, start, end)             | The dates in `start`..\`\`end\`\` (inclusive) that fall on `weekday` (0 = Monday).  |
+
+### whenwhere.reading.numeric_readings(text, `*`, order=None)
+
+The `(month, day, year or None)` readings of the first numeric date in `text`.
+
+`order` is `"DMY"`, `"MDY"` or `None` (both).
+
+```pycon
+>>> numeric_readings("07/05"), numeric_readings("25.12.28"), numeric_readings("7/7")
+([(5, 7, None), (7, 5, None)], [(12, 25, 2028)], [(7, 7, None)])
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]]
+
+### whenwhere.reading.read_date(text, `*`, start=None, end=None, ref=None, order=None, after=None)
+
+Read the date in `text`: `{date, readings, basis, ambiguous, weekday, weekday_ok}`.
+
+`start`/`end` is the trip’s window, which settles numeric readings and missing years;
+`order` forces `"DMY"` or `"MDY"`; `after` anchors a weekday-only text to the
+first such weekday after that date (the day before it in the itinerary).
+
+```pycon
+>>> read_date("05/07", start="2028-05-01", end="2028-07-31")["basis"]
+'both readings fall inside the trip: ask'
+>>> read_date("le 14 juillet 2028")["date"]
+datetime.date(2028, 7, 14)
+>>> r = read_date("Friday", start="2028-05-01", end="2028-05-14", after="2028-05-06")
+>>> r["date"], r["basis"]
+(datetime.date(2028, 5, 12), 'the first Friday after 2028-05-06')
+>>> read_date("Monday 4 May 2028")["weekday_ok"]
+False
+>>> read_date("free day")["date"] is None
+True
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### whenwhere.reading.weekday_dates(weekday, `*`, start, end)
+
+The dates in `start`..\`\`end\`\` (inclusive) that fall on `weekday` (0 = Monday).
+
+```pycon
+>>> weekday_dates(1, start="2028-05-01", end="2028-05-14")
+[datetime.date(2028, 5, 2), datetime.date(2028, 5, 9)]
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`date`](https://docs.python.org/3/library/datetime.html#datetime.date)]
+
+
+# _autosummary/whenwhere.words.html.md
+
+# whenwhere.words
+
+Month and weekday names in several languages, as numbers.
+
+[`month_number()`](_autosummary/whenwhere.words.html.md#whenwhere.words.month_number) and [`weekday_number()`](_autosummary/whenwhere.words.html.md#whenwhere.words.weekday_number) read full names and the usual abbreviations
+(with or without a final dot) in English, German, French, Italian, Spanish and Portuguese,
+ignoring case and accents. A word that means two different things across the supported
+languages is not guessed: it returns `None` (see [`ambiguous_words()`](_autosummary/whenwhere.words.html.md#whenwhere.words.ambiguous_words)).
+
+```pycon
+>>> month_number("März"), month_number("août"), month_number("Sept."), month_number("dic")
+(3, 8, 9, 12)
+>>> weekday_number("Donnerstag"), weekday_number("mercredi"), weekday_number("sáb.")
+(3, 2, 5)
+>>> month_number("Marigold") is None
+True
+```
+
+### Module Attributes
+
+| [`MONTHS`](_autosummary/whenwhere.words.html.md#whenwhere.words.MONTHS)   | full name, then abbreviations.                  |
+|-----------------------------------------------------------|-------------------------------------------------|
+| [`WEEKDAYS`](_autosummary/whenwhere.words.html.md#whenwhere.words.WEEKDAYS) | too many are ordinary words ("do", "so", "mi"). |
+
+### Functions
+
+| [`ambiguous_words`](_autosummary/whenwhere.words.html.md#whenwhere.words.ambiguous_words)()                     | Words that mean different months, or different weekdays, across the languages.    |
+|----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| [`month_number`](_autosummary/whenwhere.words.html.md#whenwhere.words.month_number)(word, \*[, languages])   | The month (1-12) a name or abbreviation means, or None when unknown or ambiguous. |
+| [`month_words`](_autosummary/whenwhere.words.html.md#whenwhere.words.month_words)()                         | Every normalized month word, longest first (for building a regex).                |
+| [`normalize`](_autosummary/whenwhere.words.html.md#whenwhere.words.normalize)(word)                       | Lowercase, accents stripped, a final dot dropped: the key names are looked up by. |
+| [`weekday_number`](_autosummary/whenwhere.words.html.md#whenwhere.words.weekday_number)(word, \*[, languages]) | The weekday (0 = Monday) a name or abbreviation means, or None.                   |
+| [`weekday_words`](_autosummary/whenwhere.words.html.md#whenwhere.words.weekday_words)()                       | Every normalized weekday word, longest first.                                     |
+
+### whenwhere.words.MONTHS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...], ...]]* *= {'de': (('januar', 'jan', 'jänner', 'jän'), ('februar', 'feb'), ('märz', 'mär', 'mrz'), ('april', 'apr'), ('mai',), ('juni', 'jun'), ('juli', 'jul'), ('august', 'aug'), ('september', 'sep', 'sept'), ('oktober', 'okt'), ('november', 'nov'), ('dezember', 'dez')), 'en': (('january', 'jan'), ('february', 'feb'), ('march', 'mar'), ('april', 'apr'), ('may',), ('june', 'jun'), ('july', 'jul'), ('august', 'aug'), ('september', 'sep', 'sept'), ('october', 'oct'), ('november', 'nov'), ('december', 'dec')), 'es': (('enero', 'ene'), ('febrero', 'feb'), ('marzo', 'mar'), ('abril', 'abr'), ('mayo', 'may'), ('junio', 'jun'), ('julio', 'jul'), ('agosto', 'ago'), ('septiembre', 'setiembre', 'sep', 'sept'), ('octubre', 'oct'), ('noviembre', 'nov'), ('diciembre', 'dic')), 'fr': (('janvier', 'janv'), ('février', 'févr', 'fév'), ('mars',), ('avril', 'avr'), ('mai',), ('juin',), ('juillet', 'juil'), ('août',), ('septembre', 'sept'), ('octobre', 'oct'), ('novembre', 'nov'), ('décembre', 'déc')), 'it': (('gennaio', 'gen'), ('febbraio', 'feb'), ('marzo', 'mar'), ('aprile', 'apr'), ('maggio', 'mag'), ('giugno', 'giu'), ('luglio', 'lug'), ('agosto', 'ago'), ('settembre', 'set'), ('ottobre', 'ott'), ('novembre', 'nov'), ('dicembre', 'dic')), 'pt': (('janeiro', 'jan'), ('fevereiro', 'fev'), ('março', 'mar'), ('abril', 'abr'), ('maio', 'mai'), ('junho', 'jun'), ('julho', 'jul'), ('agosto', 'ago'), ('setembro', 'set'), ('outubro', 'out'), ('novembro', 'nov'), ('dezembro', 'dez'))}*
+
+full name, then abbreviations.
+
+* **Type:**
+  Month names per language, January first. Each entry
+
+### whenwhere.words.WEEKDAYS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...], ...]]* *= {'de': (('montag',), ('dienstag',), ('mittwoch',), ('donnerstag',), ('freitag',), ('samstag', 'sonnabend'), ('sonntag',)), 'en': (('monday', 'mon'), ('tuesday', 'tue', 'tues'), ('wednesday', 'wed'), ('thursday', 'thu', 'thur', 'thurs'), ('friday', 'fri'), ('saturday', 'sat'), ('sunday', 'sun')), 'es': (('lunes', 'lun'), ('martes', 'mar'), ('miércoles', 'mié'), ('jueves', 'jue'), ('viernes', 'vie'), ('sábado', 'sáb'), ('domingo', 'dom')), 'fr': (('lundi', 'lun'), ('mardi', 'mar'), ('mercredi', 'mer'), ('jeudi', 'jeu'), ('vendredi', 'ven'), ('samedi', 'sam'), ('dimanche', 'dim')), 'it': (('lunedì', 'lun'), ('martedì', 'mar'), ('mercoledì', 'mer'), ('giovedì', 'gio'), ('venerdì', 'ven'), ('sabato', 'sab'), ('domenica', 'dom')), 'pt': (('segunda-feira', 'segunda', 'seg'), ('terça-feira', 'terça', 'ter'), ('quarta-feira', 'quarta', 'qua'), ('quinta-feira', 'quinta', 'qui'), ('sexta-feira', 'sexta', 'sex'), ('sábado', 'sáb'), ('domingo', 'dom'))}*
+
+too
+many are ordinary words (“do”, “so”, “mi”).
+
+* **Type:**
+  Weekday names per language, Monday first. Two-letter abbreviations are left out
+
+### whenwhere.words.ambiguous_words()
+
+Words that mean different months, or different weekdays, across the languages.
+
+```pycon
+>>> ambiguous_words()["months"] == set()
+True
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`set`](https://docs.python.org/3/builtins/stdtypes.html#set)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
+
+### whenwhere.words.month_number(word, `*`, languages=None)
+
+The month (1-12) a name or abbreviation means, or None when unknown or ambiguous.
+
+```pycon
+>>> month_number("ottobre"), month_number("Dez."), month_number("mayo")
+(10, 12, 5)
+```
+
+* **Return type:**
+  [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### whenwhere.words.month_words()
+
+Every normalized month word, longest first (for building a regex).
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### whenwhere.words.normalize(word)
+
+Lowercase, accents stripped, a final dot dropped: the key names are looked up by.
+
+```pycon
+>>> normalize(" Févr. "), normalize("MÄRZ")
+('fevr', 'marz')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### whenwhere.words.weekday_number(word, `*`, languages=None)
+
+The weekday (0 = Monday) a name or abbreviation means, or None.
+
+```pycon
+>>> weekday_number("Tues"), weekday_number("domingo"), weekday_number("quinta-feira")
+(1, 6, 3)
+```
+
+* **Return type:**
+  [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### whenwhere.words.weekday_words()
+
+Every normalized weekday word, longest first.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+
 # about-this-build.html.md
 
 # About this build
 
-This documentation was built on **2026-12-19 11:57 UTC** from commit 12db561 on branch master, for **whenwhere 0.0.1** (from pyproject.toml).
+This documentation was built on **2026-12-19 12:06 UTC** from commit f459b9d on branch master, for **whenwhere 0.0.2** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.1) is behind the latest release on PyPI (0.0.2): `pip install whenwhere` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 12db5614903eef913bce03807dded3098b0832f9 |
+| Commit              | f459b9dff899ce68a8c1e45ab90b259f10d2d9a2 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -824,9 +1057,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 50484270039                                                                   |
+| Run          | 50485066363                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 12db5614903eef913bce03807dded3098b0832f9 (in the history of the built commit) |
+| Event commit | f459b9dff899ce68a8c1e45ab90b259f10d2d9a2 (in the history of the built commit) |
 
 ## Tools
 
@@ -851,13 +1084,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.2, newer than the documented version (0.0.1).
+Latest release: 0.0.2, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 12db5614903eef913bce03807dded3098b0832f9
+git checkout f459b9dff899ce68a8c1e45ab90b259f10d2d9a2
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

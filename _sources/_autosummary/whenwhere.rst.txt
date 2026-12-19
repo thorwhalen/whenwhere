@@ -11,8 +11,11 @@
    :recursive:
 
    base
+   completeness
    dates
    geo
    headings
    hours
    itinerary
+   reading
+   words

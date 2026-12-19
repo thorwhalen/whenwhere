@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=d45e8c67"></script>
+    <script src="../_static/documentation_options.js?v=e3a6060d"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.1" />
+  <meta name="docsearch:version" content="0.0.2" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -307,11 +307,14 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">whenwhere</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.base.html">whenwhere.base</a></li>
+<li class="toctree-l2"><a class="reference internal" href="whenwhere.completeness.html">whenwhere.completeness</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.dates.html">whenwhere.dates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.geo.html">whenwhere.geo</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.headings.html">whenwhere.headings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.hours.html">whenwhere.hours</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.itinerary.html">whenwhere.itinerary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="whenwhere.reading.html">whenwhere.reading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="whenwhere.words.html">whenwhere.words</a></li>
 </ul>
 </details></li>
 </ul>
@@ -395,20 +398,29 @@ seam with a working default.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="whenwhere.base.html#module-whenwhere.base" title="whenwhere.base"><code class="xref py py-obj docutils literal notranslate"><span class="pre">base</span></code></a></p></td>
 <td><p>The one record every check returns: a <code class="xref py py-class docutils literal notranslate"><span class="pre">Finding</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="whenwhere.dates.html#module-whenwhere.dates" title="whenwhere.dates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dates</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="whenwhere.completeness.html#whenwhere.completeness" title="whenwhere.completeness"><code class="xref py py-obj docutils literal notranslate"><span class="pre">completeness</span></code></a>(findings)</p></td>
+<td><p>The share of items whose date was read rather than proposed (1.0 with no items).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="whenwhere.dates.html#module-whenwhere.dates" title="whenwhere.dates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dates</span></code></a></p></td>
 <td><p>Dates: half-open intervals, Allen's relations, and the date checks.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="whenwhere.geo.html#module-whenwhere.geo" title="whenwhere.geo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">geo</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="whenwhere.geo.html#module-whenwhere.geo" title="whenwhere.geo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">geo</span></code></a></p></td>
 <td><p>Places and distances, and travel time by mode.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="whenwhere.headings.html#module-whenwhere.headings" title="whenwhere.headings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">headings</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="whenwhere.headings.html#module-whenwhere.headings" title="whenwhere.headings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">headings</span></code></a></p></td>
 <td><p>Reading day headings in itinerary drafts: &quot;Day 3&quot;, &quot;Days 2-3: Hill country&quot;, &quot;Tuesday, 14 March&quot;, &quot;Mar 9-11&quot;, &quot;2028-10-06&quot;.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="whenwhere.hours.html#module-whenwhere.hours" title="whenwhere.hours"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hours</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="whenwhere.hours.html#module-whenwhere.hours" title="whenwhere.hours"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hours</span></code></a></p></td>
 <td><p>Times of day: plausible hours for a kind of activity, and opening hours.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="whenwhere.itinerary.html#module-whenwhere.itinerary" title="whenwhere.itinerary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">itinerary</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="whenwhere.itinerary.html#module-whenwhere.itinerary" title="whenwhere.itinerary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">itinerary</span></code></a></p></td>
 <td><p>Itinerary feasibility: run the date, time, place and travel checks over a whole trip.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="whenwhere.reading.html#module-whenwhere.reading" title="whenwhere.reading"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reading</span></code></a></p></td>
+<td><p>Reading a date written by a person, settled by the trip it belongs to.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="whenwhere.words.html#module-whenwhere.words" title="whenwhere.words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">words</span></code></a></p></td>
+<td><p>Month and weekday names in several languages, as numbers.</p></td>
 </tr>
 </tbody>
 </table>

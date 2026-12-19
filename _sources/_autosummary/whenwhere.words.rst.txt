@@ -1,0 +1,24 @@
+whenwhere.words
+===============
+
+.. automodule:: whenwhere.words
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      MONTHS
+      WEEKDAYS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      ambiguous_words
+      month_number
+      month_words
+      normalize
+      weekday_number
+      weekday_words
+   

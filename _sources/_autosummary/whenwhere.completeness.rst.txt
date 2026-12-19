@@ -1,0 +1,6 @@
+whenwhere.completeness
+======================
+
+.. currentmodule:: whenwhere
+
+.. autofunction:: completeness

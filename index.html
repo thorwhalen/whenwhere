@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=d45e8c67"></script>
+    <script src="_static/documentation_options.js?v=e3a6060d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.1" />
+  <meta name="docsearch:version" content="0.0.2" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -402,6 +402,18 @@
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">validate(trip,</span> <span class="pre">checks=...,</span> <span class="pre">**params)</span></code> runs them and passes each the parameters it names. A check is a plain function <code class="docutils literal notranslate"><span class="pre">(trip,</span> <span class="pre">**params)</span> <span class="pre">-&gt;</span> <span class="pre">list[Finding]</span></code>, so adding your own is writing one function.</p>
 </section>
+<section id="reading-dates-as-people-write-them">
+<h2>Reading dates as people write them<a class="headerlink" href="#reading-dates-as-people-write-them" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">whenwhere</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_date</span><span class="p">,</span> <span class="n">complete_dates</span>
+
+<span class="n">read_date</span><span class="p">(</span><span class="s2">"07/05"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2028-05-03"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2028-05-12"</span><span class="p">)[</span><span class="s2">"date"</span><span class="p">]</span>   <span class="c1"># 2028-05-07: the reading inside the trip</span>
+<span class="n">read_date</span><span class="p">(</span><span class="s2">"05/07"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2028-05-01"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2028-07-31"</span><span class="p">)[</span><span class="s2">"basis"</span><span class="p">]</span>  <span class="c1"># 'both readings fall inside the trip: ask'</span>
+<span class="n">read_date</span><span class="p">(</span><span class="s2">"2 janvier"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2028-12-29"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2029-01-03"</span><span class="p">)[</span><span class="s2">"date"</span><span class="p">]</span>  <span class="c1"># 2029-01-02 (the December-January turn)</span>
+<span class="n">read_date</span><span class="p">(</span><span class="s2">"Thursday"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2028-05-01"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2028-05-07"</span><span class="p">)[</span><span class="s2">"date"</span><span class="p">]</span>   <span class="c1"># 2028-05-04</span>
+</pre></div>
+</div>
+<p>Month and weekday names are read in English, German, French, Italian, Spanish and Portuguese (<code class="docutils literal notranslate"><span class="pre">month_number</span></code>, <code class="docutils literal notranslate"><span class="pre">weekday_number</span></code>). A numeric date is read both ways and the trip settles it; if both readings fit, nothing is chosen. <code class="docutils literal notranslate"><span class="pre">complete_dates(draft,</span> <span class="pre">start=...,</span> <span class="pre">end=...)</span></code> dates every line of a draft (its own date, its day number, “the next day”, its heading, else a proposed date flagged for a person) and <code class="docutils literal notranslate"><span class="pre">completeness(findings)</span></code> says what share was read rather than proposed.</p>
+</section>
 <section id="estimates-and-seams">
 <h2>Estimates and seams<a class="headerlink" href="#estimates-and-seams" title="Link to this heading">#</a></h2>
 <p>Travel times are <strong>estimates</strong>: great-circle distance × a detour factor ÷ a speed, plus a fixed overhead per mode (<code class="docutils literal notranslate"><span class="pre">DFLT_MODES</span></code>). Each mode has an optimistic and a typical speed; a leg is <em>violated</em> only when even the optimistic time does not fit, and a <em>warning</em> when the typical time does not. For real routes or timetables pass <code class="docutils literal notranslate"><span class="pre">router=</span></code> (a function <code class="docutils literal notranslate"><span class="pre">(a,</span> <span class="pre">b,</span> <span class="pre">mode)</span> <span class="pre">-&gt;</span> <span class="pre">{&quot;optimistic&quot;,</span> <span class="pre">&quot;typical&quot;,</span> <span class="pre">&quot;km&quot;}</span></code>).</p>
@@ -418,7 +430,7 @@
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-19 11:57 UTC from <a href="https://github.com/thorwhalen/whenwhere/commit/12db5614903eef913bce03807dded3098b0832f9">12db561</a> (master) · whenwhere 0.0.1 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-19 12:06 UTC from <a href="https://github.com/thorwhalen/whenwhere/commit/f459b9dff899ce68a8c1e45ab90b259f10d2d9a2">f459b9d</a> (master) · whenwhere 0.0.2 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -459,6 +471,7 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick start</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-checks">The checks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-dates-as-people-write-them">Reading dates as people write them</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#estimates-and-seams">Estimates and seams</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#also-in-the-box">Also in the box</a></li>
 </ul>
