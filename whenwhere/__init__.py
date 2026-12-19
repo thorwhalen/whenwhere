@@ -36,6 +36,7 @@ from whenwhere.headings import day_heading, shift_date
 from whenwhere.reading import numeric_readings, read_date, weekday_dates
 from whenwhere.words import month_number, weekday_number
 from whenwhere.completeness import complete_dates, completeness
+from whenwhere.forms import heading_from_groups
 from whenwhere.geo import (
     DFLT_MODES,
     Mode,
