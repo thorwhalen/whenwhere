@@ -11,6 +11,7 @@ import argparse
 import datetime as dt
 import inspect
 import json
+import os
 import sys
 
 from whenwhere import (
@@ -38,9 +39,16 @@ def _cmd_validate(a) -> int:
     with open(a.file) if a.file != "-" else sys.stdin as f:
         trip = json.load(f)
     params = _load_params(a.params)
-    checks = DFLT_CHECKS
+    from whenwhere.plan import PLAN_CHECKS
+
+    every = (*DFLT_CHECKS, *PLAN_CHECKS)
+    checks = every if (a.plan or a.source) else DFLT_CHECKS
+    if a.source:
+        params["source"] = _read_text(a.source)
+    if a.locale:
+        params["locale"] = a.locale
     if a.checks:
-        by_name = {c.__name__.removeprefix("check_"): c for c in DFLT_CHECKS}
+        by_name = {c.__name__.removeprefix("check_"): c for c in every}
         names = [n.strip().removeprefix("check_") for n in a.checks.split(",")]
         unknown = [n for n in names if n not in by_name]
         if unknown:
@@ -63,6 +71,32 @@ def _cmd_validate(a) -> int:
         if any(f.outcome == "violated" and f.severity == "error" for f in findings)
         else 0
     )
+
+
+def _read_text(arg: str) -> str:
+    """A file's text, stdin for '-', else the argument itself."""
+    if arg == "-":
+        return sys.stdin.read()
+    if len(arg) < 4096 and os.path.isfile(arg):
+        with open(arg) as f:
+            return f.read()
+    return arg
+
+
+def _cmd_dates(a) -> int:
+    from whenwhere.mentions import find_dates
+
+    ms = find_dates(_read_text(a.text), start=a.start, end=a.end, locale=a.locale,
+                    min_confidence="high" if a.high else "low")  # fmt: skip
+    text = (
+        "\n".join(
+            f"{m['kind']:8} {m['confidence']:4} {m['text']!r}: {m['date'] or '-'} ({m['basis']})"
+            for m in ms
+        )
+        or "no date mentions"
+    )
+    _emit(ms, a.json, text)
+    return 0
 
 
 def _load_params(text: str | None) -> dict:
@@ -128,6 +162,17 @@ def main(argv=None) -> int:
     v = cmd("validate", _cmd_validate, "check an itinerary JSON file ('-' for stdin)")
     v.add_argument("file")
     v.add_argument("--ref", help="reference date for plausibility (default: today)")
+    v.add_argument(
+        "--plan",
+        action="store_true",
+        help="add the plan-level checks (dated, placed, day coverage)",
+    )
+    v.add_argument(
+        "--source",
+        help="the text the plan was read from (file, '-', or text): "
+        "dates it mentions that no item carries are reported (implies --plan)",
+    )
+    v.add_argument("--locale", help="the source writer's locale, e.g. en-US, fr-FR")
     v.add_argument("--params", help="check parameters as JSON or a JSON file")
     v.add_argument("--checks", help="comma-separated check names (default: all)")
     v.add_argument("--all", action="store_true", help="show met findings too")
@@ -143,6 +188,12 @@ def main(argv=None) -> int:
     o.add_argument("hours"), o.add_argument("when", help="ISO local datetime")
     tm = cmd("time", _cmd_time, "is a local time plausible for an activity category")
     tm.add_argument("time"), tm.add_argument("category")
+    dd = cmd(
+        "dates", _cmd_dates, "list the date mentions in a text (file, '-', or text)"
+    )
+    dd.add_argument("text")
+    dd.add_argument("--start"), dd.add_argument("--end"), dd.add_argument("--locale")
+    dd.add_argument("--high", action="store_true", help="drop low-confidence mentions")
     h = cmd(
         "heading", _cmd_heading, "read a day heading ('Day 3', 'Tuesday, 14 March')"
     )

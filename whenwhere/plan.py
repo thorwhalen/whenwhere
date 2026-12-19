@@ -1,0 +1,165 @@
+# SPDX-License-Identifier: MIT
+"""Plan-level validation: over the whole itinerary, are the dates and places all present,
+clear and confirmed, and did the reading miss anything the source says?
+
+Line-by-line checks (:mod:`whenwhere.itinerary`) say whether each item is right. These say
+whether the plan is complete:
+
+- :func:`check_dated`: every item has a date, and an inferred or proposed one is confirmed;
+- :func:`check_placed`: every activity has a place, with coordinates for the distance checks;
+- :func:`check_day_coverage`: no day of the trip is empty (an empty day often means a heading
+  or a date the reader missed);
+- :func:`check_source_dates`: every date the source text mentions is carried by some item
+  (:func:`whenwhere.mentions.find_dates`), so a date the extraction missed comes back as a
+  finding instead of a silent gap.
+
+This is the step that makes a missed date cheap upstream: an extractor tuned for precision
+can afford to miss, because the miss is caught here. :func:`validate_plan` runs these with
+the line checks.
+
+>>> it = {"start": "2028-05-06", "end": "2028-05-08", "items": [
+...     {"id": "1", "date": "2028-05-06", "title": "Ferry", "category": "transfer"},
+...     {"id": "2", "title": "Harbour walk", "category": "walk",
+...      "date": "2028-05-08", "date_source": "inferred", "date_confirmed": False}]}
+>>> src = "Ferry on 6 May. Harbour walk the day after the concert. 7 May: vineyard lunch."
+>>> [(f.check, f.subject, f.outcome) for f in validate_plan(it, source=src, ref="2026-12-19")
+...  if f.outcome != "met"]  # doctest: +NORMALIZE_WHITESPACE
+[('dated', 'item 2 (Harbour walk)', 'unknown'),
+ ('placed', 'item 1 (Ferry)', 'unknown'),
+ ('placed', 'item 2 (Harbour walk)', 'unknown'),
+ ('day-coverage', '2028-05-07', 'violated'),
+ ('source-dates', 'the day after the concert', 'unknown'),
+ ('source-dates', '7 May', 'violated')]
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from collections.abc import Iterable, Mapping
+
+from whenwhere.base import ERROR, INFO, MET, UNKNOWN, VIOLATED, WARNING, Finding
+from whenwhere.dates import as_date
+from whenwhere.geo import has_coordinates
+from whenwhere.itinerary import (
+    DFLT_CHECKS,
+    DFLT_EXEMPT_CATEGORIES,
+    _exempt,
+    _items,
+    _subject,
+    validate,
+)
+from whenwhere.mentions import find_dates
+
+#: Date sources that need a person's confirmation (see :mod:`whenwhere.completeness`).
+UNCONFIRMED_SOURCES = frozenset({"inferred", "proposed"})
+
+
+def check_dated(it: Mapping, *, severity: str = ERROR) -> list[Finding]:
+    """Every item has a date; an inferred or proposed date is ``unknown`` until confirmed."""
+    out = []
+    for item in _items(it):
+        s = _subject(item)
+        src = item.get("date_source")
+        if not item.get("date"):
+            out.append(Finding("dated", s, VIOLATED, severity, "no date"))
+        elif src in UNCONFIRMED_SOURCES and not item.get("date_confirmed"):
+            why = (item.get("inferred") or {}).get("reason") or item.get(
+                "date_basis", ""
+            )
+            out.append(Finding("dated", s, UNKNOWN, WARNING,
+                               f"{item['date']} is {src}, not confirmed" + (f": {why}" if why else ""),
+                               evidence={"source": src}))  # fmt: skip
+        else:
+            out.append(Finding("dated", s, MET, INFO, item["date"]))
+    return out
+
+
+def check_placed(
+    it: Mapping, *, exempt_categories: Iterable[str] = DFLT_EXEMPT_CATEGORIES
+) -> list[Finding]:
+    """Every activity has a place, and the place has coordinates (else distances go unchecked)."""
+    exempt = {c.lower() for c in exempt_categories}
+    out = []
+    for item in _items(it):
+        if _exempt(item, exempt):
+            continue
+        s, place = _subject(item), item.get("place")
+        if not place:
+            out.append(Finding("placed", s, UNKNOWN, WARNING, "no place"))
+        elif not has_coordinates(place):
+            out.append(Finding("placed", s, UNKNOWN, INFO, "place has no coordinates"))
+        else:
+            out.append(Finding("placed", s, MET, INFO, "placed"))
+    return out
+
+
+def check_day_coverage(it: Mapping, *, severity: str = WARNING) -> list[Finding]:
+    """Each day of the trip has at least one item; an empty day may be a missed date."""
+    if not it.get("start") or not it.get("end"):
+        return []
+    start, end = as_date(it["start"]), as_date(it["end"])
+    days = {as_date(i["date"]) for i in _items(it) if i.get("date")}
+    out = []
+    for k in range((end - start).days + 1):
+        d = start + dt.timedelta(days=k)
+        if d in days:
+            out.append(Finding("day-coverage", d.isoformat(), MET, INFO, "has items"))
+        else:
+            out.append(Finding("day-coverage", d.isoformat(), VIOLATED, severity,
+                               "no item on this day: was a date missed?"))  # fmt: skip
+    return out
+
+
+def check_source_dates(
+    it: Mapping,
+    *,
+    source: str | None = None,
+    locale: str | None = None,
+    min_confidence: str = "low",
+    severity: str = WARNING,
+) -> list[Finding]:
+    """Every date the ``source`` text mentions is carried by an item (no ``source``: no
+    findings). A mention no item carries is ``violated`` (a likely miss); an ambiguous or
+    relative one is ``unknown``, with what it needs; one outside the trip is flagged."""
+    if not source:
+        return []
+    start, end = it.get("start"), it.get("end")
+    carried = {as_date(i["date"]) for i in _items(it) if i.get("date")}
+    out = []
+    for m in find_dates(source, start=start, end=end, locale=locale,
+                        min_confidence=min_confidence):  # fmt: skip
+        ev = {k: m[k] for k in ("span", "kind", "confidence", "basis", "readings")}
+        subj = m["text"]
+        if m["date"] is None:
+            need = ("the date it counts from" if m["kind"] == "relative"
+                    else "which reading is meant" if m["ambiguous"] else "a resolvable date")  # fmt: skip
+            out.append(Finding("source-dates", subj, UNKNOWN, INFO if m["kind"] == "relative" else WARNING,
+                               f"not resolved: needs {need}", evidence=ev))  # fmt: skip
+            continue
+        d = as_date(m["date"])
+        if start and end and not (as_date(start) <= d <= as_date(end)):
+            out.append(Finding("source-dates", subj, VIOLATED, severity,
+                               f"{d} is outside the trip", evidence=ev))  # fmt: skip
+        elif d in carried:
+            out.append(
+                Finding(
+                    "source-dates", subj, MET, INFO, f"{d} is in the plan", evidence=ev
+                )
+            )
+        else:
+            out.append(Finding("source-dates", subj, VIOLATED, severity,
+                               f"the source mentions {d}, and no item is on that day: missed?",
+                               evidence=ev))  # fmt: skip
+    return out
+
+
+#: The plan-level checks, run after the line checks by :func:`validate_plan`.
+PLAN_CHECKS = (check_dated, check_placed, check_day_coverage, check_source_dates)
+
+
+def validate_plan(
+    it: Mapping, *, checks=DFLT_CHECKS + PLAN_CHECKS, **params
+) -> list[Finding]:
+    """The line checks and the plan-level checks together; ``source=`` adds the missed-date
+    check against the text the plan was read from."""
+    return validate(it, checks=checks, **params)

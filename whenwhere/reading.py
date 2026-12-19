@@ -33,6 +33,35 @@ from whenwhere.words import month_number, normalize, weekday_number
 
 ORDERS = ("DMY", "MDY")
 
+#: Regions that write numeric dates month first (CLDR short date patterns). Everything else
+#: is day first, except :data:`YMD_REGIONS`; a region in :data:`MIXED_REGIONS` gives no order.
+MDY_REGIONS = frozenset(
+    {"US", "PH", "FM", "MH", "PW", "AS", "GU", "MP", "PR", "UM", "VI"}
+)
+YMD_REGIONS = frozenset({"CN", "JP", "KR", "TW", "HU", "LT", "MN", "IR", "KP"})
+MIXED_REGIONS = frozenset({"CA"})
+
+
+def date_order(locale: str | None) -> str | None:
+    """How a writer from ``locale`` orders a numeric date: ``"DMY"``, ``"MDY"``, ``"YMD"``,
+    or None when the locale does not say (no region, or a region that mixes orders).
+
+    >>> date_order("en-US"), date_order("fr_FR"), date_order("en-GB"), date_order("ja-JP")
+    ('MDY', 'DMY', 'DMY', 'YMD')
+    >>> date_order("en"), date_order("en-CA"), date_order(None)
+    (None, None, None)
+    """
+    if not locale:
+        return None
+    parts = locale.replace("_", "-").split("-")
+    region = next((x.upper() for x in parts[1:] if len(x) == 2 and x.isalpha()), None)
+    if region is None or region in MIXED_REGIONS:
+        return None
+    if region in MDY_REGIONS:
+        return "MDY"
+    return "YMD" if region in YMD_REGIONS else "DMY"
+
+
 _ISO = re.compile(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b")
 _NUMERIC = re.compile(
     r"(?<![\d:])(\d{1,2})\s*[./-]\s*(\d{1,2})(?:\s*[./-]\s*(\d{2,4}))?(?![\d:])"
@@ -158,6 +187,18 @@ def _textual(text: str):
     return month, day, year, weekday
 
 
+def _by_locale(pool, text, *, order, locale):
+    """The reading in ``pool`` that the writer's locale gives, or None."""
+    lo = date_order(locale) if order is None else None
+    if lo not in ORDERS:
+        return None
+    for mo, da, yr in numeric_readings(text, order=lo):
+        for d in pool:
+            if (d.month, d.day) == (mo, da) and (yr is None or d.year == yr):
+                return d
+    return None
+
+
 def read_date(
     text: str,
     *,
@@ -165,16 +206,21 @@ def read_date(
     end=None,
     ref=None,
     order: str | None = None,
+    locale: str | None = None,
     after=None,
 ) -> dict:
     """Read the date in ``text``: ``{date, readings, basis, ambiguous, weekday, weekday_ok}``.
 
     ``start``/``end`` is the trip's window, which settles numeric readings and missing years;
-    ``order`` forces ``"DMY"`` or ``"MDY"``; ``after`` anchors a weekday-only text to the
+    ``order`` forces ``"DMY"`` or ``"MDY"``; ``locale`` (the writer's: ``"en-US"``,
+    ``"fr-FR"``) only breaks a tie the trip cannot settle, and the basis says so; ``after`` anchors a weekday-only text to the
     first such weekday after that date (the day before it in the itinerary).
 
     >>> read_date("05/07", start="2028-05-01", end="2028-07-31")["basis"]
     'both readings fall inside the trip: ask'
+    >>> r = read_date("05/07", start="2028-05-01", end="2028-07-31", locale="fr-FR")
+    >>> r["date"], r["basis"]
+    (datetime.date(2028, 7, 5), "both readings fall inside the trip: day first, the writer's locale (fr-FR)")
     >>> read_date("le 14 juillet 2028")["date"]
     datetime.date(2028, 7, 14)
     >>> r = read_date("Friday", start="2028-05-01", end="2028-05-14", after="2028-05-06")
@@ -221,15 +267,20 @@ def read_date(
             inside = [d for d in readings if window[0] <= d <= window[1]]
             if len(inside) == 1:
                 return done(inside[0], "the only reading inside the trip", readings)
-            out["ambiguous"] = True
-            basis = (
-                "both readings fall inside the trip: ask"
-                if inside
-                else "no reading inside the trip: ask"
+            if inside:
+                pool, why = inside, "both readings fall inside the trip"
+            else:
+                pool, why = readings, "no reading inside the trip"
+        else:
+            pool, why = readings, "day first or month first"
+        pref = _by_locale(pool, text, order=order, locale=locale)
+        if pref is not None:
+            word = "day first" if date_order(locale) == "DMY" else "month first"
+            return done(
+                pref, f"{why}: {word}, the writer's locale ({locale})", readings
             )
-            return done(None, basis, readings)
         out["ambiguous"] = True
-        return done(None, "day first or month first? ask", readings)
+        return done(None, f"{why}: ask" if window else f"{why}? ask", readings)
     if weekday is not None and window:
         cands = weekday_dates(weekday, start=window[0], end=window[1])
         if after is not None:

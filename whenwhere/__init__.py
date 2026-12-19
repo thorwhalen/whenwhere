@@ -33,9 +33,18 @@ from whenwhere.dates import (
     within_trip,
 )
 from whenwhere.headings import day_heading, shift_date
-from whenwhere.reading import numeric_readings, read_date, weekday_dates
+from whenwhere.reading import date_order, numeric_readings, read_date, weekday_dates
 from whenwhere.words import month_number, weekday_number
-from whenwhere.completeness import complete_dates, completeness
+from whenwhere.completeness import DATE_SOURCES, complete_dates, completeness
+from whenwhere.mentions import find_dates
+from whenwhere.plan import (
+    PLAN_CHECKS,
+    check_dated,
+    check_day_coverage,
+    check_placed,
+    check_source_dates,
+    validate_plan,
+)
 from whenwhere.forms import heading_from_groups
 from whenwhere.geo import (
     DFLT_MODES,
