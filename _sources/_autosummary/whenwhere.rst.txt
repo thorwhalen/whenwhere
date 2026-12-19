@@ -1,0 +1,17 @@
+﻿whenwhere
+=========
+
+.. automodule:: whenwhere
+
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   base
+   dates
+   geo
+   hours
+   itinerary

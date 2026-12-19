@@ -1,0 +1,28 @@
+whenwhere.itinerary
+===================
+
+.. automodule:: whenwhere.itinerary
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_EXEMPT_CATEGORIES
+      DFLT_TRANSIT_CATEGORIES
+      DFLT_MAX_DAY_RADIUS_KM
+      DFLT_WALK_KM
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      check_legs
+      check_opening_hours
+      check_order
+      check_place_vs_base
+      check_plausible_dates
+      check_times
+      check_within_trip
+      validate
+   

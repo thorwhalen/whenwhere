@@ -1,0 +1,23 @@
+whenwhere.hours
+===============
+
+.. automodule:: whenwhere.hours
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_WINDOWS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      as_minutes
+      open_at
+      open_during
+      parse_opening_hours
+      parse_window
+      plausible_time
+   

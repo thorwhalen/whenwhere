@@ -1,0 +1,16 @@
+# whenwhere
+
+> Spatio-temporal sanity checks for itineraries: dates within a trip, plausible hours and opening times, places consistent with where the traveller is, legs feasible by transport mode.
+
+## Pages in this subsection
+
+- [whenwhere](whenwhere.html.md): Spatio-temporal sanity checks for itineraries.
+- [whenwhere.base](whenwhere.base.html.md): The one record every check returns: a Finding.
+- [whenwhere.dates](whenwhere.dates.html.md): Dates: half-open intervals, Allen’s relations, and the date checks.
+- [whenwhere.geo](whenwhere.geo.html.md): Places and distances, and travel time by mode.
+- [whenwhere.hours](whenwhere.hours.html.md): Times of day: plausible hours for a kind of activity, and opening hours.
+- [whenwhere.itinerary](whenwhere.itinerary.html.md): Itinerary feasibility: run the date, time, place and travel checks over a whole trip.
+
+## Optional
+
+- [Top-level llms.txt](../llms.txt): Complete documentation index.

@@ -1,0 +1,30 @@
+whenwhere.geo
+=============
+
+.. automodule:: whenwhere.geo
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_MODES
+      MODE_ALIASES
+      Router
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      estimate_minutes
+      has_coordinates
+      haversine_km
+      latlon
+      mode_of
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Mode
+   

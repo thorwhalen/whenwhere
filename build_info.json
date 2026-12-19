@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "built_at": "2026-12-19T11:52:07Z",
+  "package": {
+    "name": "whenwhere",
+    "version": "0.0.1",
+    "display_name": "whenwhere",
+    "source": "pyproject.toml"
+  },
+  "git": {
+    "available": true,
+    "commit": "23f947ea149a6f2d9183294ede6d8e50e5e5c45d",
+    "short_commit": "23f947e",
+    "branch": "master",
+    "tags": [],
+    "dirty": false,
+    "remote_url": "https://github.com/thorwhalen/whenwhere",
+    "commit_url": "https://github.com/thorwhalen/whenwhere/commit/23f947ea149a6f2d9183294ede6d8e50e5e5c45d",
+    "error": null
+  },
+  "ci": {
+    "provider": "github",
+    "repository": "thorwhalen/whenwhere",
+    "sha": "23f947ea149a6f2d9183294ede6d8e50e5e5c45d",
+    "sha_in_history": true,
+    "ref": "refs/heads/master",
+    "ref_name": "master",
+    "run_id": "50483793197",
+    "run_url": "https://github.com/thorwhalen/whenwhere/actions/runs/50483793197",
+    "server_url": "https://github.com"
+  },
+  "tools": {
+    "epythet": "0.2.26",
+    "sphinx": "9.1.1",
+    "docutils": "0.22.4",
+    "python": "3.12.16"
+  },
+  "config": {
+    "theme": "auto",
+    "html_theme": "pydata_sphinx_theme",
+    "accent": "#684192",
+    "mode": "auto",
+    "api_generator": "autosummary",
+    "ignore": [
+      "tests/",
+      "scrap/",
+      "examples/"
+    ],
+    "agent_outputs": true,
+    "aggregates": [
+      "md"
+    ],
+    "ai_artifacts": true,
+    "provenance": true,
+    "docs_dir": "docsrc"
+  },
+  "site": {
+    "modules_documented": 6,
+    "objects_documented": 44
+  },
+  "pypi": {
+    "checked": true,
+    "latest": null,
+    "relation": "unknown",
+    "error": null
+  },
+  "reproduce": "git clone https://github.com/thorwhalen/whenwhere && cd whenwhere\ngit checkout 23f947ea149a6f2d9183294ede6d8e50e5e5c45d\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "warnings": [],
+  "alignment": {
+    "aligned": true,
+    "notes": []
+  }
+}

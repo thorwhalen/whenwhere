@@ -1,0 +1,18 @@
+whenwhere.base
+==============
+
+.. automodule:: whenwhere.base
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      problems
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Finding
+   

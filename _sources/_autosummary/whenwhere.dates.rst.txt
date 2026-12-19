@@ -1,0 +1,28 @@
+whenwhere.dates
+===============
+
+.. automodule:: whenwhere.dates
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_MAX_PAST
+      DFLT_COUNTING_YEAR
+      MAX_BULLET_HEADING_WORDS
+      MAX_DATED_HEADING_WORDS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      allen
+      as_date
+      day_heading
+      day_span
+      plausible_date
+      resolve_year
+      shift_date
+      within_trip
+   
