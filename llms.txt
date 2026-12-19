@@ -10,9 +10,10 @@
 - [whenwhere.base](_autosummary/whenwhere.base.html.md): The one record every check returns: a Finding.
 - [whenwhere.dates](_autosummary/whenwhere.dates.html.md): Dates: half-open intervals, Allen’s relations, and the date checks.
 - [whenwhere.geo](_autosummary/whenwhere.geo.html.md): Places and distances, and travel time by mode.
+- [whenwhere.headings](_autosummary/whenwhere.headings.html.md): Reading day headings in itinerary drafts: “Day 3”, “Days 2-3: Hill country”,
 - [whenwhere.hours](_autosummary/whenwhere.hours.html.md): Times of day: plausible hours for a kind of activity, and opening hours.
 - [whenwhere.itinerary](_autosummary/whenwhere.itinerary.html.md): Itinerary feasibility: run the date, time, place and travel checks over a whole trip.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-19 11:52 UTC from commit 23f947e on branch master, for whenw...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-19 11:57 UTC from commit 12db561 on branch master, for whenw...
 
 ## Optional
 

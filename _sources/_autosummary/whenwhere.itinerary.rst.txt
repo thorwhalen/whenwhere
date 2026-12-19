@@ -12,6 +12,7 @@ whenwhere.itinerary
       DFLT_TRANSIT_CATEGORIES
       DFLT_MAX_DAY_RADIUS_KM
       DFLT_WALK_KM
+      DFLT_CHECKS
    
    .. rubric:: Functions
 

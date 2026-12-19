@@ -13,5 +13,6 @@
    base
    dates
    geo
+   headings
    hours
    itinerary

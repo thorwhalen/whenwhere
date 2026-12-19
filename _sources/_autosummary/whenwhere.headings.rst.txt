@@ -1,0 +1,21 @@
+whenwhere.headings
+==================
+
+.. automodule:: whenwhere.headings
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_COUNTING_YEAR
+      MAX_BULLET_HEADING_WORDS
+      MAX_DATED_HEADING_WORDS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      day_heading
+      shift_date
+   

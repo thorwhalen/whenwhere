@@ -22,7 +22,7 @@ later day, such as an overnight flight), `start` / `end` (local `HH:MM`), `categ
 `place`, `opening_hours` (OSM syntax), `mode` (how the traveller reaches this item from
 the previous one). A day’s `base` is where the traveller sleeps or is based that day.
 
-[`validate()`](#whenwhere.itinerary.validate) runs every check in `DFLT_CHECKS` and returns their findings. Each
+[`validate()`](#whenwhere.itinerary.validate) runs every check in [`DFLT_CHECKS`](#whenwhere.itinerary.DFLT_CHECKS) and returns their findings. Each
 check is a plain function `(itinerary, **params) -> list[Finding]`: pass `checks=` to
 choose them, and keyword arguments to tune them (a check takes the parameters it names and
 ignores the rest). Items whose category is in `exempt_categories` (markers, comments,
@@ -31,11 +31,12 @@ mistaken for an activity.
 
 ### Module Attributes
 
-| [`DFLT_EXEMPT_CATEGORIES`](#whenwhere.itinerary.DFLT_EXEMPT_CATEGORIES)   | no time or place checks.                                                           |
-|---------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| [`DFLT_TRANSIT_CATEGORIES`](#whenwhere.itinerary.DFLT_TRANSIT_CATEGORIES)  | they may be far from the day's base.                                               |
-| [`DFLT_MAX_DAY_RADIUS_KM`](#whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM)   | How far from the day's base an activity may be before it looks like the wrong day. |
-| [`DFLT_WALK_KM`](#whenwhere.itinerary.DFLT_WALK_KM)             | Below this distance a leg with no stated mode is assumed walked; above, driven.    |
+| [`DFLT_EXEMPT_CATEGORIES`](#whenwhere.itinerary.DFLT_EXEMPT_CATEGORIES)   | no time or place checks.                                                                                     |
+|---------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| [`DFLT_TRANSIT_CATEGORIES`](#whenwhere.itinerary.DFLT_TRANSIT_CATEGORIES)  | they may be far from the day's base.                                                                         |
+| [`DFLT_MAX_DAY_RADIUS_KM`](#whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM)   | How far from the day's base an activity may be before it looks like the wrong day.                           |
+| [`DFLT_WALK_KM`](#whenwhere.itinerary.DFLT_WALK_KM)             | Below this distance a leg with no stated mode is assumed walked; above, driven.                              |
+| [`DFLT_CHECKS`](#whenwhere.itinerary.DFLT_CHECKS)              | The checks [`validate()`](#whenwhere.itinerary.validate) runs by default, by name for the CLI. |
 
 ### Functions
 
@@ -44,10 +45,14 @@ mistaken for an activity.
 | [`check_opening_hours`](#whenwhere.itinerary.check_opening_hours)(it, \*[, hours_parser, ...])    | Each item with known opening hours is visited while the place is open.                 |
 | [`check_order`](#whenwhere.itinerary.check_order)(it, \*[, severity])                     | Each item ends after it starts, and timed items of a day do not overlap.               |
 | [`check_place_vs_base`](#whenwhere.itinerary.check_place_vs_base)(it, \*[, max_km, ...])          | Each activity is near where the itinerary has the traveller that day.                  |
-| [`check_plausible_dates`](#whenwhere.itinerary.check_plausible_dates)(it, \*[, ref])                | The trip's own dates are not typos (a wrong year, a wrong century).                    |
+| [`check_plausible_dates`](#whenwhere.itinerary.check_plausible_dates)(it, \*[, ref, ...])           | The trip's own dates are not typos (a wrong year, a wrong century).                    |
 | [`check_times`](#whenwhere.itinerary.check_times)(it, \*[, windows, exempt_categories])   | Each item's start time is plausible for its category (no museum at 02:00).             |
 | [`check_within_trip`](#whenwhere.itinerary.check_within_trip)(it, \*[, severity])               | Every dated item falls on one of the trip's days.                                      |
 | [`validate`](#whenwhere.itinerary.validate)(it, \*[, checks])                          | Run `checks` over itinerary `it`; each check receives the `params` it names.           |
+
+### whenwhere.itinerary.DFLT_CHECKS *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[..., [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[Finding](whenwhere.base.html.md#whenwhere.base.Finding)]], ...]* *= (<function check_within_trip>, <function check_plausible_dates>, <function check_order>, <function check_times>, <function check_opening_hours>, <function check_place_vs_base>, <function check_legs>)*
+
+The checks [`validate()`](#whenwhere.itinerary.validate) runs by default, by name for the CLI.
 
 ### whenwhere.itinerary.DFLT_EXEMPT_CATEGORIES *= frozenset({'comment', 'marker', 'note'})*
 
@@ -107,7 +112,7 @@ day with transit on it (the traveller is moving, so two regions are expected).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](whenwhere.base.html.md#whenwhere.base.Finding)]
 
-### whenwhere.itinerary.check_plausible_dates(it, `*`, ref=None, \*\*kwargs)
+### whenwhere.itinerary.check_plausible_dates(it, `*`, ref=None, max_past=datetime.timedelta(days=9125), max_future=datetime.timedelta(days=1095))
 
 The trip’s own dates are not typos (a wrong year, a wrong century).
 
@@ -131,6 +136,10 @@ Every dated item falls on one of the trip’s days.
 ### whenwhere.itinerary.validate(it, \*, checks=(<function check_within_trip>, <function check_plausible_dates>, <function check_order>, <function check_times>, <function check_opening_hours>, <function check_place_vs_base>, <function check_legs>), \*\*params)
 
 Run `checks` over itinerary `it`; each check receives the `params` it names.
+
+A parameter that no selected check takes raises `TypeError` (a typo never passes
+silently). A parameter several checks name (`severity`, `exempt_categories`) goes to
+each of them.
 
 ```pycon
 >>> it = {"start": "2028-10-06", "end": "2028-10-08", "items": [

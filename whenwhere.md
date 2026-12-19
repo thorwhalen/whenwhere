@@ -1,4 +1,4 @@
-> built 2026-12-19 11:52 UTC from 23f947e (master) · whenwhere 0.0.1. Details: build_info.json
+> built 2026-12-19 11:57 UTC from 12db561 (master) · whenwhere 0.0.1. Details: build_info.json
 
 # index.html.md
 
@@ -104,12 +104,13 @@ seam with a working default.
 
 ### Modules
 
-| [`base`](_autosummary/whenwhere.base.html.md#module-whenwhere.base)           | The one record every check returns: a `Finding`.                                      |
-|---------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| [`dates`](_autosummary/whenwhere.dates.html.md#module-whenwhere.dates)         | Dates: half-open intervals, Allen's relations, and the date checks.                   |
-| [`geo`](_autosummary/whenwhere.geo.html.md#module-whenwhere.geo)             | Places and distances, and travel time by mode.                                        |
-| [`hours`](_autosummary/whenwhere.hours.html.md#module-whenwhere.hours)         | Times of day: plausible hours for a kind of activity, and opening hours.              |
-| [`itinerary`](_autosummary/whenwhere.itinerary.html.md#module-whenwhere.itinerary) | Itinerary feasibility: run the date, time, place and travel checks over a whole trip. |
+| [`base`](_autosummary/whenwhere.base.html.md#module-whenwhere.base)           | The one record every check returns: a `Finding`.                                                                            |
+|---------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| [`dates`](_autosummary/whenwhere.dates.html.md#module-whenwhere.dates)         | Dates: half-open intervals, Allen's relations, and the date checks.                                                         |
+| [`geo`](_autosummary/whenwhere.geo.html.md#module-whenwhere.geo)             | Places and distances, and travel time by mode.                                                                              |
+| [`headings`](_autosummary/whenwhere.headings.html.md#module-whenwhere.headings)   | Reading day headings in itinerary drafts: "Day 3", "Days 2-3: Hill country", "Tuesday, 14 March", "Mar 9-11", "2028-10-06". |
+| [`hours`](_autosummary/whenwhere.hours.html.md#module-whenwhere.hours)         | Times of day: plausible hours for a kind of activity, and opening hours.                                                    |
+| [`itinerary`](_autosummary/whenwhere.itinerary.html.md#module-whenwhere.itinerary) | Itinerary feasibility: run the date, time, place and travel checks over a whole trip.                                       |
 
 
 # _autosummary/whenwhere.base.html.md
@@ -189,49 +190,26 @@ Conventions (the temporal-reasoning skill states them for agents):
 - Never guess a year silently: [`resolve_year()`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.resolve_year) returns the candidate *and* whether it
   had to choose.
 
-The day-heading reader ([`day_heading()`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.day_heading), [`shift_date()`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.shift_date)) reads the headings people
-write in itinerary drafts: “Day 3”, “Days 2-3: Hill country”, “Tuesday, 14 March”, “Mar 9-11”,
-“2028-10-06”.
+Reading day headings in drafts lives in [`whenwhere.headings`](_autosummary/whenwhere.headings.html.md#module-whenwhere.headings).
 
 ### Module Attributes
 
-| [`DFLT_MAX_PAST`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.DFLT_MAX_PAST)            | How far from the reference date a date may sit before it looks like a typo.                                                                                          |
-|---------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`DFLT_COUNTING_YEAR`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.DFLT_COUNTING_YEAR)       | a common year (February has 28 days).                                                                                                                                |
-| [`MAX_BULLET_HEADING_WORDS`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.MAX_BULLET_HEADING_WORDS) | A dated line in a bullet is a heading only when its text after the date is this short.                                                                               |
-| [`MAX_DATED_HEADING_WORDS`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.MAX_DATED_HEADING_WORDS)  | A dated line is a heading only when what follows the date reads as a heading, not a sentence: this short, no final full stop, not starting with a verb or a pronoun. |
+| [`DFLT_MAX_PAST`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.DFLT_MAX_PAST)   | How far from the reference date a date may sit before it looks like a typo.   |
+|------------------------------------------------------------------|-------------------------------------------------------------------------------|
 
 ### Functions
 
-| [`allen`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.allen)(a, b)                                       | Allen's relation of half-open interval `a` to `b` (any comparable endpoints).           |
-|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| [`as_date`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.as_date)(x)                                        | A `date` from a `date`, a `datetime` or an ISO string.                                  |
-| [`day_heading`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.day_heading)(line, \*[, bullet])                   | What a day heading says, or None: `{"day", "day_end"?, "date"?, "date_end"?, "label"}`. |
-| [`day_span`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.day_span)(start, end)                              | The half-open interval of the days `start` to `end` inclusive.                          |
-| [`plausible_date`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.plausible_date)(date, \*[, ref, max_past, ...])    | Is `date` within a plausible window around `ref` (default: today)?                      |
-| [`resolve_year`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.resolve_year)(month, day, \*, ref[, prefer])       | The date of `month`/`day` nearest `ref`, and whether a choice had to be made.           |
-| [`shift_date`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.shift_date)(mmdd, days, \*[, year])                | A day's `MM-DD` moved by `days`, counted in `year`.                                     |
-| [`within_trip`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.within_trip)(date, start, end, \*[, subject, ...]) | Is `date` one of the trip's days (`start` to `end`, inclusive)?                         |
-
-### whenwhere.dates.DFLT_COUNTING_YEAR *= 2001*
-
-a common year (February has 28 days).
-
-* **Type:**
-  The year headings are counted in when none is given
+| [`allen`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.allen)(a, b)                                       | Allen's relation of half-open interval `a` to `b` (any comparable endpoints).   |
+|----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| [`as_date`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.as_date)(x)                                        | A `date` from a `date`, a `datetime` or an ISO string.                          |
+| [`day_span`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.day_span)(start, end)                              | The half-open interval of the days `start` to `end` inclusive.                  |
+| [`plausible_date`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.plausible_date)(date, \*[, ref, max_past, ...])    | Is `date` within a plausible window around `ref` (default: today)?              |
+| [`resolve_year`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.resolve_year)(month, day, \*, ref[, prefer])       | The date of `month`/`day` nearest `ref`, and whether a choice had to be made.   |
+| [`within_trip`](_autosummary/whenwhere.dates.html.md#whenwhere.dates.within_trip)(date, start, end, \*[, subject, ...]) | Is `date` one of the trip's days (`start` to `end`, inclusive)?                 |
 
 ### whenwhere.dates.DFLT_MAX_PAST *= datetime.timedelta(days=9125)*
 
 How far from the reference date a date may sit before it looks like a typo.
-
-### whenwhere.dates.MAX_BULLET_HEADING_WORDS *= 4*
-
-A dated line in a bullet is a heading only when its text after the date is this short.
-
-### whenwhere.dates.MAX_DATED_HEADING_WORDS *= 8*
-
-A dated line is a heading only when what follows the date reads as a heading, not a
-sentence: this short, no final full stop, not starting with a verb or a pronoun.
 
 ### whenwhere.dates.allen(a, b)
 
@@ -258,34 +236,6 @@ A `date` from a `date`, a `datetime` or an ISO string.
 
 * **Return type:**
   [`date`](https://docs.python.org/3/library/datetime.html#datetime.date)
-
-### whenwhere.dates.day_heading(line, `*`, bullet=False)
-
-What a day heading says, or None: `{"day", "day_end"?, "date"?, "date_end"?, "label"}`.
-
-Numbered (“Day 3”, “Days 2-3: Hill country”) gives `day`; dated (“Mar 9 Harbour”,
-“Tuesday, 14 March”, “Mar 9-11 Uplands”, “2028-10-06”) gives `date` as `(month, day)`
-and no `day`: the caller numbers it from the first dated heading. A dated line in a
-bullet counts only when what follows the date is short (`MAX_BULLET_HEADING_WORDS`).
-
-```pycon
->>> h = day_heading("Days 2–3: Hill country")
->>> h["day"], h["day_end"]
-(2, 3)
->>> day_heading("Tuesday, 14 March – Night train")["date"]
-(3, 14)
->>> day_heading("Mar 9-11 Uplands")["date_end"], day_heading("Mar 9 Harbour")["label"]
-((3, 11), 'Harbour')
->>> day_heading("Marigold walk") is None
-True
->>> [day_heading(x) for x in ("Marigold Inn, 2 nights", "Mar 9 is when we land.", "Junebug cafe")]
-[None, None, None]
->>> day_heading("Day 4 - 5 km walk to the lighthouse")
-{'day': 4, 'label': '5 km walk to the lighthouse'}
-```
-
-* **Return type:**
-  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 ### whenwhere.dates.day_span(start, end)
 
@@ -335,20 +285,6 @@ no code path forgets that.
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`date`](https://docs.python.org/3/library/datetime.html#datetime.date), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]
-
-### whenwhere.dates.shift_date(mmdd, days, `*`, year=2001)
-
-A day’s `MM-DD` moved by `days`, counted in `year`.
-
-```pycon
->>> shift_date("12-30", 3), shift_date("10-06", -2), shift_date("02-28", 1)
-('01-02', '10-04', '03-01')
->>> shift_date("02-28", 1, year=2028)
-'02-29'
-```
-
-* **Return type:**
-  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### whenwhere.dates.within_trip(date, start, end, `*`, subject='', severity='error')
 
@@ -483,6 +419,89 @@ True
 
 * **Return type:**
   [`Mode`](_autosummary/whenwhere.geo.html.md#whenwhere.geo.Mode)
+
+
+# _autosummary/whenwhere.headings.html.md
+
+# whenwhere.headings
+
+Reading day headings in itinerary drafts: “Day 3”, “Days 2-3: Hill country”,
+“Tuesday, 14 March”, “Mar 9-11”, “2028-10-06”.
+
+Parsing prose is a different job from checking intervals (`whenwhere.dates`), so it lives
+here. [`day_heading()`](_autosummary/whenwhere.headings.html.md#whenwhere.headings.day_heading) says what a heading says (a day number, a date, a range, a label)
+and never interprets it; [`shift_date()`](_autosummary/whenwhere.headings.html.md#whenwhere.headings.shift_date) moves a `MM-DD` by days in a counting year.
+
+### Module Attributes
+
+| [`DFLT_COUNTING_YEAR`](_autosummary/whenwhere.headings.html.md#whenwhere.headings.DFLT_COUNTING_YEAR)       | a common year (February has 28 days).                                                                                                                                |
+|---------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`MAX_BULLET_HEADING_WORDS`](_autosummary/whenwhere.headings.html.md#whenwhere.headings.MAX_BULLET_HEADING_WORDS) | A dated line in a bullet is a heading only when its text after the date is this short.                                                                               |
+| [`MAX_DATED_HEADING_WORDS`](_autosummary/whenwhere.headings.html.md#whenwhere.headings.MAX_DATED_HEADING_WORDS)  | A dated line is a heading only when what follows the date reads as a heading, not a sentence: this short, no final full stop, not starting with a verb or a pronoun. |
+
+### Functions
+
+| [`day_heading`](_autosummary/whenwhere.headings.html.md#whenwhere.headings.day_heading)(line, \*[, bullet])    | What a day heading says, or None: `{"day", "day_end"?, "date"?, "date_end"?, "label"}`.   |
+|-------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| [`shift_date`](_autosummary/whenwhere.headings.html.md#whenwhere.headings.shift_date)(mmdd, days, \*[, year]) | A day's `MM-DD` moved by `days`, counted in `year`.                                       |
+
+### whenwhere.headings.DFLT_COUNTING_YEAR *= 2001*
+
+a common year (February has 28 days).
+
+* **Type:**
+  The year headings are counted in when none is given
+
+### whenwhere.headings.MAX_BULLET_HEADING_WORDS *= 4*
+
+A dated line in a bullet is a heading only when its text after the date is this short.
+
+### whenwhere.headings.MAX_DATED_HEADING_WORDS *= 8*
+
+A dated line is a heading only when what follows the date reads as a heading, not a
+sentence: this short, no final full stop, not starting with a verb or a pronoun.
+
+### whenwhere.headings.day_heading(line, `*`, bullet=False)
+
+What a day heading says, or None: `{"day", "day_end"?, "date"?, "date_end"?, "label"}`.
+
+Numbered (“Day 3”, “Days 2-3: Hill country”) gives `day`; dated (“Mar 9 Harbour”,
+“Tuesday, 14 March”, “Mar 9-11 Uplands”, “2028-10-06”) gives `date` as `(month, day)`
+and no `day`: the caller numbers it from the first dated heading. A dated line in a
+bullet counts only when what follows the date is short (`MAX_BULLET_HEADING_WORDS`).
+
+```pycon
+>>> h = day_heading("Days 2–3: Hill country")
+>>> h["day"], h["day_end"]
+(2, 3)
+>>> day_heading("Tuesday, 14 March – Night train")["date"]
+(3, 14)
+>>> day_heading("Mar 9-11 Uplands")["date_end"], day_heading("Mar 9 Harbour")["label"]
+((3, 11), 'Harbour')
+>>> day_heading("Marigold walk") is None
+True
+>>> [day_heading(x) for x in ("Marigold Inn, 2 nights", "Mar 9 is when we land.", "Junebug cafe")]
+[None, None, None]
+>>> day_heading("Day 4 - 5 km walk to the lighthouse")
+{'day': 4, 'label': '5 km walk to the lighthouse'}
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### whenwhere.headings.shift_date(mmdd, days, `*`, year=2001)
+
+A day’s `MM-DD` moved by `days`, counted in `year`.
+
+```pycon
+>>> shift_date("12-30", 3), shift_date("10-06", -2), shift_date("02-28", 1)
+('01-02', '10-04', '03-01')
+>>> shift_date("02-28", 1, year=2028)
+'02-29'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 
 # _autosummary/whenwhere.hours.html.md
@@ -648,7 +667,7 @@ later day, such as an overnight flight), `start` / `end` (local `HH:MM`), `categ
 `place`, `opening_hours` (OSM syntax), `mode` (how the traveller reaches this item from
 the previous one). A day’s `base` is where the traveller sleeps or is based that day.
 
-[`validate()`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.validate) runs every check in `DFLT_CHECKS` and returns their findings. Each
+[`validate()`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.validate) runs every check in [`DFLT_CHECKS`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_CHECKS) and returns their findings. Each
 check is a plain function `(itinerary, **params) -> list[Finding]`: pass `checks=` to
 choose them, and keyword arguments to tune them (a check takes the parameters it names and
 ignores the rest). Items whose category is in `exempt_categories` (markers, comments,
@@ -657,11 +676,12 @@ mistaken for an activity.
 
 ### Module Attributes
 
-| [`DFLT_EXEMPT_CATEGORIES`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_EXEMPT_CATEGORIES)   | no time or place checks.                                                           |
-|---------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| [`DFLT_TRANSIT_CATEGORIES`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_TRANSIT_CATEGORIES)  | they may be far from the day's base.                                               |
-| [`DFLT_MAX_DAY_RADIUS_KM`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM)   | How far from the day's base an activity may be before it looks like the wrong day. |
-| [`DFLT_WALK_KM`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_WALK_KM)             | Below this distance a leg with no stated mode is assumed walked; above, driven.    |
+| [`DFLT_EXEMPT_CATEGORIES`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_EXEMPT_CATEGORIES)   | no time or place checks.                                                                                     |
+|---------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| [`DFLT_TRANSIT_CATEGORIES`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_TRANSIT_CATEGORIES)  | they may be far from the day's base.                                                                         |
+| [`DFLT_MAX_DAY_RADIUS_KM`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM)   | How far from the day's base an activity may be before it looks like the wrong day.                           |
+| [`DFLT_WALK_KM`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_WALK_KM)             | Below this distance a leg with no stated mode is assumed walked; above, driven.                              |
+| [`DFLT_CHECKS`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_CHECKS)              | The checks [`validate()`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.validate) runs by default, by name for the CLI. |
 
 ### Functions
 
@@ -670,10 +690,14 @@ mistaken for an activity.
 | [`check_opening_hours`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.check_opening_hours)(it, \*[, hours_parser, ...])    | Each item with known opening hours is visited while the place is open.                 |
 | [`check_order`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.check_order)(it, \*[, severity])                     | Each item ends after it starts, and timed items of a day do not overlap.               |
 | [`check_place_vs_base`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.check_place_vs_base)(it, \*[, max_km, ...])          | Each activity is near where the itinerary has the traveller that day.                  |
-| [`check_plausible_dates`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.check_plausible_dates)(it, \*[, ref])                | The trip's own dates are not typos (a wrong year, a wrong century).                    |
+| [`check_plausible_dates`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.check_plausible_dates)(it, \*[, ref, ...])           | The trip's own dates are not typos (a wrong year, a wrong century).                    |
 | [`check_times`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.check_times)(it, \*[, windows, exempt_categories])   | Each item's start time is plausible for its category (no museum at 02:00).             |
 | [`check_within_trip`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.check_within_trip)(it, \*[, severity])               | Every dated item falls on one of the trip's days.                                      |
 | [`validate`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.validate)(it, \*[, checks])                          | Run `checks` over itinerary `it`; each check receives the `params` it names.           |
+
+### whenwhere.itinerary.DFLT_CHECKS *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[..., [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[Finding](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]], ...]* *= (<function check_within_trip>, <function check_plausible_dates>, <function check_order>, <function check_times>, <function check_opening_hours>, <function check_place_vs_base>, <function check_legs>)*
+
+The checks [`validate()`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.validate) runs by default, by name for the CLI.
 
 ### whenwhere.itinerary.DFLT_EXEMPT_CATEGORIES *= frozenset({'comment', 'marker', 'note'})*
 
@@ -733,7 +757,7 @@ day with transit on it (the traveller is moving, so two regions are expected).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
 
-### whenwhere.itinerary.check_plausible_dates(it, `*`, ref=None, \*\*kwargs)
+### whenwhere.itinerary.check_plausible_dates(it, `*`, ref=None, max_past=datetime.timedelta(days=9125), max_future=datetime.timedelta(days=1095))
 
 The trip’s own dates are not typos (a wrong year, a wrong century).
 
@@ -758,6 +782,10 @@ Every dated item falls on one of the trip’s days.
 
 Run `checks` over itinerary `it`; each check receives the `params` it names.
 
+A parameter that no selected check takes raises `TypeError` (a typo never passes
+silently). A parameter several checks name (`severity`, `exempt_categories`) goes to
+each of them.
+
 ```pycon
 >>> it = {"start": "2028-10-06", "end": "2028-10-08", "items": [
 ...     {"id": "1", "date": "2028-10-07", "start": "02:00", "category": "museum"},
@@ -774,16 +802,18 @@ Run `checks` over itinerary `it`; each check receives the `params` it names.
 
 # About this build
 
-This documentation was built on **2026-12-19 11:52 UTC** from commit 23f947e on branch master, for **whenwhere 0.0.1** (from pyproject.toml).
+This documentation was built on **2026-12-19 11:57 UTC** from commit 12db561 on branch master, for **whenwhere 0.0.1** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.1) is behind the latest release on PyPI (0.0.2): `pip install whenwhere` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 23f947ea149a6f2d9183294ede6d8e50e5e5c45d |
+| Commit              | 12db5614903eef913bce03807dded3098b0832f9 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -794,9 +824,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 50483793197                                                                   |
+| Run          | 50484270039                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 23f947ea149a6f2d9183294ede6d8e50e5e5c45d (in the history of the built commit) |
+| Event commit | 12db5614903eef913bce03807dded3098b0832f9 (in the history of the built commit) |
 
 ## Tools
 
@@ -821,13 +851,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-whenwhere is not on PyPI.
+Latest release: 0.0.2, newer than the documented version (0.0.1).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 23f947ea149a6f2d9183294ede6d8e50e5e5c45d
+git checkout 12db5614903eef913bce03807dded3098b0832f9
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

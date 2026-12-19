@@ -309,6 +309,7 @@
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.base.html">whenwhere.base</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">whenwhere.dates</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.geo.html">whenwhere.geo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="whenwhere.headings.html">whenwhere.headings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.hours.html">whenwhere.hours</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.itinerary.html">whenwhere.itinerary</a></li>
 </ul>
@@ -389,23 +390,12 @@ gaps, so “the day after the trip” is exactly <code class="docutils literal n
 <li><p>Never guess a year silently: <a class="reference internal" href="#whenwhere.dates.resolve_year" title="whenwhere.dates.resolve_year"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_year()</span></code></a> returns the candidate <em>and</em> whether it
 had to choose.</p></li>
 </ul>
-<p>The day-heading reader (<a class="reference internal" href="#whenwhere.dates.day_heading" title="whenwhere.dates.day_heading"><code class="xref py py-func docutils literal notranslate"><span class="pre">day_heading()</span></code></a>, <a class="reference internal" href="#whenwhere.dates.shift_date" title="whenwhere.dates.shift_date"><code class="xref py py-func docutils literal notranslate"><span class="pre">shift_date()</span></code></a>) reads the headings people
-write in itinerary drafts: “Day 3”, “Days 2-3: Hill country”, “Tuesday, 14 March”, “Mar 9-11”,
-“2028-10-06”.</p>
+<p>Reading day headings in drafts lives in <a class="reference internal" href="whenwhere.headings.html#module-whenwhere.headings" title="whenwhere.headings"><code class="xref py py-mod docutils literal notranslate"><span class="pre">whenwhere.headings</span></code></a>.</p>
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.dates.DFLT_MAX_PAST" title="whenwhere.dates.DFLT_MAX_PAST"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_MAX_PAST</span></code></a></p></td>
 <td><p>How far from the reference date a date may sit before it looks like a typo.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.dates.DFLT_COUNTING_YEAR" title="whenwhere.dates.DFLT_COUNTING_YEAR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_COUNTING_YEAR</span></code></a></p></td>
-<td><p>a common year (February has 28 days).</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.dates.MAX_BULLET_HEADING_WORDS" title="whenwhere.dates.MAX_BULLET_HEADING_WORDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_BULLET_HEADING_WORDS</span></code></a></p></td>
-<td><p>A dated line in a bullet is a heading only when its text after the date is this short.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.dates.MAX_DATED_HEADING_WORDS" title="whenwhere.dates.MAX_DATED_HEADING_WORDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_DATED_HEADING_WORDS</span></code></a></p></td>
-<td><p>A dated line is a heading only when what follows the date reads as a heading, not a sentence: this short, no final full stop, not starting with a verb or a pronoun.</p></td>
 </tr>
 </tbody>
 </table>
@@ -419,20 +409,14 @@ write in itinerary drafts: “Day 3”, “Days 2-3: Hill country”, “Tuesday
 <tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.dates.as_date" title="whenwhere.dates.as_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">as_date</span></code></a>(x)</p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">date</span></code> from a <code class="docutils literal notranslate"><span class="pre">date</span></code>, a <code class="docutils literal notranslate"><span class="pre">datetime</span></code> or an ISO string.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.dates.day_heading" title="whenwhere.dates.day_heading"><code class="xref py py-obj docutils literal notranslate"><span class="pre">day_heading</span></code></a>(line, *[, bullet])</p></td>
-<td><p>What a day heading says, or None: <code class="docutils literal notranslate"><span class="pre">{&quot;day&quot;,</span> <span class="pre">&quot;day_end&quot;?,</span> <span class="pre">&quot;date&quot;?,</span> <span class="pre">&quot;date_end&quot;?,</span> <span class="pre">&quot;label&quot;}</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.dates.day_span" title="whenwhere.dates.day_span"><code class="xref py py-obj docutils literal notranslate"><span class="pre">day_span</span></code></a>(start, end)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.dates.day_span" title="whenwhere.dates.day_span"><code class="xref py py-obj docutils literal notranslate"><span class="pre">day_span</span></code></a>(start, end)</p></td>
 <td><p>The half-open interval of the days <code class="docutils literal notranslate"><span class="pre">start</span></code> to <code class="docutils literal notranslate"><span class="pre">end</span></code> inclusive.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.dates.plausible_date" title="whenwhere.dates.plausible_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plausible_date</span></code></a>(date, *[, ref, max_past, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.dates.plausible_date" title="whenwhere.dates.plausible_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plausible_date</span></code></a>(date, *[, ref, max_past, ...])</p></td>
 <td><p>Is <code class="docutils literal notranslate"><span class="pre">date</span></code> within a plausible window around <code class="docutils literal notranslate"><span class="pre">ref</span></code> (default: today)?</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.dates.resolve_year" title="whenwhere.dates.resolve_year"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_year</span></code></a>(month, day, *, ref[, prefer])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.dates.resolve_year" title="whenwhere.dates.resolve_year"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_year</span></code></a>(month, day, *, ref[, prefer])</p></td>
 <td><p>The date of <code class="docutils literal notranslate"><span class="pre">month</span></code>/<code class="docutils literal notranslate"><span class="pre">day</span></code> nearest <code class="docutils literal notranslate"><span class="pre">ref</span></code>, and whether a choice had to be made.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.dates.shift_date" title="whenwhere.dates.shift_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shift_date</span></code></a>(mmdd, days, *[, year])</p></td>
-<td><p>A day's <code class="docutils literal notranslate"><span class="pre">MM-DD</span></code> moved by <code class="docutils literal notranslate"><span class="pre">days</span></code>, counted in <code class="docutils literal notranslate"><span class="pre">year</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.dates.within_trip" title="whenwhere.dates.within_trip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">within_trip</span></code></a>(date, start, end, *[, subject, ...])</p></td>
 <td><p>Is <code class="docutils literal notranslate"><span class="pre">date</span></code> one of the trip's days (<code class="docutils literal notranslate"><span class="pre">start</span></code> to <code class="docutils literal notranslate"><span class="pre">end</span></code>, inclusive)?</p></td>
@@ -441,33 +425,9 @@ write in itinerary drafts: “Day 3”, “Days 2-3: Hill country”, “Tuesday
 </table>
 </div>
 <dl class="py data">
-<dt class="sig sig-object py" id="whenwhere.dates.DFLT_COUNTING_YEAR">
-<span class="sig-prename descclassname"><span class="pre">whenwhere.dates.</span></span><span class="sig-name descname"><span class="pre">DFLT_COUNTING_YEAR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2001</span></span><a class="headerlink" href="#whenwhere.dates.DFLT_COUNTING_YEAR" title="Link to this definition">#</a></dt>
-<dd><p>a common year (February has 28 days).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The year headings are counted in when none is given</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py data">
 <dt class="sig sig-object py" id="whenwhere.dates.DFLT_MAX_PAST">
 <span class="sig-prename descclassname"><span class="pre">whenwhere.dates.</span></span><span class="sig-name descname"><span class="pre">DFLT_MAX_PAST</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">datetime.timedelta(days=9125)</span></span><a class="headerlink" href="#whenwhere.dates.DFLT_MAX_PAST" title="Link to this definition">#</a></dt>
 <dd><p>How far from the reference date a date may sit before it looks like a typo.</p>
-</dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="whenwhere.dates.MAX_BULLET_HEADING_WORDS">
-<span class="sig-prename descclassname"><span class="pre">whenwhere.dates.</span></span><span class="sig-name descname"><span class="pre">MAX_BULLET_HEADING_WORDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="headerlink" href="#whenwhere.dates.MAX_BULLET_HEADING_WORDS" title="Link to this definition">#</a></dt>
-<dd><p>A dated line in a bullet is a heading only when its text after the date is this short.</p>
-</dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="whenwhere.dates.MAX_DATED_HEADING_WORDS">
-<span class="sig-prename descclassname"><span class="pre">whenwhere.dates.</span></span><span class="sig-name descname"><span class="pre">MAX_DATED_HEADING_WORDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#whenwhere.dates.MAX_DATED_HEADING_WORDS" title="Link to this definition">#</a></dt>
-<dd><p>A dated line is a heading only when what follows the date reads as a heading, not a
-sentence: this short, no final full stop, not starting with a verb or a pronoun.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -498,36 +458,6 @@ sentence: this short, no final full stop, not starting with a verb or a pronoun.
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">date</span></code></a></span></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="whenwhere.dates.day_heading">
-<span class="sig-prename descclassname"><span class="pre">whenwhere.dates.</span></span><span class="sig-name descname"><span class="pre">day_heading</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">line</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">bullet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/whenwhere/dates.html#day_heading"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#whenwhere.dates.day_heading" title="Link to this definition">#</a></dt>
-<dd><p>What a day heading says, or None: <code class="docutils literal notranslate"><span class="pre">{&quot;day&quot;,</span> <span class="pre">&quot;day_end&quot;?,</span> <span class="pre">&quot;date&quot;?,</span> <span class="pre">&quot;date_end&quot;?,</span> <span class="pre">&quot;label&quot;}</span></code>.</p>
-<p>Numbered (“Day 3”, “Days 2-3: Hill country”) gives <code class="docutils literal notranslate"><span class="pre">day</span></code>; dated (“Mar 9 Harbour”,
-“Tuesday, 14 March”, “Mar 9-11 Uplands”, “2028-10-06”) gives <code class="docutils literal notranslate"><span class="pre">date</span></code> as <code class="docutils literal notranslate"><span class="pre">(month,</span> <span class="pre">day)</span></code>
-and no <code class="docutils literal notranslate"><span class="pre">day</span></code>: the caller numbers it from the first dated heading. A dated line in a
-bullet counts only when what follows the date is short (<code class="docutils literal notranslate"><span class="pre">MAX_BULLET_HEADING_WORDS</span></code>).</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">h</span> <span class="o">=</span> <span class="n">day_heading</span><span class="p">(</span><span class="s2">"Days 2–3: Hill country"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">h</span><span class="p">[</span><span class="s2">"day"</span><span class="p">],</span> <span class="n">h</span><span class="p">[</span><span class="s2">"day_end"</span><span class="p">]</span>
-<span class="go">(2, 3)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">day_heading</span><span class="p">(</span><span class="s2">"Tuesday, 14 March – Night train"</span><span class="p">)[</span><span class="s2">"date"</span><span class="p">]</span>
-<span class="go">(3, 14)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">day_heading</span><span class="p">(</span><span class="s2">"Mar 9-11 Uplands"</span><span class="p">)[</span><span class="s2">"date_end"</span><span class="p">],</span> <span class="n">day_heading</span><span class="p">(</span><span class="s2">"Mar 9 Harbour"</span><span class="p">)[</span><span class="s2">"label"</span><span class="p">]</span>
-<span class="go">((3, 11), 'Harbour')</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">day_heading</span><span class="p">(</span><span class="s2">"Marigold walk"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
-<span class="go">True</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">day_heading</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Marigold Inn, 2 nights"</span><span class="p">,</span> <span class="s2">"Mar 9 is when we land."</span><span class="p">,</span> <span class="s2">"Junebug cafe"</span><span class="p">)]</span>
-<span class="go">[None, None, None]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">day_heading</span><span class="p">(</span><span class="s2">"Day 4 - 5 km walk to the lighthouse"</span><span class="p">)</span>
-<span class="go">{'day': 4, 'label': '5 km walk to the lighthouse'}</span>
-</pre></div>
-</div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -584,23 +514,6 @@ no code path forgets that.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.date" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">date</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>]</span></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="whenwhere.dates.shift_date">
-<span class="sig-prename descclassname"><span class="pre">whenwhere.dates.</span></span><span class="sig-name descname"><span class="pre">shift_date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mmdd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">days</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2001</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/whenwhere/dates.html#shift_date"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#whenwhere.dates.shift_date" title="Link to this definition">#</a></dt>
-<dd><p>A day’s <code class="docutils literal notranslate"><span class="pre">MM-DD</span></code> moved by <code class="docutils literal notranslate"><span class="pre">days</span></code>, counted in <code class="docutils literal notranslate"><span class="pre">year</span></code>.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">shift_date</span><span class="p">(</span><span class="s2">"12-30"</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">shift_date</span><span class="p">(</span><span class="s2">"10-06"</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span> <span class="n">shift_date</span><span class="p">(</span><span class="s2">"02-28"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<span class="go">('01-02', '10-04', '03-01')</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">shift_date</span><span class="p">(</span><span class="s2">"02-28"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">year</span><span class="o">=</span><span class="mi">2028</span><span class="p">)</span>
-<span class="go">'02-29'</span>
-</pre></div>
-</div>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -673,17 +586,12 @@ no code path forgets that.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.DFLT_COUNTING_YEAR"><code class="docutils literal notranslate"><span class="pre">DFLT_COUNTING_YEAR</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.DFLT_MAX_PAST"><code class="docutils literal notranslate"><span class="pre">DFLT_MAX_PAST</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.MAX_BULLET_HEADING_WORDS"><code class="docutils literal notranslate"><span class="pre">MAX_BULLET_HEADING_WORDS</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.MAX_DATED_HEADING_WORDS"><code class="docutils literal notranslate"><span class="pre">MAX_DATED_HEADING_WORDS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.allen"><code class="docutils literal notranslate"><span class="pre">allen()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.as_date"><code class="docutils literal notranslate"><span class="pre">as_date()</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.day_heading"><code class="docutils literal notranslate"><span class="pre">day_heading()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.day_span"><code class="docutils literal notranslate"><span class="pre">day_span()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.plausible_date"><code class="docutils literal notranslate"><span class="pre">plausible_date()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.resolve_year"><code class="docutils literal notranslate"><span class="pre">resolve_year()</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.shift_date"><code class="docutils literal notranslate"><span class="pre">shift_date()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.dates.within_trip"><code class="docutils literal notranslate"><span class="pre">within_trip()</span></code></a></li>
 </ul>
   </nav></div>

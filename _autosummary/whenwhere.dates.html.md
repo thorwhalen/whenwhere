@@ -12,49 +12,26 @@ Conventions (the temporal-reasoning skill states them for agents):
 - Never guess a year silently: [`resolve_year()`](#whenwhere.dates.resolve_year) returns the candidate *and* whether it
   had to choose.
 
-The day-heading reader ([`day_heading()`](#whenwhere.dates.day_heading), [`shift_date()`](#whenwhere.dates.shift_date)) reads the headings people
-write in itinerary drafts: “Day 3”, “Days 2-3: Hill country”, “Tuesday, 14 March”, “Mar 9-11”,
-“2028-10-06”.
+Reading day headings in drafts lives in [`whenwhere.headings`](whenwhere.headings.html.md#module-whenwhere.headings).
 
 ### Module Attributes
 
-| [`DFLT_MAX_PAST`](#whenwhere.dates.DFLT_MAX_PAST)            | How far from the reference date a date may sit before it looks like a typo.                                                                                          |
-|---------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`DFLT_COUNTING_YEAR`](#whenwhere.dates.DFLT_COUNTING_YEAR)       | a common year (February has 28 days).                                                                                                                                |
-| [`MAX_BULLET_HEADING_WORDS`](#whenwhere.dates.MAX_BULLET_HEADING_WORDS) | A dated line in a bullet is a heading only when its text after the date is this short.                                                                               |
-| [`MAX_DATED_HEADING_WORDS`](#whenwhere.dates.MAX_DATED_HEADING_WORDS)  | A dated line is a heading only when what follows the date reads as a heading, not a sentence: this short, no final full stop, not starting with a verb or a pronoun. |
+| [`DFLT_MAX_PAST`](#whenwhere.dates.DFLT_MAX_PAST)   | How far from the reference date a date may sit before it looks like a typo.   |
+|------------------------------------------------------------------|-------------------------------------------------------------------------------|
 
 ### Functions
 
-| [`allen`](#whenwhere.dates.allen)(a, b)                                       | Allen's relation of half-open interval `a` to `b` (any comparable endpoints).           |
-|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| [`as_date`](#whenwhere.dates.as_date)(x)                                        | A `date` from a `date`, a `datetime` or an ISO string.                                  |
-| [`day_heading`](#whenwhere.dates.day_heading)(line, \*[, bullet])                   | What a day heading says, or None: `{"day", "day_end"?, "date"?, "date_end"?, "label"}`. |
-| [`day_span`](#whenwhere.dates.day_span)(start, end)                              | The half-open interval of the days `start` to `end` inclusive.                          |
-| [`plausible_date`](#whenwhere.dates.plausible_date)(date, \*[, ref, max_past, ...])    | Is `date` within a plausible window around `ref` (default: today)?                      |
-| [`resolve_year`](#whenwhere.dates.resolve_year)(month, day, \*, ref[, prefer])       | The date of `month`/`day` nearest `ref`, and whether a choice had to be made.           |
-| [`shift_date`](#whenwhere.dates.shift_date)(mmdd, days, \*[, year])                | A day's `MM-DD` moved by `days`, counted in `year`.                                     |
-| [`within_trip`](#whenwhere.dates.within_trip)(date, start, end, \*[, subject, ...]) | Is `date` one of the trip's days (`start` to `end`, inclusive)?                         |
-
-### whenwhere.dates.DFLT_COUNTING_YEAR *= 2001*
-
-a common year (February has 28 days).
-
-* **Type:**
-  The year headings are counted in when none is given
+| [`allen`](#whenwhere.dates.allen)(a, b)                                       | Allen's relation of half-open interval `a` to `b` (any comparable endpoints).   |
+|----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| [`as_date`](#whenwhere.dates.as_date)(x)                                        | A `date` from a `date`, a `datetime` or an ISO string.                          |
+| [`day_span`](#whenwhere.dates.day_span)(start, end)                              | The half-open interval of the days `start` to `end` inclusive.                  |
+| [`plausible_date`](#whenwhere.dates.plausible_date)(date, \*[, ref, max_past, ...])    | Is `date` within a plausible window around `ref` (default: today)?              |
+| [`resolve_year`](#whenwhere.dates.resolve_year)(month, day, \*, ref[, prefer])       | The date of `month`/`day` nearest `ref`, and whether a choice had to be made.   |
+| [`within_trip`](#whenwhere.dates.within_trip)(date, start, end, \*[, subject, ...]) | Is `date` one of the trip's days (`start` to `end`, inclusive)?                 |
 
 ### whenwhere.dates.DFLT_MAX_PAST *= datetime.timedelta(days=9125)*
 
 How far from the reference date a date may sit before it looks like a typo.
-
-### whenwhere.dates.MAX_BULLET_HEADING_WORDS *= 4*
-
-A dated line in a bullet is a heading only when its text after the date is this short.
-
-### whenwhere.dates.MAX_DATED_HEADING_WORDS *= 8*
-
-A dated line is a heading only when what follows the date reads as a heading, not a
-sentence: this short, no final full stop, not starting with a verb or a pronoun.
 
 ### whenwhere.dates.allen(a, b)
 
@@ -81,34 +58,6 @@ A `date` from a `date`, a `datetime` or an ISO string.
 
 * **Return type:**
   [`date`](https://docs.python.org/3/library/datetime.html#datetime.date)
-
-### whenwhere.dates.day_heading(line, `*`, bullet=False)
-
-What a day heading says, or None: `{"day", "day_end"?, "date"?, "date_end"?, "label"}`.
-
-Numbered (“Day 3”, “Days 2-3: Hill country”) gives `day`; dated (“Mar 9 Harbour”,
-“Tuesday, 14 March”, “Mar 9-11 Uplands”, “2028-10-06”) gives `date` as `(month, day)`
-and no `day`: the caller numbers it from the first dated heading. A dated line in a
-bullet counts only when what follows the date is short (`MAX_BULLET_HEADING_WORDS`).
-
-```pycon
->>> h = day_heading("Days 2–3: Hill country")
->>> h["day"], h["day_end"]
-(2, 3)
->>> day_heading("Tuesday, 14 March – Night train")["date"]
-(3, 14)
->>> day_heading("Mar 9-11 Uplands")["date_end"], day_heading("Mar 9 Harbour")["label"]
-((3, 11), 'Harbour')
->>> day_heading("Marigold walk") is None
-True
->>> [day_heading(x) for x in ("Marigold Inn, 2 nights", "Mar 9 is when we land.", "Junebug cafe")]
-[None, None, None]
->>> day_heading("Day 4 - 5 km walk to the lighthouse")
-{'day': 4, 'label': '5 km walk to the lighthouse'}
-```
-
-* **Return type:**
-  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 ### whenwhere.dates.day_span(start, end)
 
@@ -158,20 +107,6 @@ no code path forgets that.
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`date`](https://docs.python.org/3/library/datetime.html#datetime.date), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]
-
-### whenwhere.dates.shift_date(mmdd, days, `*`, year=2001)
-
-A day’s `MM-DD` moved by `days`, counted in `year`.
-
-```pycon
->>> shift_date("12-30", 3), shift_date("10-06", -2), shift_date("02-28", 1)
-('01-02', '10-04', '03-01')
->>> shift_date("02-28", 1, year=2028)
-'02-29'
-```
-
-* **Return type:**
-  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### whenwhere.dates.within_trip(date, start, end, `*`, subject='', severity='error')
 
