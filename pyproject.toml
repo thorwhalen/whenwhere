@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "whenwhere"
-version = "0.0.1"
+version = "0.0.2"
 description = "Spatio-temporal sanity checks for itineraries: dates within a trip, plausible hours and opening times, places consistent with where the traveller is, legs feasible by transport mode."
 readme = "README.md"
 requires-python = ">=3.10"
