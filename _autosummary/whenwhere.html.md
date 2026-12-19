@@ -22,6 +22,7 @@ seam with a working default.
 |------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
 | [`completeness`](whenwhere.completeness.html.md#whenwhere.completeness)(findings) | The share of items whose date was read rather than proposed (1.0 with no items).                                            |
 | [`dates`](whenwhere.dates.html.md#module-whenwhere.dates)                  | Dates: half-open intervals, Allen's relations, and the date checks.                                                         |
+| [`forms`](whenwhere.forms.html.md#module-whenwhere.forms)                  | Turning a matched heading form into what the heading says.                                                                  |
 | [`geo`](whenwhere.geo.html.md#module-whenwhere.geo)                      | Places and distances, and travel time by mode.                                                                              |
 | [`headings`](whenwhere.headings.html.md#module-whenwhere.headings)            | Reading day headings in itinerary drafts: "Day 3", "Days 2-3: Hill country", "Tuesday, 14 March", "Mar 9-11", "2028-10-06". |
 | [`hours`](whenwhere.hours.html.md#module-whenwhere.hours)                  | Times of day: plausible hours for a kind of activity, and opening hours.                                                    |

@@ -1,4 +1,4 @@
-> built 2026-12-19 12:06 UTC from f459b9d (master) · whenwhere 0.0.2. Details: build_info.json
+> built 2026-12-19 12:08 UTC from a27bcbb (master) · whenwhere 0.0.3. Details: build_info.json
 
 # index.html.md
 
@@ -121,6 +121,7 @@ seam with a working default.
 |------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
 | [`completeness`](_autosummary/whenwhere.completeness.html.md#whenwhere.completeness)(findings) | The share of items whose date was read rather than proposed (1.0 with no items).                                            |
 | [`dates`](_autosummary/whenwhere.dates.html.md#module-whenwhere.dates)                  | Dates: half-open intervals, Allen's relations, and the date checks.                                                         |
+| [`forms`](_autosummary/whenwhere.forms.html.md#module-whenwhere.forms)                  | Turning a matched heading form into what the heading says.                                                                  |
 | [`geo`](_autosummary/whenwhere.geo.html.md#module-whenwhere.geo)                      | Places and distances, and travel time by mode.                                                                              |
 | [`headings`](_autosummary/whenwhere.headings.html.md#module-whenwhere.headings)            | Reading day headings in itinerary drafts: "Day 3", "Days 2-3: Hill country", "Tuesday, 14 March", "Mar 9-11", "2028-10-06". |
 | [`hours`](_autosummary/whenwhere.hours.html.md#module-whenwhere.hours)                  | Times of day: plausible hours for a kind of activity, and opening hours.                                                    |
@@ -335,6 +336,69 @@ The margin is in days: the distance to the nearer edge, negative outside.
 
 * **Return type:**
   [`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)
+
+
+# _autosummary/whenwhere.forms.html.md
+
+# whenwhere.forms
+
+Turning a matched heading form into what the heading says.
+
+Patterns for day headings can be kept as data (a rule per form, with a plain-words
+description and examples, such as `opsward.datarules.PatternRule`), so the patterns change
+without touching code. A rule’s pattern names what it found with named groups; this module
+reads those groups into the same answer [`whenwhere.headings.day_heading()`](_autosummary/whenwhere.headings.html.md#whenwhere.headings.day_heading) gives:
+
+| group       | meaning                                                          |
+|-------------|------------------------------------------------------------------|
+| `day`       | a day number (“Day 3”)                                           |
+| `day_end`   | the last day of a range (“Days 3-5”)                             |
+| `month`     | a month, as a name in any language `month_of` reads, or a number |
+| `dd`        | the day of the month                                             |
+| `month_end` | the month of a range’s end (default: `month`)                    |
+| `dd_end`    | the day of the month of a range’s end                            |
+| `year`      | a four-digit year, when written                                  |
+| `label`     | what follows: a place, a title                                   |
+```pycon
+>>> import re
+>>> rx = re.compile(r"(?i)^(?P<dd>\d{1,2})\s+(?P<month>[a-z]+)\.?\s*[-:]?\s*(?P<label>.*)$")
+>>> heading_from_groups(rx.match("14 March - Harbour").groupdict())
+{'date': (3, 14), 'label': 'Harbour'}
+>>> heading_from_groups(rx.match("31 Juneberry - Harbour").groupdict()) is None
+True
+```
+
+### Functions
+
+| [`heading_from_groups`](_autosummary/whenwhere.forms.html.md#whenwhere.forms.heading_from_groups)(groups, \*[, month_of])   | What a heading says, from a matched form's named groups, or None if it names no real day.   |
+|------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+
+### whenwhere.forms.heading_from_groups(groups, `*`, month_of=None)
+
+What a heading says, from a matched form’s named groups, or None if it names no real day.
+
+The answer has the shape of [`whenwhere.headings.day_heading()`](_autosummary/whenwhere.headings.html.md#whenwhere.headings.day_heading)’s: `{"day",
+"day_end"?, "label"}` for a numbered day, `{"date", "date_end"?, "year"?, "label"}` for a
+dated one (`date` as `(month, day)`). A day range that ends where it starts, or
+before, gives no `day_end`; a date range that ends where it starts gives no `date_end`
+(one that ends “before” may cross the year end: the caller places it in a year). A month no reader knows, or a date that does not
+exist (31 June), gives None: the form matched, but the line names no day.
+
+```pycon
+>>> heading_from_groups({"day": "2", "day_end": "4", "label": "Hill country "})
+{'day': 2, 'label': 'Hill country', 'day_end': 4}
+>>> heading_from_groups({"month": "Mar", "dd": "30", "month_end": "Apr", "dd_end": "2", "label": ""})
+{'date': (3, 30), 'label': '', 'date_end': (4, 2)}
+>>> heading_from_groups({"month": "10", "dd": "06", "year": "2028", "label": "Harbour"})
+{'date': (10, 6), 'label': 'Harbour', 'year': 2028}
+>>> heading_from_groups({"month": "Jun", "dd": "31", "label": "x"}) is None
+True
+>>> heading_from_groups({"label": "no day, no date"}) is None
+True
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 
 # _autosummary/whenwhere.geo.html.md
@@ -1037,7 +1101,7 @@ Every normalized weekday word, longest first.
 
 # About this build
 
-This documentation was built on **2026-12-19 12:06 UTC** from commit f459b9d on branch master, for **whenwhere 0.0.2** (from pyproject.toml).
+This documentation was built on **2026-12-19 12:08 UTC** from commit a27bcbb on branch master, for **whenwhere 0.0.3** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1046,7 +1110,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | f459b9dff899ce68a8c1e45ab90b259f10d2d9a2 |
+| Commit              | a27bcbbc88e8075a2427914cfa526bf0615507a6 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1057,9 +1121,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 50485066363                                                                   |
+| Run          | 50485331646                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | f459b9dff899ce68a8c1e45ab90b259f10d2d9a2 (in the history of the built commit) |
+| Event commit | a27bcbbc88e8075a2427914cfa526bf0615507a6 (in the history of the built commit) |
 
 ## Tools
 
@@ -1084,13 +1148,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.2, the same as the documented version.
+Latest release: 0.0.3, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout f459b9dff899ce68a8c1e45ab90b259f10d2d9a2
+git checkout a27bcbbc88e8075a2427914cfa526bf0615507a6
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
