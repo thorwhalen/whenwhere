@@ -1,4 +1,4 @@
-> built 2026-12-19 12:14 UTC from 078498b (master) · whenwhere 0.0.4. Details: build_info.json
+> built 2026-12-19 13:18 UTC from ca027cc (master) · whenwhere 0.0.5. Details: build_info.json
 
 # index.html.md
 
@@ -104,6 +104,10 @@ Geocoding is not included: places carry `lat`/`lon` (or a `region` name for a co
 
 `day_heading` reads itinerary day headings (“Day 3”, “Days 2-3: Hill country”, “Tuesday, 14 March”, “Mar 9-11”, “2028-10-06”); `allen` gives Allen’s interval relation; `resolve_year` picks the year of a month/day near a reference date and says it had to choose; `haversine_km`, `estimate_minutes`, `open_at`, `open_during`, `plausible_time`, `plausible_date`.
 
+## Place names and airports
+
+`whenwhere.places` holds the lookups a model should not do from memory: one place under its local and English names (`same_place("München")` holds `"munich"`), the IATA codes of the scheduled airports serving a place (`airport_codes("Milan") == ("BGY", "LIN", "MXP")`, `country=` to keep same-named cities apart), and “airport” in the main languages (`AIRPORT_WORDS`). The airport table is built from [OurAirports](https://ourairports.com/data/) (public domain): `python -m whenwhere.places build airports.csv`.
+
 
 # api.html.md
 
@@ -145,6 +149,7 @@ seam with a working default.
 | [`hours`](_autosummary/whenwhere.hours.html.md#module-whenwhere.hours)                  | Times of day: plausible hours for a kind of activity, and opening hours.                                                                                       |
 | [`itinerary`](_autosummary/whenwhere.itinerary.html.md#module-whenwhere.itinerary)          | Itinerary feasibility: run the date, time, place and travel checks over a whole trip.                                                                          |
 | [`mentions`](_autosummary/whenwhere.mentions.html.md#module-whenwhere.mentions)            | Find every date mention in a text, with its span, kind and confidence.                                                                                         |
+| [`places`](_autosummary/whenwhere.places.html.md#module-whenwhere.places)                | Place names: one place under its local and English names, and the airports that serve it.                                                                      |
 | [`plan`](_autosummary/whenwhere.plan.html.md#module-whenwhere.plan)                    | Plan-level validation: over the whole itinerary, are the dates and places all present, clear and confirmed, and did the reading miss anything the source says? |
 | [`reading`](_autosummary/whenwhere.reading.html.md#module-whenwhere.reading)              | Reading a date written by a person, settled by the trip it belongs to.                                                                                         |
 | [`words`](_autosummary/whenwhere.words.html.md#module-whenwhere.words)                  | Month and weekday names in several languages, as numbers.                                                                                                      |
@@ -980,6 +985,99 @@ mention resolves (needs `start`/`end` for numeric and weekday mentions), else No
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
 
+# _autosummary/whenwhere.places.html.md
+
+# whenwhere.places
+
+Place names: one place under its local and English names, and the airports that serve it.
+
+Lookups a model should not do from memory (a wrong spelling or a forgotten airport code
+silently finds nothing), kept as data:
+
+- [`same_place()`](_autosummary/whenwhere.places.html.md#whenwhere.places.same_place) gives every name of a place, folded: `same_place("München")` holds
+  `"munich"`. The groups are hand-kept in `data/place_aliases.json`.
+- [`airport_codes()`](_autosummary/whenwhere.places.html.md#whenwhere.places.airport_codes) gives the IATA codes of the airports with scheduled service that
+  serve a place: `airport_codes("Munich") == ("MUC",)`. The table, `data/airports.json`,
+  is built from OurAirports (public domain) by `python -m whenwhere.places build airports.csv`.
+- [`AIRPORT_WORDS`](_autosummary/whenwhere.places.html.md#whenwhere.places.AIRPORT_WORDS) is “airport” in the languages a booking is likely written in, and
+  [`airport_terms()`](_autosummary/whenwhere.places.html.md#whenwhere.places.airport_terms) is everything that may name a place’s airport in free text.
+
+Every comparison goes through [`fold()`](_autosummary/whenwhere.places.html.md#whenwhere.places.fold) (case, accents, spacing).
+
+```pycon
+>>> sorted(same_place("Nürnberg"))
+['nuernberg', 'nuremberg', 'nurnberg']
+>>> airport_codes("München")
+('MUC',)
+>>> "flughafen" in AIRPORT_WORDS
+True
+```
+
+### Module Attributes
+
+| [`AIRPORT_WORDS`](_autosummary/whenwhere.places.html.md#whenwhere.places.AIRPORT_WORDS)   | "Airport", folded, in the languages a booking is likely written in.   |
+|------------------------------------------------------------------|-----------------------------------------------------------------------|
+
+### Functions
+
+| [`airport_codes`](_autosummary/whenwhere.places.html.md#whenwhere.places.airport_codes)(place, \*[, country])   | IATA codes of the scheduled airports serving `place` (any of its names), large ones first; only those in `country` (ISO 3166 alpha-2) when given.   |
+|----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`airport_terms`](_autosummary/whenwhere.places.html.md#whenwhere.places.airport_terms)(place, \*[, country])   | What may name `place`'s airport in free text: its IATA codes, then the airport words.                                                               |
+| [`build_airports`](_autosummary/whenwhere.places.html.md#whenwhere.places.build_airports)(csv_path, \*[, types]) | The rows of `data/airports.json` from OurAirports' `airports.csv`: `[iata, name, municipality, iso_country, type, other places it serves]`.         |
+| [`fold`](_autosummary/whenwhere.places.html.md#whenwhere.places.fold)(text)                            | Lower case, accents off, spacing collapsed: the one comparison every lookup here uses.                                                              |
+| [`same_place`](_autosummary/whenwhere.places.html.md#whenwhere.places.same_place)(name)                      | Every folded name of the place `name` names (itself at least).                                                                                      |
+
+### whenwhere.places.AIRPORT_WORDS *: [frozenset](https://docs.python.org/3/builtins/stdtypes.html#frozenset)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= frozenset({'aerodrom', 'aerodromio', 'aerodromo', 'aeroport', 'aeroporto', 'aeroportul', 'aeropuerto', 'airport', 'flughafen', 'flugplatz', 'flugvollur', 'flygplats', 'havaalani', 'havalimani', 'lentoasema', 'letisko', 'letiste', 'lotnisko', 'luchthaven', 'lufthavn', 'repuloter', 'zracna luka'})*
+
+“Airport”, folded, in the languages a booking is likely written in.
+
+### whenwhere.places.airport_codes(place, `*`, country=None)
+
+IATA codes of the scheduled airports serving `place` (any of its names), large ones first;
+only those in `country` (ISO 3166 alpha-2) when given.
+
+```pycon
+>>> airport_codes("Milan")
+('BGY', 'LIN', 'MXP')
+>>> airport_codes("Rome", country="IT")
+('CIA', 'FCO')
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
+
+### whenwhere.places.airport_terms(place, `*`, country=None)
+
+What may name `place`’s airport in free text: its IATA codes, then the airport words.
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
+
+### whenwhere.places.build_airports(csv_path, `*`, types=('large_airport', 'medium_airport'))
+
+The rows of `data/airports.json` from OurAirports’ `airports.csv`:
+`[iata, name, municipality, iso_country, type, other places it serves]`.
+
+“Other places” are the keywords OurAirports gives that are not codes (Malpensa’s “Milano”).
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]
+
+### whenwhere.places.fold(text)
+
+Lower case, accents off, spacing collapsed: the one comparison every lookup here uses.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### whenwhere.places.same_place(name)
+
+Every folded name of the place `name` names (itself at least).
+
+* **Return type:**
+  [`frozenset`](https://docs.python.org/3/builtins/stdtypes.html#frozenset)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+
 # _autosummary/whenwhere.plan.html.md
 
 # whenwhere.plan
@@ -1316,7 +1414,7 @@ Every normalized weekday word, longest first.
 
 # About this build
 
-This documentation was built on **2026-12-19 12:14 UTC** from commit 078498b on branch master, for **whenwhere 0.0.4** (from pyproject.toml).
+This documentation was built on **2026-12-19 13:18 UTC** from commit ca027cc on branch master, for **whenwhere 0.0.5** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1325,7 +1423,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 078498bd5c1b400c5afd2a7f6d33c0a7d4881823 |
+| Commit              | ca027cc30c848ddb00e2670cfd634df98693d75e |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1336,9 +1434,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 50485857028                                                                   |
+| Run          | 50492004378                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 078498bd5c1b400c5afd2a7f6d33c0a7d4881823 (in the history of the built commit) |
+| Event commit | ca027cc30c848ddb00e2670cfd634df98693d75e (in the history of the built commit) |
 
 ## Tools
 
@@ -1363,13 +1461,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.4, the same as the documented version.
+Latest release: 0.0.5, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 078498bd5c1b400c5afd2a7f6d33c0a7d4881823
+git checkout ca027cc30c848ddb00e2670cfd634df98693d75e
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

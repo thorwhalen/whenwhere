@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-19 12:14 UTC** from commit <a href="https://github.com/thorwhalen/whenwhere/commit/078498bd5c1b400c5afd2a7f6d33c0a7d4881823"><code>078498b</code></a> on branch <code>master</code>, for **whenwhere 0.0.4** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-19 13:18 UTC** from commit <a href="https://github.com/thorwhalen/whenwhere/commit/ca027cc30c848ddb00e2670cfd634df98693d75e"><code>ca027cc</code></a> on branch <code>master</code>, for **whenwhere 0.0.5** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/whenwhere/commit/078498bd5c1b400c5afd2a7f6d33c0a7d4881823"><code>078498bd5c1b400c5afd2a7f6d33c0a7d4881823</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/whenwhere/commit/ca027cc30c848ddb00e2670cfd634df98693d75e"><code>ca027cc30c848ddb00e2670cfd634df98693d75e</code></a> |
 | Branch | <code>master</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,9 +26,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/whenwhere</code> |
-| Run | <a href="https://github.com/thorwhalen/whenwhere/actions/runs/50485857028">50485857028</a> |
+| Run | <a href="https://github.com/thorwhalen/whenwhere/actions/runs/50492004378">50492004378</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>078498bd5c1b400c5afd2a7f6d33c0a7d4881823</code> (in the history of the built commit) |
+| Event commit | <code>ca027cc30c848ddb00e2670cfd634df98693d75e</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +53,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/whenwhere/0.0.4/">0.0.4</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/whenwhere/0.0.5/">0.0.5</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 078498bd5c1b400c5afd2a7f6d33c0a7d4881823
+git checkout ca027cc30c848ddb00e2670cfd634df98693d75e
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

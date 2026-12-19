@@ -14,6 +14,7 @@
 - [whenwhere.hours](whenwhere.hours.html.md): Times of day: plausible hours for a kind of activity, and opening hours.
 - [whenwhere.itinerary](whenwhere.itinerary.html.md): Itinerary feasibility: run the date, time, place and travel checks over a whole trip.
 - [whenwhere.mentions](whenwhere.mentions.html.md): Find every date mention in a text, with its span, kind and confidence.
+- [whenwhere.places](whenwhere.places.html.md): Place names: one place under its local and English names, and the airports that serve it.
 - [whenwhere.plan](whenwhere.plan.html.md): Plan-level validation: over the whole itinerary, are the dates and places all present,
 - [whenwhere.reading](whenwhere.reading.html.md): Reading a date written by a person, settled by the trip it belongs to.
 - [whenwhere.words](whenwhere.words.html.md): Month and weekday names in several languages, as numbers.

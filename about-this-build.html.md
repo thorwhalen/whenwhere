@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-19 12:14 UTC** from commit 078498b on branch master, for **whenwhere 0.0.4** (from pyproject.toml).
+This documentation was built on **2026-12-19 13:18 UTC** from commit ca027cc on branch master, for **whenwhere 0.0.5** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 078498bd5c1b400c5afd2a7f6d33c0a7d4881823 |
+| Commit              | ca027cc30c848ddb00e2670cfd634df98693d75e |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 50485857028                                                                   |
+| Run          | 50492004378                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 078498bd5c1b400c5afd2a7f6d33c0a7d4881823 (in the history of the built commit) |
+| Event commit | ca027cc30c848ddb00e2670cfd634df98693d75e (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.4, the same as the documented version.
+Latest release: 0.0.5, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 078498bd5c1b400c5afd2a7f6d33c0a7d4881823
+git checkout ca027cc30c848ddb00e2670cfd634df98693d75e
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

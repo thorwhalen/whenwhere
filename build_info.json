@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-19T12:14:02Z",
+  "built_at": "2026-12-19T13:18:16Z",
   "package": {
     "name": "whenwhere",
-    "version": "0.0.4",
+    "version": "0.0.5",
     "display_name": "whenwhere",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "078498bd5c1b400c5afd2a7f6d33c0a7d4881823",
-    "short_commit": "078498b",
+    "commit": "ca027cc30c848ddb00e2670cfd634df98693d75e",
+    "short_commit": "ca027cc",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/whenwhere",
-    "commit_url": "https://github.com/thorwhalen/whenwhere/commit/078498bd5c1b400c5afd2a7f6d33c0a7d4881823",
+    "commit_url": "https://github.com/thorwhalen/whenwhere/commit/ca027cc30c848ddb00e2670cfd634df98693d75e",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/whenwhere",
-    "sha": "078498bd5c1b400c5afd2a7f6d33c0a7d4881823",
+    "sha": "ca027cc30c848ddb00e2670cfd634df98693d75e",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "50485857028",
-    "run_url": "https://github.com/thorwhalen/whenwhere/actions/runs/50485857028",
+    "run_id": "50492004378",
+    "run_url": "https://github.com/thorwhalen/whenwhere/actions/runs/50492004378",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -55,16 +55,16 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 13,
-    "objects_documented": 70
+    "modules_documented": 14,
+    "objects_documented": 76
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.4",
+    "latest": "0.0.5",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/whenwhere && cd whenwhere\ngit checkout 078498bd5c1b400c5afd2a7f6d33c0a7d4881823\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/whenwhere && cd whenwhere\ngit checkout ca027cc30c848ddb00e2670cfd634df98693d75e\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

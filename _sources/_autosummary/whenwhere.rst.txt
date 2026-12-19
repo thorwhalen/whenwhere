@@ -19,6 +19,7 @@
    hours
    itinerary
    mentions
+   places
    plan
    reading
    words

@@ -1,0 +1,22 @@
+whenwhere.places
+================
+
+.. automodule:: whenwhere.places
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      AIRPORT_WORDS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      airport_codes
+      airport_terms
+      build_airports
+      fold
+      same_place
+   
