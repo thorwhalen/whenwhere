@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=47de8214"></script>
+    <script src="../_static/documentation_options.js?v=8c5712d9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.3" />
+  <meta name="docsearch:version" content="0.0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -314,6 +314,8 @@
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.headings.html">whenwhere.headings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.hours.html">whenwhere.hours</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.itinerary.html">whenwhere.itinerary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="whenwhere.mentions.html">whenwhere.mentions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="whenwhere.plan.html">whenwhere.plan</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.reading.html">whenwhere.reading</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.words.html">whenwhere.words</a></li>
 </ul>
@@ -400,7 +402,7 @@ seam with a working default.</p>
 <td><p>The one record every check returns: a <code class="xref py py-class docutils literal notranslate"><span class="pre">Finding</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="whenwhere.completeness.html#whenwhere.completeness" title="whenwhere.completeness"><code class="xref py py-obj docutils literal notranslate"><span class="pre">completeness</span></code></a>(findings)</p></td>
-<td><p>The share of items whose date was read rather than proposed (1.0 with no items).</p></td>
+<td><p>The share of items whose date was read or confirmed (1.0 with no items).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="whenwhere.dates.html#module-whenwhere.dates" title="whenwhere.dates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dates</span></code></a></p></td>
 <td><p>Dates: half-open intervals, Allen's relations, and the date checks.</p></td>
@@ -419,6 +421,12 @@ seam with a working default.</p>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="whenwhere.itinerary.html#module-whenwhere.itinerary" title="whenwhere.itinerary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">itinerary</span></code></a></p></td>
 <td><p>Itinerary feasibility: run the date, time, place and travel checks over a whole trip.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="whenwhere.mentions.html#module-whenwhere.mentions" title="whenwhere.mentions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mentions</span></code></a></p></td>
+<td><p>Find every date mention in a text, with its span, kind and confidence.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="whenwhere.plan.html#module-whenwhere.plan" title="whenwhere.plan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plan</span></code></a></p></td>
+<td><p>Plan-level validation: over the whole itinerary, are the dates and places all present, clear and confirmed, and did the reading miss anything the source says?</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="whenwhere.reading.html#module-whenwhere.reading" title="whenwhere.reading"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reading</span></code></a></p></td>
 <td><p>Reading a date written by a person, settled by the trip it belongs to.</p></td>

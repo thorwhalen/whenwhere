@@ -68,6 +68,24 @@ read_date("Thursday", start="2028-05-01", end="2028-05-07")["date"]   # 2028-05-
 
 Month and weekday names are read in English, German, French, Italian, Spanish and Portuguese (`month_number`, `weekday_number`). A numeric date is read both ways and the trip settles it; if both readings fit, nothing is chosen. `complete_dates(draft, start=..., end=...)` dates every line of a draft (its own date, its day number, “the next day”, its heading, else a proposed date flagged for a person) and `completeness(findings)` says what share was read rather than proposed.
 
+## Whole-plan checks and missed dates
+
+```python
+from whenwhere import validate_plan, find_dates, read_date
+
+read_date("05/07", start="2028-05-01", end="2028-07-31", locale="fr-FR")["date"]  # 2028-07-05: the writer's locale breaks the tie
+find_dates("Arrive 7 May, ferry 8/5, the day after the concert we rest",
+           start="2028-05-06", end="2028-05-12")   # each mention: span, kind, confidence, date or what it needs
+validate_plan(trip, source=sketch_text)            # line checks + dated, placed, day coverage, dates the source mentions that no item carries
+```
+
+```bash
+whenwhere dates sketch.txt --start 2028-05-06 --end 2028-05-12 --locale en-US
+whenwhere validate trip.json --source sketch.txt --unknown
+```
+
+A date that a model inferred (`complete_dates(..., infer=...)`, or an item’s `inferred` record: an anchor and an offset, a reason, the evidence) is kept with `date_source="inferred"` and stays an `unknown` finding until a person sets `date_confirmed`. The model names the anchor; the code computes the date.
+
 ## Estimates and seams
 
 Travel times are **estimates**: great-circle distance × a detour factor ÷ a speed, plus a fixed overhead per mode (`DFLT_MODES`). Each mode has an optimistic and a typical speed; a leg is *violated* only when even the optimistic time does not fit, and a *warning* when the typical time does not. For real routes or timetables pass `router=` (a function `(a, b, mode) -> {"optimistic", "typical", "km"}`).

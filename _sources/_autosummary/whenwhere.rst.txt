@@ -18,5 +18,7 @@
    headings
    hours
    itinerary
+   mentions
+   plan
    reading
    words

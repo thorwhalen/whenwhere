@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=47de8214"></script>
+    <script src="../_static/documentation_options.js?v=8c5712d9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -54,11 +54,11 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="whenwhere.words" href="whenwhere.words.html" />
-    <link rel="prev" title="whenwhere.itinerary" href="whenwhere.itinerary.html" />
+    <link rel="prev" title="whenwhere.plan" href="whenwhere.plan.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.3" />
+  <meta name="docsearch:version" content="0.0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -314,6 +314,8 @@
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.headings.html">whenwhere.headings</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.hours.html">whenwhere.hours</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.itinerary.html">whenwhere.itinerary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="whenwhere.mentions.html">whenwhere.mentions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="whenwhere.plan.html">whenwhere.plan</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">whenwhere.reading</a></li>
 <li class="toctree-l2"><a class="reference internal" href="whenwhere.words.html">whenwhere.words</a></li>
 </ul>
@@ -406,21 +408,58 @@ January turn; with no window, from the reference date (<code class="xref py py-f
 <span class="go">(datetime.date(2028, 5, 3), True)</span>
 </pre></div>
 </div>
+<p class="rubric">Module Attributes</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.reading.MDY_REGIONS" title="whenwhere.reading.MDY_REGIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MDY_REGIONS</span></code></a></p></td>
+<td><p>Regions that write numeric dates month first (CLDR short date patterns).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.reading.numeric_readings" title="whenwhere.reading.numeric_readings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numeric_readings</span></code></a>(text, *[, order])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.reading.date_order" title="whenwhere.reading.date_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">date_order</span></code></a>(locale)</p></td>
+<td><p>How a writer from <code class="docutils literal notranslate"><span class="pre">locale</span></code> orders a numeric date: <code class="docutils literal notranslate"><span class="pre">&quot;DMY&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;MDY&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;YMD&quot;</span></code>, or None when the locale does not say (no region, or a region that mixes orders).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.reading.numeric_readings" title="whenwhere.reading.numeric_readings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numeric_readings</span></code></a>(text, *[, order])</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">(month,</span> <span class="pre">day,</span> <span class="pre">year</span> <span class="pre">or</span> <span class="pre">None)</span></code> readings of the first numeric date in <code class="docutils literal notranslate"><span class="pre">text</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.reading.read_date" title="whenwhere.reading.read_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_date</span></code></a>(text, *[, start, end, ref, order, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.reading.read_date" title="whenwhere.reading.read_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_date</span></code></a>(text, *[, start, end, ref, order, ...])</p></td>
 <td><p>Read the date in <code class="docutils literal notranslate"><span class="pre">text</span></code>: <code class="docutils literal notranslate"><span class="pre">{date,</span> <span class="pre">readings,</span> <span class="pre">basis,</span> <span class="pre">ambiguous,</span> <span class="pre">weekday,</span> <span class="pre">weekday_ok}</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.reading.weekday_dates" title="whenwhere.reading.weekday_dates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weekday_dates</span></code></a>(weekday, *, start, end)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.reading.weekday_dates" title="whenwhere.reading.weekday_dates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weekday_dates</span></code></a>(weekday, *, start, end)</p></td>
 <td><p>The dates in <code class="docutils literal notranslate"><span class="pre">start</span></code>..``end`` (inclusive) that fall on <code class="docutils literal notranslate"><span class="pre">weekday</span></code> (0 = Monday).</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<dl class="py data">
+<dt class="sig sig-object py" id="whenwhere.reading.MDY_REGIONS">
+<span class="sig-prename descclassname"><span class="pre">whenwhere.reading.</span></span><span class="sig-name descname"><span class="pre">MDY_REGIONS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'AS',</span> <span class="pre">'FM',</span> <span class="pre">'GU',</span> <span class="pre">'MH',</span> <span class="pre">'MP',</span> <span class="pre">'PH',</span> <span class="pre">'PR',</span> <span class="pre">'PW',</span> <span class="pre">'UM',</span> <span class="pre">'US',</span> <span class="pre">'VI'})</span></span><a class="headerlink" href="#whenwhere.reading.MDY_REGIONS" title="Link to this definition">#</a></dt>
+<dd><p>Regions that write numeric dates month first (CLDR short date patterns). Everything else
+is day first, except <code class="xref py py-data docutils literal notranslate"><span class="pre">YMD_REGIONS</span></code>; a region in <code class="xref py py-data docutils literal notranslate"><span class="pre">MIXED_REGIONS</span></code> gives no order.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="whenwhere.reading.date_order">
+<span class="sig-prename descclassname"><span class="pre">whenwhere.reading.</span></span><span class="sig-name descname"><span class="pre">date_order</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">locale</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/whenwhere/reading.html#date_order"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#whenwhere.reading.date_order" title="Link to this definition">#</a></dt>
+<dd><p>How a writer from <code class="docutils literal notranslate"><span class="pre">locale</span></code> orders a numeric date: <code class="docutils literal notranslate"><span class="pre">&quot;DMY&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;MDY&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;YMD&quot;</span></code>,
+or None when the locale does not say (no region, or a region that mixes orders).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">date_order</span><span class="p">(</span><span class="s2">"en-US"</span><span class="p">),</span> <span class="n">date_order</span><span class="p">(</span><span class="s2">"fr_FR"</span><span class="p">),</span> <span class="n">date_order</span><span class="p">(</span><span class="s2">"en-GB"</span><span class="p">),</span> <span class="n">date_order</span><span class="p">(</span><span class="s2">"ja-JP"</span><span class="p">)</span>
+<span class="go">('MDY', 'DMY', 'DMY', 'YMD')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">date_order</span><span class="p">(</span><span class="s2">"en"</span><span class="p">),</span> <span class="n">date_order</span><span class="p">(</span><span class="s2">"en-CA"</span><span class="p">),</span> <span class="n">date_order</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+<span class="go">(None, None, None)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="whenwhere.reading.numeric_readings">
 <span class="sig-prename descclassname"><span class="pre">whenwhere.reading.</span></span><span class="sig-name descname"><span class="pre">numeric_readings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/whenwhere/reading.html#numeric_readings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#whenwhere.reading.numeric_readings" title="Link to this definition">#</a></dt>
@@ -439,13 +478,17 @@ January turn; with no window, from the reference date (<code class="xref py py-f
 
 <dl class="py function">
 <dt class="sig sig-object py" id="whenwhere.reading.read_date">
-<span class="sig-prename descclassname"><span class="pre">whenwhere.reading.</span></span><span class="sig-name descname"><span class="pre">read_date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">after</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/whenwhere/reading.html#read_date"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#whenwhere.reading.read_date" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">whenwhere.reading.</span></span><span class="sig-name descname"><span class="pre">read_date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">locale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">after</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/whenwhere/reading.html#read_date"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#whenwhere.reading.read_date" title="Link to this definition">#</a></dt>
 <dd><p>Read the date in <code class="docutils literal notranslate"><span class="pre">text</span></code>: <code class="docutils literal notranslate"><span class="pre">{date,</span> <span class="pre">readings,</span> <span class="pre">basis,</span> <span class="pre">ambiguous,</span> <span class="pre">weekday,</span> <span class="pre">weekday_ok}</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">start</span></code>/<code class="docutils literal notranslate"><span class="pre">end</span></code> is the trip’s window, which settles numeric readings and missing years;
-<code class="docutils literal notranslate"><span class="pre">order</span></code> forces <code class="docutils literal notranslate"><span class="pre">&quot;DMY&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;MDY&quot;</span></code>; <code class="docutils literal notranslate"><span class="pre">after</span></code> anchors a weekday-only text to the
+<code class="docutils literal notranslate"><span class="pre">order</span></code> forces <code class="docutils literal notranslate"><span class="pre">&quot;DMY&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;MDY&quot;</span></code>; <code class="docutils literal notranslate"><span class="pre">locale</span></code> (the writer’s: <code class="docutils literal notranslate"><span class="pre">&quot;en-US&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;fr-FR&quot;</span></code>) only breaks a tie the trip cannot settle, and the basis says so; <code class="docutils literal notranslate"><span class="pre">after</span></code> anchors a weekday-only text to the
 first such weekday after that date (the day before it in the itinerary).</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">read_date</span><span class="p">(</span><span class="s2">"05/07"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2028-05-01"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2028-07-31"</span><span class="p">)[</span><span class="s2">"basis"</span><span class="p">]</span>
 <span class="go">'both readings fall inside the trip: ask'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span> <span class="o">=</span> <span class="n">read_date</span><span class="p">(</span><span class="s2">"05/07"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2028-05-01"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2028-07-31"</span><span class="p">,</span> <span class="n">locale</span><span class="o">=</span><span class="s2">"fr-FR"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="p">[</span><span class="s2">"date"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"basis"</span><span class="p">]</span>
+<span class="go">(datetime.date(2028, 7, 5), "both readings fall inside the trip: day first, the writer's locale (fr-FR)")</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">read_date</span><span class="p">(</span><span class="s2">"le 14 juillet 2028"</span><span class="p">)[</span><span class="s2">"date"</span><span class="p">]</span>
 <span class="go">datetime.date(2028, 7, 14)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">r</span> <span class="o">=</span> <span class="n">read_date</span><span class="p">(</span><span class="s2">"Friday"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2028-05-01"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2028-05-14"</span><span class="p">,</span> <span class="n">after</span><span class="o">=</span><span class="s2">"2028-05-06"</span><span class="p">)</span>
@@ -492,12 +535,12 @@ first such weekday after that date (the day before it in the itinerary).</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="whenwhere.itinerary.html"
+       href="whenwhere.plan.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">whenwhere.itinerary</p>
+        <p class="prev-next-title">whenwhere.plan</p>
       </div>
     </a>
     <a class="right-next"
@@ -528,6 +571,8 @@ first such weekday after that date (the day before it in the itinerary).</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.MDY_REGIONS"><code class="docutils literal notranslate"><span class="pre">MDY_REGIONS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.date_order"><code class="docutils literal notranslate"><span class="pre">date_order()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.numeric_readings"><code class="docutils literal notranslate"><span class="pre">numeric_readings()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.read_date"><code class="docutils literal notranslate"><span class="pre">read_date()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.weekday_dates"><code class="docutils literal notranslate"><span class="pre">weekday_dates()</span></code></a></li>

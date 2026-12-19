@@ -25,12 +25,38 @@ datetime.date(2029, 1, 2)
 (datetime.date(2028, 5, 3), True)
 ```
 
+### Module Attributes
+
+| [`MDY_REGIONS`](#whenwhere.reading.MDY_REGIONS)   | Regions that write numeric dates month first (CLDR short date patterns).   |
+|----------------------------------------------------------------|----------------------------------------------------------------------------|
+
 ### Functions
 
-| [`numeric_readings`](#whenwhere.reading.numeric_readings)(text, \*[, order])                | The `(month, day, year or None)` readings of the first numeric date in `text`.      |
-|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| [`read_date`](#whenwhere.reading.read_date)(text, \*[, start, end, ref, order, ...]) | Read the date in `text`: `{date, readings, basis, ambiguous, weekday, weekday_ok}`. |
-| [`weekday_dates`](#whenwhere.reading.weekday_dates)(weekday, \*, start, end)             | The dates in `start`..\`\`end\`\` (inclusive) that fall on `weekday` (0 = Monday).  |
+| [`date_order`](#whenwhere.reading.date_order)(locale)                                 | How a writer from `locale` orders a numeric date: `"DMY"`, `"MDY"`, `"YMD"`, or None when the locale does not say (no region, or a region that mixes orders).   |
+|-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`numeric_readings`](#whenwhere.reading.numeric_readings)(text, \*[, order])                | The `(month, day, year or None)` readings of the first numeric date in `text`.                                                                                  |
+| [`read_date`](#whenwhere.reading.read_date)(text, \*[, start, end, ref, order, ...]) | Read the date in `text`: `{date, readings, basis, ambiguous, weekday, weekday_ok}`.                                                                             |
+| [`weekday_dates`](#whenwhere.reading.weekday_dates)(weekday, \*, start, end)             | The dates in `start`..\`\`end\`\` (inclusive) that fall on `weekday` (0 = Monday).                                                                              |
+
+### whenwhere.reading.MDY_REGIONS *= frozenset({'AS', 'FM', 'GU', 'MH', 'MP', 'PH', 'PR', 'PW', 'UM', 'US', 'VI'})*
+
+Regions that write numeric dates month first (CLDR short date patterns). Everything else
+is day first, except `YMD_REGIONS`; a region in `MIXED_REGIONS` gives no order.
+
+### whenwhere.reading.date_order(locale)
+
+How a writer from `locale` orders a numeric date: `"DMY"`, `"MDY"`, `"YMD"`,
+or None when the locale does not say (no region, or a region that mixes orders).
+
+```pycon
+>>> date_order("en-US"), date_order("fr_FR"), date_order("en-GB"), date_order("ja-JP")
+('MDY', 'DMY', 'DMY', 'YMD')
+>>> date_order("en"), date_order("en-CA"), date_order(None)
+(None, None, None)
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 ### whenwhere.reading.numeric_readings(text, `*`, order=None)
 
@@ -46,17 +72,21 @@ The `(month, day, year or None)` readings of the first numeric date in `text`.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]]
 
-### whenwhere.reading.read_date(text, `*`, start=None, end=None, ref=None, order=None, after=None)
+### whenwhere.reading.read_date(text, `*`, start=None, end=None, ref=None, order=None, locale=None, after=None)
 
 Read the date in `text`: `{date, readings, basis, ambiguous, weekday, weekday_ok}`.
 
 `start`/`end` is the trip’s window, which settles numeric readings and missing years;
-`order` forces `"DMY"` or `"MDY"`; `after` anchors a weekday-only text to the
+`order` forces `"DMY"` or `"MDY"`; `locale` (the writer’s: `"en-US"`,
+`"fr-FR"`) only breaks a tie the trip cannot settle, and the basis says so; `after` anchors a weekday-only text to the
 first such weekday after that date (the day before it in the itinerary).
 
 ```pycon
 >>> read_date("05/07", start="2028-05-01", end="2028-07-31")["basis"]
 'both readings fall inside the trip: ask'
+>>> r = read_date("05/07", start="2028-05-01", end="2028-07-31", locale="fr-FR")
+>>> r["date"], r["basis"]
+(datetime.date(2028, 7, 5), "both readings fall inside the trip: day first, the writer's locale (fr-FR)")
 >>> read_date("le 14 juillet 2028")["date"]
 datetime.date(2028, 7, 14)
 >>> r = read_date("Friday", start="2028-05-01", end="2028-05-14", after="2028-05-06")

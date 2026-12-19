@@ -1,0 +1,19 @@
+whenwhere.mentions
+==================
+
+.. automodule:: whenwhere.mentions
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_RISKY_WORDS
+      DFLT_RELATIVE
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      find_dates
+   

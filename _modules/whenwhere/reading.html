@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=47de8214"></script>
+    <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.3" />
+  <meta name="docsearch:version" content="0.0.4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -733,6 +733,38 @@ window.runMermaid = runMermaid;</script>
 
 <span class="n">ORDERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"DMY"</span><span class="p">,</span> <span class="s2">"MDY"</span><span class="p">)</span>
 
+<span class="c1">#: Regions that write numeric dates month first (CLDR short date patterns). Everything else</span>
+<span class="c1">#: is day first, except :data:`YMD_REGIONS`; a region in :data:`MIXED_REGIONS` gives no order.</span>
+<span class="n">MDY_REGIONS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"US"</span><span class="p">,</span> <span class="s2">"PH"</span><span class="p">,</span> <span class="s2">"FM"</span><span class="p">,</span> <span class="s2">"MH"</span><span class="p">,</span> <span class="s2">"PW"</span><span class="p">,</span> <span class="s2">"AS"</span><span class="p">,</span> <span class="s2">"GU"</span><span class="p">,</span> <span class="s2">"MP"</span><span class="p">,</span> <span class="s2">"PR"</span><span class="p">,</span> <span class="s2">"UM"</span><span class="p">,</span> <span class="s2">"VI"</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="n">YMD_REGIONS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"CN"</span><span class="p">,</span> <span class="s2">"JP"</span><span class="p">,</span> <span class="s2">"KR"</span><span class="p">,</span> <span class="s2">"TW"</span><span class="p">,</span> <span class="s2">"HU"</span><span class="p">,</span> <span class="s2">"LT"</span><span class="p">,</span> <span class="s2">"MN"</span><span class="p">,</span> <span class="s2">"IR"</span><span class="p">,</span> <span class="s2">"KP"</span><span class="p">})</span>
+<span class="n">MIXED_REGIONS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"CA"</span><span class="p">})</span>
+
+
+<div class="viewcode-block" id="date_order">
+<a class="viewcode-back" href="../../_autosummary/whenwhere.reading.html#whenwhere.reading.date_order">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">date_order</span><span class="p">(</span><span class="n">locale</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""How a writer from ``locale`` orders a numeric date: ``"DMY"``, ``"MDY"``, ``"YMD"``,</span>
+<span class="sd">    or None when the locale does not say (no region, or a region that mixes orders).</span>
+
+<span class="sd">    &gt;&gt;&gt; date_order("en-US"), date_order("fr_FR"), date_order("en-GB"), date_order("ja-JP")</span>
+<span class="sd">    ('MDY', 'DMY', 'DMY', 'YMD')</span>
+<span class="sd">    &gt;&gt;&gt; date_order("en"), date_order("en-CA"), date_order(None)</span>
+<span class="sd">    (None, None, None)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">locale</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="n">locale</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span>
+    <span class="n">region</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">x</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">x</span><span class="o">.</span><span class="n">isalpha</span><span class="p">()),</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">region</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">region</span> <span class="ow">in</span> <span class="n">MIXED_REGIONS</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">region</span> <span class="ow">in</span> <span class="n">MDY_REGIONS</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"MDY"</span>
+    <span class="k">return</span> <span class="s2">"YMD"</span> <span class="k">if</span> <span class="n">region</span> <span class="ow">in</span> <span class="n">YMD_REGIONS</span> <span class="k">else</span> <span class="s2">"DMY"</span></div>
+
+
+
 <span class="n">_ISO</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\b(\d</span><span class="si">{4}</span><span class="s2">)-(\d{1,2})-(\d{1,2})\b"</span><span class="p">)</span>
 <span class="n">_NUMERIC</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
     <span class="sa">r</span><span class="s2">"(?&lt;![\d:])(\d{1,2})\s*[./-]\s*(\d{1,2})(?:\s*[./-]\s*(\d{2,4}))?(?![\d:])"</span>
@@ -864,6 +896,18 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="p">,</span> <span class="n">year</span><span class="p">,</span> <span class="n">weekday</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_by_locale</span><span class="p">(</span><span class="n">pool</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">locale</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The reading in ``pool`` that the writer's locale gives, or None."""</span>
+    <span class="n">lo</span> <span class="o">=</span> <span class="n">date_order</span><span class="p">(</span><span class="n">locale</span><span class="p">)</span> <span class="k">if</span> <span class="n">order</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">lo</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ORDERS</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">mo</span><span class="p">,</span> <span class="n">da</span><span class="p">,</span> <span class="n">yr</span> <span class="ow">in</span> <span class="n">numeric_readings</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">lo</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">pool</span><span class="p">:</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">month</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">day</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="n">mo</span><span class="p">,</span> <span class="n">da</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="n">yr</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">d</span><span class="o">.</span><span class="n">year</span> <span class="o">==</span> <span class="n">yr</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">d</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
 <div class="viewcode-block" id="read_date">
 <a class="viewcode-back" href="../../_autosummary/whenwhere.reading.html#whenwhere.reading.read_date">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_date</span><span class="p">(</span>
@@ -873,16 +917,21 @@ window.runMermaid = runMermaid;</script>
     <span class="n">end</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">ref</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">order</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">locale</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">after</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Read the date in ``text``: ``{date, readings, basis, ambiguous, weekday, weekday_ok}``.</span>
 
 <span class="sd">    ``start``/``end`` is the trip's window, which settles numeric readings and missing years;</span>
-<span class="sd">    ``order`` forces ``"DMY"`` or ``"MDY"``; ``after`` anchors a weekday-only text to the</span>
+<span class="sd">    ``order`` forces ``"DMY"`` or ``"MDY"``; ``locale`` (the writer's: ``"en-US"``,</span>
+<span class="sd">    ``"fr-FR"``) only breaks a tie the trip cannot settle, and the basis says so; ``after`` anchors a weekday-only text to the</span>
 <span class="sd">    first such weekday after that date (the day before it in the itinerary).</span>
 
 <span class="sd">    &gt;&gt;&gt; read_date("05/07", start="2028-05-01", end="2028-07-31")["basis"]</span>
 <span class="sd">    'both readings fall inside the trip: ask'</span>
+<span class="sd">    &gt;&gt;&gt; r = read_date("05/07", start="2028-05-01", end="2028-07-31", locale="fr-FR")</span>
+<span class="sd">    &gt;&gt;&gt; r["date"], r["basis"]</span>
+<span class="sd">    (datetime.date(2028, 7, 5), "both readings fall inside the trip: day first, the writer's locale (fr-FR)")</span>
 <span class="sd">    &gt;&gt;&gt; read_date("le 14 juillet 2028")["date"]</span>
 <span class="sd">    datetime.date(2028, 7, 14)</span>
 <span class="sd">    &gt;&gt;&gt; r = read_date("Friday", start="2028-05-01", end="2028-05-14", after="2028-05-06")</span>
@@ -929,15 +978,20 @@ window.runMermaid = runMermaid;</script>
             <span class="n">inside</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">readings</span> <span class="k">if</span> <span class="n">window</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">d</span> <span class="o">&lt;=</span> <span class="n">window</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">inside</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">done</span><span class="p">(</span><span class="n">inside</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"the only reading inside the trip"</span><span class="p">,</span> <span class="n">readings</span><span class="p">)</span>
-            <span class="n">out</span><span class="p">[</span><span class="s2">"ambiguous"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
-            <span class="n">basis</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="s2">"both readings fall inside the trip: ask"</span>
-                <span class="k">if</span> <span class="n">inside</span>
-                <span class="k">else</span> <span class="s2">"no reading inside the trip: ask"</span>
+            <span class="k">if</span> <span class="n">inside</span><span class="p">:</span>
+                <span class="n">pool</span><span class="p">,</span> <span class="n">why</span> <span class="o">=</span> <span class="n">inside</span><span class="p">,</span> <span class="s2">"both readings fall inside the trip"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">pool</span><span class="p">,</span> <span class="n">why</span> <span class="o">=</span> <span class="n">readings</span><span class="p">,</span> <span class="s2">"no reading inside the trip"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">pool</span><span class="p">,</span> <span class="n">why</span> <span class="o">=</span> <span class="n">readings</span><span class="p">,</span> <span class="s2">"day first or month first"</span>
+        <span class="n">pref</span> <span class="o">=</span> <span class="n">_by_locale</span><span class="p">(</span><span class="n">pool</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="n">locale</span><span class="o">=</span><span class="n">locale</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">pref</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">word</span> <span class="o">=</span> <span class="s2">"day first"</span> <span class="k">if</span> <span class="n">date_order</span><span class="p">(</span><span class="n">locale</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"DMY"</span> <span class="k">else</span> <span class="s2">"month first"</span>
+            <span class="k">return</span> <span class="n">done</span><span class="p">(</span>
+                <span class="n">pref</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">word</span><span class="si">}</span><span class="s2">, the writer's locale (</span><span class="si">{</span><span class="n">locale</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">readings</span>
             <span class="p">)</span>
-            <span class="k">return</span> <span class="n">done</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">basis</span><span class="p">,</span> <span class="n">readings</span><span class="p">)</span>
         <span class="n">out</span><span class="p">[</span><span class="s2">"ambiguous"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
-        <span class="k">return</span> <span class="n">done</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">"day first or month first? ask"</span><span class="p">,</span> <span class="n">readings</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">done</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2">: ask"</span> <span class="k">if</span> <span class="n">window</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2">? ask"</span><span class="p">,</span> <span class="n">readings</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">weekday</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">window</span><span class="p">:</span>
         <span class="n">cands</span> <span class="o">=</span> <span class="n">weekday_dates</span><span class="p">(</span><span class="n">weekday</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">window</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">end</span><span class="o">=</span><span class="n">window</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
         <span class="k">if</span> <span class="n">after</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>

@@ -2,7 +2,7 @@
 
 ### whenwhere.completeness(findings)
 
-The share of items whose date was read rather than proposed (1.0 with no items).
+The share of items whose date was read or confirmed (1.0 with no items).
 
 ```pycon
 >>> completeness([Finding("date-complete", "a", "met"), Finding("date-complete", "b", "unknown")])

@@ -1,0 +1,23 @@
+whenwhere.plan
+==============
+
+.. automodule:: whenwhere.plan
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      UNCONFIRMED_SOURCES
+      PLAN_CHECKS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      check_dated
+      check_day_coverage
+      check_placed
+      check_source_dates
+      validate_plan
+   

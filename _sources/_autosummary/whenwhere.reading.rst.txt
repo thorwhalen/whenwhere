@@ -4,10 +4,17 @@ whenwhere.reading
 .. automodule:: whenwhere.reading
 
    
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      MDY_REGIONS
+   
    .. rubric:: Functions
 
    .. autosummary::
    
+      date_order
       numeric_readings
       read_date
       weekday_dates

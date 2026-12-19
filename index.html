@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=47de8214"></script>
+    <script src="_static/documentation_options.js?v=8c5712d9"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.3" />
+  <meta name="docsearch:version" content="0.0.4" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -414,6 +414,22 @@
 </div>
 <p>Month and weekday names are read in English, German, French, Italian, Spanish and Portuguese (<code class="docutils literal notranslate"><span class="pre">month_number</span></code>, <code class="docutils literal notranslate"><span class="pre">weekday_number</span></code>). A numeric date is read both ways and the trip settles it; if both readings fit, nothing is chosen. <code class="docutils literal notranslate"><span class="pre">complete_dates(draft,</span> <span class="pre">start=...,</span> <span class="pre">end=...)</span></code> dates every line of a draft (its own date, its day number, “the next day”, its heading, else a proposed date flagged for a person) and <code class="docutils literal notranslate"><span class="pre">completeness(findings)</span></code> says what share was read rather than proposed.</p>
 </section>
+<section id="whole-plan-checks-and-missed-dates">
+<h2>Whole-plan checks and missed dates<a class="headerlink" href="#whole-plan-checks-and-missed-dates" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">whenwhere</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_plan</span><span class="p">,</span> <span class="n">find_dates</span><span class="p">,</span> <span class="n">read_date</span>
+
+<span class="n">read_date</span><span class="p">(</span><span class="s2">"05/07"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2028-05-01"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2028-07-31"</span><span class="p">,</span> <span class="n">locale</span><span class="o">=</span><span class="s2">"fr-FR"</span><span class="p">)[</span><span class="s2">"date"</span><span class="p">]</span>  <span class="c1"># 2028-07-05: the writer's locale breaks the tie</span>
+<span class="n">find_dates</span><span class="p">(</span><span class="s2">"Arrive 7 May, ferry 8/5, the day after the concert we rest"</span><span class="p">,</span>
+           <span class="n">start</span><span class="o">=</span><span class="s2">"2028-05-06"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2028-05-12"</span><span class="p">)</span>   <span class="c1"># each mention: span, kind, confidence, date or what it needs</span>
+<span class="n">validate_plan</span><span class="p">(</span><span class="n">trip</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">sketch_text</span><span class="p">)</span>            <span class="c1"># line checks + dated, placed, day coverage, dates the source mentions that no item carries</span>
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>whenwhere<span class="w"> </span>dates<span class="w"> </span>sketch.txt<span class="w"> </span>--start<span class="w"> </span><span class="m">2028</span>-05-06<span class="w"> </span>--end<span class="w"> </span><span class="m">2028</span>-05-12<span class="w"> </span>--locale<span class="w"> </span>en-US
+whenwhere<span class="w"> </span>validate<span class="w"> </span>trip.json<span class="w"> </span>--source<span class="w"> </span>sketch.txt<span class="w"> </span>--unknown
+</pre></div>
+</div>
+<p>A date that a model inferred (<code class="docutils literal notranslate"><span class="pre">complete_dates(...,</span> <span class="pre">infer=...)</span></code>, or an item’s <code class="docutils literal notranslate"><span class="pre">inferred</span></code> record: an anchor and an offset, a reason, the evidence) is kept with <code class="docutils literal notranslate"><span class="pre">date_source=&quot;inferred&quot;</span></code> and stays an <code class="docutils literal notranslate"><span class="pre">unknown</span></code> finding until a person sets <code class="docutils literal notranslate"><span class="pre">date_confirmed</span></code>. The model names the anchor; the code computes the date.</p>
+</section>
 <section id="estimates-and-seams">
 <h2>Estimates and seams<a class="headerlink" href="#estimates-and-seams" title="Link to this heading">#</a></h2>
 <p>Travel times are <strong>estimates</strong>: great-circle distance × a detour factor ÷ a speed, plus a fixed overhead per mode (<code class="docutils literal notranslate"><span class="pre">DFLT_MODES</span></code>). Each mode has an optimistic and a typical speed; a leg is <em>violated</em> only when even the optimistic time does not fit, and a <em>warning</em> when the typical time does not. For real routes or timetables pass <code class="docutils literal notranslate"><span class="pre">router=</span></code> (a function <code class="docutils literal notranslate"><span class="pre">(a,</span> <span class="pre">b,</span> <span class="pre">mode)</span> <span class="pre">-&gt;</span> <span class="pre">{&quot;optimistic&quot;,</span> <span class="pre">&quot;typical&quot;,</span> <span class="pre">&quot;km&quot;}</span></code>).</p>
@@ -430,7 +446,7 @@
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-19 12:08 UTC from <a href="https://github.com/thorwhalen/whenwhere/commit/a27bcbbc88e8075a2427914cfa526bf0615507a6">a27bcbb</a> (master) · whenwhere 0.0.3 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-19 12:14 UTC from <a href="https://github.com/thorwhalen/whenwhere/commit/078498bd5c1b400c5afd2a7f6d33c0a7d4881823">078498b</a> (master) · whenwhere 0.0.4 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -472,6 +488,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick start</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-checks">The checks</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-dates-as-people-write-them">Reading dates as people write them</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whole-plan-checks-and-missed-dates">Whole-plan checks and missed dates</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#estimates-and-seams">Estimates and seams</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#also-in-the-box">Also in the box</a></li>
 </ul>

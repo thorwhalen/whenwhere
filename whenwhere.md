@@ -1,4 +1,4 @@
-> built 2026-12-19 12:08 UTC from a27bcbb (master) · whenwhere 0.0.3. Details: build_info.json
+> built 2026-12-19 12:14 UTC from 078498b (master) · whenwhere 0.0.4. Details: build_info.json
 
 # index.html.md
 
@@ -72,6 +72,24 @@ read_date("Thursday", start="2028-05-01", end="2028-05-07")["date"]   # 2028-05-
 
 Month and weekday names are read in English, German, French, Italian, Spanish and Portuguese (`month_number`, `weekday_number`). A numeric date is read both ways and the trip settles it; if both readings fit, nothing is chosen. `complete_dates(draft, start=..., end=...)` dates every line of a draft (its own date, its day number, “the next day”, its heading, else a proposed date flagged for a person) and `completeness(findings)` says what share was read rather than proposed.
 
+## Whole-plan checks and missed dates
+
+```python
+from whenwhere import validate_plan, find_dates, read_date
+
+read_date("05/07", start="2028-05-01", end="2028-07-31", locale="fr-FR")["date"]  # 2028-07-05: the writer's locale breaks the tie
+find_dates("Arrive 7 May, ferry 8/5, the day after the concert we rest",
+           start="2028-05-06", end="2028-05-12")   # each mention: span, kind, confidence, date or what it needs
+validate_plan(trip, source=sketch_text)            # line checks + dated, placed, day coverage, dates the source mentions that no item carries
+```
+
+```bash
+whenwhere dates sketch.txt --start 2028-05-06 --end 2028-05-12 --locale en-US
+whenwhere validate trip.json --source sketch.txt --unknown
+```
+
+A date that a model inferred (`complete_dates(..., infer=...)`, or an item’s `inferred` record: an anchor and an offset, a reason, the evidence) is kept with `date_source="inferred"` and stays an `unknown` finding until a person sets `date_confirmed`. The model names the anchor; the code computes the date.
+
 ## Estimates and seams
 
 Travel times are **estimates**: great-circle distance × a detour factor ÷ a speed, plus a fixed overhead per mode (`DFLT_MODES`). Each mode has an optimistic and a typical speed; a leg is *violated* only when even the optimistic time does not fit, and a *warning* when the typical time does not. For real routes or timetables pass `router=` (a function `(a, b, mode) -> {"optimistic", "typical", "km"}`).
@@ -117,17 +135,19 @@ seam with a working default.
 
 ### Modules
 
-| [`base`](_autosummary/whenwhere.base.html.md#module-whenwhere.base)                    | The one record every check returns: a `Finding`.                                                                            |
-|------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
-| [`completeness`](_autosummary/whenwhere.completeness.html.md#whenwhere.completeness)(findings) | The share of items whose date was read rather than proposed (1.0 with no items).                                            |
-| [`dates`](_autosummary/whenwhere.dates.html.md#module-whenwhere.dates)                  | Dates: half-open intervals, Allen's relations, and the date checks.                                                         |
-| [`forms`](_autosummary/whenwhere.forms.html.md#module-whenwhere.forms)                  | Turning a matched heading form into what the heading says.                                                                  |
-| [`geo`](_autosummary/whenwhere.geo.html.md#module-whenwhere.geo)                      | Places and distances, and travel time by mode.                                                                              |
-| [`headings`](_autosummary/whenwhere.headings.html.md#module-whenwhere.headings)            | Reading day headings in itinerary drafts: "Day 3", "Days 2-3: Hill country", "Tuesday, 14 March", "Mar 9-11", "2028-10-06". |
-| [`hours`](_autosummary/whenwhere.hours.html.md#module-whenwhere.hours)                  | Times of day: plausible hours for a kind of activity, and opening hours.                                                    |
-| [`itinerary`](_autosummary/whenwhere.itinerary.html.md#module-whenwhere.itinerary)          | Itinerary feasibility: run the date, time, place and travel checks over a whole trip.                                       |
-| [`reading`](_autosummary/whenwhere.reading.html.md#module-whenwhere.reading)              | Reading a date written by a person, settled by the trip it belongs to.                                                      |
-| [`words`](_autosummary/whenwhere.words.html.md#module-whenwhere.words)                  | Month and weekday names in several languages, as numbers.                                                                   |
+| [`base`](_autosummary/whenwhere.base.html.md#module-whenwhere.base)                    | The one record every check returns: a `Finding`.                                                                                                               |
+|------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`completeness`](_autosummary/whenwhere.completeness.html.md#whenwhere.completeness)(findings) | The share of items whose date was read or confirmed (1.0 with no items).                                                                                       |
+| [`dates`](_autosummary/whenwhere.dates.html.md#module-whenwhere.dates)                  | Dates: half-open intervals, Allen's relations, and the date checks.                                                                                            |
+| [`forms`](_autosummary/whenwhere.forms.html.md#module-whenwhere.forms)                  | Turning a matched heading form into what the heading says.                                                                                                     |
+| [`geo`](_autosummary/whenwhere.geo.html.md#module-whenwhere.geo)                      | Places and distances, and travel time by mode.                                                                                                                 |
+| [`headings`](_autosummary/whenwhere.headings.html.md#module-whenwhere.headings)            | Reading day headings in itinerary drafts: "Day 3", "Days 2-3: Hill country", "Tuesday, 14 March", "Mar 9-11", "2028-10-06".                                    |
+| [`hours`](_autosummary/whenwhere.hours.html.md#module-whenwhere.hours)                  | Times of day: plausible hours for a kind of activity, and opening hours.                                                                                       |
+| [`itinerary`](_autosummary/whenwhere.itinerary.html.md#module-whenwhere.itinerary)          | Itinerary feasibility: run the date, time, place and travel checks over a whole trip.                                                                          |
+| [`mentions`](_autosummary/whenwhere.mentions.html.md#module-whenwhere.mentions)            | Find every date mention in a text, with its span, kind and confidence.                                                                                         |
+| [`plan`](_autosummary/whenwhere.plan.html.md#module-whenwhere.plan)                    | Plan-level validation: over the whole itinerary, are the dates and places all present, clear and confirmed, and did the reading miss anything the source says? |
+| [`reading`](_autosummary/whenwhere.reading.html.md#module-whenwhere.reading)              | Reading a date written by a person, settled by the trip it belongs to.                                                                                         |
+| [`words`](_autosummary/whenwhere.words.html.md#module-whenwhere.words)                  | Month and weekday names in several languages, as numbers.                                                                                                      |
 
 
 # _autosummary/whenwhere.base.html.md
@@ -197,7 +217,7 @@ The findings worth showing a person: violations, and optionally the unknowns.
 
 ### whenwhere.completeness(findings)
 
-The share of items whose date was read rather than proposed (1.0 with no items).
+The share of items whose date was read or confirmed (1.0 with no items).
 
 ```pycon
 >>> completeness([Finding("date-complete", "a", "met"), Finding("date-complete", "b", "unknown")])
@@ -895,6 +915,171 @@ each of them.
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
 
 
+# _autosummary/whenwhere.mentions.html.md
+
+# whenwhere.mentions
+
+Find every date mention in a text, with its span, kind and confidence.
+
+[`find_dates()`](_autosummary/whenwhere.mentions.html.md#whenwhere.mentions.find_dates) scans free text (a sketch, an email, a supplier’s confirmation) for what
+looks like a date: ISO dates, numeric dates, a day number next to a month name in any of the
+reader’s six languages, weekday names, and relative phrases (“the next day”, “the day after
+the concert”, “le lendemain”). It finds; it does not decide. Each mention is resolved with
+[`whenwhere.reading.read_date()`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.read_date) when a trip window is given, and a relative one is left
+for an anchor (`needs_anchor`).
+
+Some month and weekday abbreviations are also ordinary words (“may”, “set”, “out”, “ago”,
+“sun”); a mention built on one written in lower case gets `confidence="low"`. What to do with
+low-confidence mentions is the caller’s choice, and a choice of error costs: keep them when a
+missed date is the expensive error, drop them (`min_confidence="high"`) when a false date
+is.
+
+```pycon
+>>> [(m["text"], m["kind"], m["date"]) for m in find_dates(
+...     "Arrive 7 May, ferry 8/5, the day after the concert we rest; Sunday free.",
+...     start="2028-05-06", end="2028-05-12")]
+[('7 May', 'date', '2028-05-07'), ('8/5', 'date', '2028-05-08'),
+ ('the day after the concert', 'relative', None), ('Sunday', 'weekday', '2028-05-07')]
+>>> [(m["text"], m["confidence"]) for m in find_dates("we may stay 3 out of 5 nights")]
+[('3 out', 'low')]
+>>> find_dates("we may stay 3 out of 5 nights", min_confidence="high")
+[]
+```
+
+### Module Attributes
+
+| [`DFLT_RISKY_WORDS`](_autosummary/whenwhere.mentions.html.md#whenwhere.mentions.DFLT_RISKY_WORDS)   | Abbreviations that are also common words in one of the languages read.   |
+|---------------------------------------------------------------------|--------------------------------------------------------------------------|
+| [`DFLT_RELATIVE`](_autosummary/whenwhere.mentions.html.md#whenwhere.mentions.DFLT_RELATIVE)      | (regex, offset in days from the anchor, or None when unknown).           |
+
+### Functions
+
+| [`find_dates`](_autosummary/whenwhere.mentions.html.md#whenwhere.mentions.find_dates)(text, \*[, start, end, locale, ...])   | Every date mention in `text`, in order: `{text, span, kind, confidence, date, basis, readings, ambiguous, needs_anchor, offset_days}`.   |
+|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+
+### whenwhere.mentions.DFLT_RELATIVE *= (("\\\\bthe day (?:after|before) (?:the |our |his |her |their )?[\\\\w'-]+", None), ('\\\\b(?:the )?(?:next|following) (?:day|morning|evening)\\\\b', 1), ('\\\\bthe day after\\\\b', 1), ('\\\\btomorrow\\\\b', 1), ('\\\\byesterday\\\\b', -1), ('\\\\b(?:am )?(?:nächsten|folgenden) tag\\\\b', 1), ('\\\\blendemain\\\\b', 1), ('\\\\bla veille\\\\b', -1), ('\\\\bil giorno (?:dopo|seguente)\\\\b', 1), ('\\\\bel día siguiente\\\\b', 1), ('\\\\bno dia seguinte\\\\b', 1))*
+
+(regex, offset in days from the anchor, or None when unknown).
+
+* **Type:**
+  Relative date phrases
+
+### whenwhere.mentions.DFLT_RISKY_WORDS *= frozenset({'ago', 'dec', 'dim', 'dom', 'fri', 'gen', 'gio', 'jan', 'jue', 'jun', 'lun', 'mag', 'mai', 'mar', 'may', 'mer', 'mon', 'nov', 'oct', 'out', 'qua', 'sam', 'sat', 'seg', 'set', 'sex', 'sun', 'ter', 'thu', 'tue', 'ven', 'vie', 'wed'})*
+
+Abbreviations that are also common words in one of the languages read.
+
+### whenwhere.mentions.find_dates(text, `*`, start=None, end=None, locale=None, min_confidence='low', risky_words=frozenset({'ago', 'dec', 'dim', 'dom', 'fri', 'gen', 'gio', 'jan', 'jue', 'jun', 'lun', 'mag', 'mai', 'mar', 'may', 'mer', 'mon', 'nov', 'oct', 'out', 'qua', 'sam', 'sat', 'seg', 'set', 'sex', 'sun', 'ter', 'thu', 'tue', 'ven', 'vie', 'wed'}), relative=(("\\\\bthe day (?:after|before) (?:the |our |his |her |their )?[\\\\w'-]+", None), ('\\\\b(?:the )?(?:next|following) (?:day|morning|evening)\\\\b', 1), ('\\\\bthe day after\\\\b', 1), ('\\\\btomorrow\\\\b', 1), ('\\\\byesterday\\\\b', -1), ('\\\\b(?:am )?(?:nächsten|folgenden) tag\\\\b', 1), ('\\\\blendemain\\\\b', 1), ('\\\\bla veille\\\\b', -1), ('\\\\bil giorno (?:dopo|seguente)\\\\b', 1), ('\\\\bel día siguiente\\\\b', 1), ('\\\\bno dia seguinte\\\\b', 1)))
+
+Every date mention in `text`, in order: `{text, span, kind, confidence, date,
+basis, readings, ambiguous, needs_anchor, offset_days}`.
+
+`kind` is `date`, `weekday` or `relative`. `date` is the ISO date when the
+mention resolves (needs `start`/`end` for numeric and weekday mentions), else None.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+
+# _autosummary/whenwhere.plan.html.md
+
+# whenwhere.plan
+
+Plan-level validation: over the whole itinerary, are the dates and places all present,
+clear and confirmed, and did the reading miss anything the source says?
+
+Line-by-line checks ([`whenwhere.itinerary`](_autosummary/whenwhere.itinerary.html.md#module-whenwhere.itinerary)) say whether each item is right. These say
+whether the plan is complete:
+
+- [`check_dated()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_dated): every item has a date, and an inferred or proposed one is confirmed;
+- [`check_placed()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_placed): every activity has a place, with coordinates for the distance checks;
+- [`check_day_coverage()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_day_coverage): no day of the trip is empty (an empty day often means a heading
+  or a date the reader missed);
+- [`check_source_dates()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_source_dates): every date the source text mentions is carried by some item
+  ([`whenwhere.mentions.find_dates()`](_autosummary/whenwhere.mentions.html.md#whenwhere.mentions.find_dates)), so a date the extraction missed comes back as a
+  finding instead of a silent gap.
+
+This is the step that makes a missed date cheap upstream: an extractor tuned for precision
+can afford to miss, because the miss is caught here. [`validate_plan()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.validate_plan) runs these with
+the line checks.
+
+```pycon
+>>> it = {"start": "2028-05-06", "end": "2028-05-08", "items": [
+...     {"id": "1", "date": "2028-05-06", "title": "Ferry", "category": "transfer"},
+...     {"id": "2", "title": "Harbour walk", "category": "walk",
+...      "date": "2028-05-08", "date_source": "inferred", "date_confirmed": False}]}
+>>> src = "Ferry on 6 May. Harbour walk the day after the concert. 7 May: vineyard lunch."
+>>> [(f.check, f.subject, f.outcome) for f in validate_plan(it, source=src, ref="2026-12-19")
+...  if f.outcome != "met"]
+[('dated', 'item 2 (Harbour walk)', 'unknown'),
+ ('placed', 'item 1 (Ferry)', 'unknown'),
+ ('placed', 'item 2 (Harbour walk)', 'unknown'),
+ ('day-coverage', '2028-05-07', 'violated'),
+ ('source-dates', 'the day after the concert', 'unknown'),
+ ('source-dates', '7 May', 'violated')]
+```
+
+### Module Attributes
+
+| [`UNCONFIRMED_SOURCES`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.UNCONFIRMED_SOURCES)   | Date sources that need a person's confirmation (see [`whenwhere.completeness`](_autosummary/whenwhere.completeness.html.md#whenwhere.completeness)).   |
+|------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`PLAN_CHECKS`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.PLAN_CHECKS)           | The plan-level checks, run after the line checks by [`validate_plan()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.validate_plan).                                  |
+
+### Functions
+
+| [`check_dated`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_dated)(it, \*[, severity])                   | Every item has a date; an inferred or proposed date is `unknown` until confirmed.                                                 |
+|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| [`check_day_coverage`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_day_coverage)(it, \*[, severity])            | Each day of the trip has at least one item; an empty day may be a missed date.                                                    |
+| [`check_placed`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_placed)(it, \*[, exempt_categories])         | Every activity has a place, and the place has coordinates (else distances go unchecked).                                          |
+| [`check_source_dates`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_source_dates)(it, \*[, source, locale, ...]) | Every date the `source` text mentions is carried by an item (no `source`: no findings).                                           |
+| [`validate_plan`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.validate_plan)(it, \*[, checks])                   | The line checks and the plan-level checks together; `source=` adds the missed-date check against the text the plan was read from. |
+
+### whenwhere.plan.PLAN_CHECKS *= (<function check_dated>, <function check_placed>, <function check_day_coverage>, <function check_source_dates>)*
+
+The plan-level checks, run after the line checks by [`validate_plan()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.validate_plan).
+
+### whenwhere.plan.UNCONFIRMED_SOURCES *= frozenset({'inferred', 'proposed'})*
+
+Date sources that need a person’s confirmation (see [`whenwhere.completeness`](_autosummary/whenwhere.completeness.html.md#whenwhere.completeness)).
+
+### whenwhere.plan.check_dated(it, `*`, severity='error')
+
+Every item has a date; an inferred or proposed date is `unknown` until confirmed.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
+
+### whenwhere.plan.check_day_coverage(it, `*`, severity='warning')
+
+Each day of the trip has at least one item; an empty day may be a missed date.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
+
+### whenwhere.plan.check_placed(it, `*`, exempt_categories=frozenset({'comment', 'marker', 'note'}))
+
+Every activity has a place, and the place has coordinates (else distances go unchecked).
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
+
+### whenwhere.plan.check_source_dates(it, `*`, source=None, locale=None, min_confidence='low', severity='warning')
+
+Every date the `source` text mentions is carried by an item (no `source`: no
+findings). A mention no item carries is `violated` (a likely miss); an ambiguous or
+relative one is `unknown`, with what it needs; one outside the trip is flagged.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
+
+### whenwhere.plan.validate_plan(it, \*, checks=(<function check_within_trip>, <function check_plausible_dates>, <function check_order>, <function check_times>, <function check_opening_hours>, <function check_place_vs_base>, <function check_legs>, <function check_dated>, <function check_placed>, <function check_day_coverage>, <function check_source_dates>), \*\*params)
+
+The line checks and the plan-level checks together; `source=` adds the missed-date
+check against the text the plan was read from.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
+
+
 # _autosummary/whenwhere.reading.html.md
 
 # whenwhere.reading
@@ -924,12 +1109,38 @@ datetime.date(2029, 1, 2)
 (datetime.date(2028, 5, 3), True)
 ```
 
+### Module Attributes
+
+| [`MDY_REGIONS`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.MDY_REGIONS)   | Regions that write numeric dates month first (CLDR short date patterns).   |
+|----------------------------------------------------------------|----------------------------------------------------------------------------|
+
 ### Functions
 
-| [`numeric_readings`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.numeric_readings)(text, \*[, order])                | The `(month, day, year or None)` readings of the first numeric date in `text`.      |
-|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| [`read_date`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.read_date)(text, \*[, start, end, ref, order, ...]) | Read the date in `text`: `{date, readings, basis, ambiguous, weekday, weekday_ok}`. |
-| [`weekday_dates`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.weekday_dates)(weekday, \*, start, end)             | The dates in `start`..\`\`end\`\` (inclusive) that fall on `weekday` (0 = Monday).  |
+| [`date_order`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.date_order)(locale)                                 | How a writer from `locale` orders a numeric date: `"DMY"`, `"MDY"`, `"YMD"`, or None when the locale does not say (no region, or a region that mixes orders).   |
+|-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`numeric_readings`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.numeric_readings)(text, \*[, order])                | The `(month, day, year or None)` readings of the first numeric date in `text`.                                                                                  |
+| [`read_date`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.read_date)(text, \*[, start, end, ref, order, ...]) | Read the date in `text`: `{date, readings, basis, ambiguous, weekday, weekday_ok}`.                                                                             |
+| [`weekday_dates`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.weekday_dates)(weekday, \*, start, end)             | The dates in `start`..\`\`end\`\` (inclusive) that fall on `weekday` (0 = Monday).                                                                              |
+
+### whenwhere.reading.MDY_REGIONS *= frozenset({'AS', 'FM', 'GU', 'MH', 'MP', 'PH', 'PR', 'PW', 'UM', 'US', 'VI'})*
+
+Regions that write numeric dates month first (CLDR short date patterns). Everything else
+is day first, except `YMD_REGIONS`; a region in `MIXED_REGIONS` gives no order.
+
+### whenwhere.reading.date_order(locale)
+
+How a writer from `locale` orders a numeric date: `"DMY"`, `"MDY"`, `"YMD"`,
+or None when the locale does not say (no region, or a region that mixes orders).
+
+```pycon
+>>> date_order("en-US"), date_order("fr_FR"), date_order("en-GB"), date_order("ja-JP")
+('MDY', 'DMY', 'DMY', 'YMD')
+>>> date_order("en"), date_order("en-CA"), date_order(None)
+(None, None, None)
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 ### whenwhere.reading.numeric_readings(text, `*`, order=None)
 
@@ -945,17 +1156,21 @@ The `(month, day, year or None)` readings of the first numeric date in `text`.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]]
 
-### whenwhere.reading.read_date(text, `*`, start=None, end=None, ref=None, order=None, after=None)
+### whenwhere.reading.read_date(text, `*`, start=None, end=None, ref=None, order=None, locale=None, after=None)
 
 Read the date in `text`: `{date, readings, basis, ambiguous, weekday, weekday_ok}`.
 
 `start`/`end` is the trip’s window, which settles numeric readings and missing years;
-`order` forces `"DMY"` or `"MDY"`; `after` anchors a weekday-only text to the
+`order` forces `"DMY"` or `"MDY"`; `locale` (the writer’s: `"en-US"`,
+`"fr-FR"`) only breaks a tie the trip cannot settle, and the basis says so; `after` anchors a weekday-only text to the
 first such weekday after that date (the day before it in the itinerary).
 
 ```pycon
 >>> read_date("05/07", start="2028-05-01", end="2028-07-31")["basis"]
 'both readings fall inside the trip: ask'
+>>> r = read_date("05/07", start="2028-05-01", end="2028-07-31", locale="fr-FR")
+>>> r["date"], r["basis"]
+(datetime.date(2028, 7, 5), "both readings fall inside the trip: day first, the writer's locale (fr-FR)")
 >>> read_date("le 14 juillet 2028")["date"]
 datetime.date(2028, 7, 14)
 >>> r = read_date("Friday", start="2028-05-01", end="2028-05-14", after="2028-05-06")
@@ -1101,7 +1316,7 @@ Every normalized weekday word, longest first.
 
 # About this build
 
-This documentation was built on **2026-12-19 12:08 UTC** from commit a27bcbb on branch master, for **whenwhere 0.0.3** (from pyproject.toml).
+This documentation was built on **2026-12-19 12:14 UTC** from commit 078498b on branch master, for **whenwhere 0.0.4** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1110,7 +1325,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a27bcbbc88e8075a2427914cfa526bf0615507a6 |
+| Commit              | 078498bd5c1b400c5afd2a7f6d33c0a7d4881823 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1121,9 +1336,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 50485331646                                                                   |
+| Run          | 50485857028                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | a27bcbbc88e8075a2427914cfa526bf0615507a6 (in the history of the built commit) |
+| Event commit | 078498bd5c1b400c5afd2a7f6d33c0a7d4881823 (in the history of the built commit) |
 
 ## Tools
 
@@ -1148,13 +1363,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.3, the same as the documented version.
+Latest release: 0.0.4, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout a27bcbbc88e8075a2427914cfa526bf0615507a6
+git checkout 078498bd5c1b400c5afd2a7f6d33c0a7d4881823
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
