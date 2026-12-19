@@ -55,6 +55,19 @@ whenwhere heading "Tuesday, 14 March - Night train"
 
 `validate(trip, checks=..., **params)` runs them and passes each the parameters it names. A check is a plain function `(trip, **params) -> list[Finding]`, so adding your own is writing one function.
 
+## Reading dates as people write them
+
+```python
+from whenwhere import read_date, complete_dates
+
+read_date("07/05", start="2028-05-03", end="2028-05-12")["date"]   # 2028-05-07: the reading inside the trip
+read_date("05/07", start="2028-05-01", end="2028-07-31")["basis"]  # 'both readings fall inside the trip: ask'
+read_date("2 janvier", start="2028-12-29", end="2029-01-03")["date"]  # 2029-01-02 (the December-January turn)
+read_date("Thursday", start="2028-05-01", end="2028-05-07")["date"]   # 2028-05-04
+```
+
+Month and weekday names are read in English, German, French, Italian, Spanish and Portuguese (`month_number`, `weekday_number`). A numeric date is read both ways and the trip settles it; if both readings fit, nothing is chosen. `complete_dates(draft, start=..., end=...)` dates every line of a draft (its own date, its day number, "the next day", its heading, else a proposed date flagged for a person) and `completeness(findings)` says what share was read rather than proposed.
+
 ## Estimates and seams
 
 Travel times are **estimates**: great-circle distance × a detour factor ÷ a speed, plus a fixed overhead per mode (`DFLT_MODES`). Each mode has an optimistic and a typical speed; a leg is *violated* only when even the optimistic time does not fit, and a *warning* when the typical time does not. For real routes or timetables pass `router=` (a function `(a, b, mode) -> {"optimistic", "typical", "km"}`).

@@ -29,13 +29,36 @@ def trip(**over):
             "2028-10-09": {"base": SOUTH},
         },
         "items": [
-            {"id": "1", "date": "2028-10-07", "start": "10:00", "end": "12:00",
-             "title": "Museum", "category": "museum", "place": NORTH_MUSEUM,
-             "opening_hours": "Tu-Su 10:00-18:00"},
-            {"id": "2", "date": "2028-10-08", "start": "09:00", "end": "11:00",
-             "title": "Train south", "category": "train", "place": SOUTH, "mode": "train"},
-            {"id": "3", "date": "2028-10-08", "start": "14:00", "end": "16:00",
-             "title": "Museum", "category": "museum", "place": SOUTH_MUSEUM, "mode": "walk"},
+            {
+                "id": "1",
+                "date": "2028-10-07",
+                "start": "10:00",
+                "end": "12:00",
+                "title": "Museum",
+                "category": "museum",
+                "place": NORTH_MUSEUM,
+                "opening_hours": "Tu-Su 10:00-18:00",
+            },
+            {
+                "id": "2",
+                "date": "2028-10-08",
+                "start": "09:00",
+                "end": "11:00",
+                "title": "Train south",
+                "category": "train",
+                "place": SOUTH,
+                "mode": "train",
+            },
+            {
+                "id": "3",
+                "date": "2028-10-08",
+                "start": "14:00",
+                "end": "16:00",
+                "title": "Museum",
+                "category": "museum",
+                "place": SOUTH_MUSEUM,
+                "mode": "walk",
+            },
         ],
     }
     base.update(over)
@@ -76,15 +99,23 @@ def test_place_inconsistent_with_day_base():
 def test_transit_day_only_warns():
     t = trip()
     t["items"][2]["date"] = "2028-10-08"
-    t["days"]["2028-10-08"] = {"base": NORTH}  # base says North, but a train runs that day
+    t["days"]["2028-10-08"] = {
+        "base": NORTH
+    }  # base says North, but a train runs that day
     (f,) = bad(check_place_vs_base(t), "place-vs-base")
     assert f.severity == "warning"
 
 
 def test_region_comparison_without_coordinates():
     t = trip(days={"2028-10-07": {"base": {"name": "North", "region": "North"}}})
-    t["items"] = [{"id": "1", "date": "2028-10-07", "category": "museum",
-                   "place": {"name": "Somewhere", "region": "South"}}]
+    t["items"] = [
+        {
+            "id": "1",
+            "date": "2028-10-07",
+            "category": "museum",
+            "place": {"name": "Somewhere", "region": "South"},
+        }
+    ]
     (f,) = bad(check_place_vs_base(t), "place-vs-base")
     assert "South" in f.message
 
@@ -92,8 +123,17 @@ def test_region_comparison_without_coordinates():
 def test_infeasible_leg():
     t = trip()
     t["items"][1]["end"] = "11:00"
-    t["items"].insert(1, {"id": "1b", "date": "2028-10-07", "start": "12:30",
-                          "category": "museum", "place": SOUTH_MUSEUM, "mode": "car"})
+    t["items"].insert(
+        1,
+        {
+            "id": "1b",
+            "date": "2028-10-07",
+            "start": "12:30",
+            "category": "museum",
+            "place": SOUTH_MUSEUM,
+            "mode": "car",
+        },
+    )
     t["days"]["2028-10-07"]["base"] = NORTH
     legs = bad(check_legs(t), "leg-feasible")
     assert legs and legs[0].subject == "leg 1 -> 1b" and legs[0].severity == "error"
@@ -121,8 +161,15 @@ def test_router_seam_is_used():
 
 def test_overnight_item_needs_end_date():
     t = trip()
-    t["items"].append({"id": "f", "date": "2028-10-06", "start": "22:00", "end": "07:00",
-                       "category": "flight"})
+    t["items"].append(
+        {
+            "id": "f",
+            "date": "2028-10-06",
+            "start": "22:00",
+            "end": "07:00",
+            "category": "flight",
+        }
+    )
     assert bad(validate(t, ref="2026-12-19"), "order")
     t["items"][-1]["end_date"] = "2028-10-07"
     assert not bad(validate(t, ref="2026-12-19"), "order")
@@ -130,16 +177,29 @@ def test_overnight_item_needs_end_date():
 
 def test_exempt_markers_skip_time_checks():
     t = trip()
-    t["items"].append({"id": "m", "date": "2028-10-07", "start": "04:00",
-                       "category": "note", "title": "Reminder"})
+    t["items"].append(
+        {
+            "id": "m",
+            "date": "2028-10-07",
+            "start": "04:00",
+            "category": "note",
+            "title": "Reminder",
+        }
+    )
     assert not bad(validate(t, ref="2026-12-19"), "plausible-time")
 
 
 def test_custom_windows_and_checks():
     t = trip()
-    found = validate(t, checks=[__import__("whenwhere").check_times],
-                     windows={"museum": "11:00-12:00"})
-    assert [f.subject for f in problems(found)] == ["item 1 (Museum)", "item 3 (Museum)"]
+    found = validate(
+        t,
+        checks=[__import__("whenwhere").check_times],
+        windows={"museum": "11:00-12:00"},
+    )
+    assert [f.subject for f in problems(found)] == [
+        "item 1 (Museum)",
+        "item 3 (Museum)",
+    ]
 
 
 def test_findings_are_json_ready():
@@ -153,8 +213,20 @@ def test_cli_validate(tmp_path):
     t["items"][0]["start"] = "02:00"
     p = tmp_path / "trip.json"
     p.write_text(json.dumps(t))
-    r = subprocess.run([sys.executable, "-m", "whenwhere", "validate", str(p), "--json",
-                        "--ref", "2026-12-19"], capture_output=True, text=True)
+    r = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "whenwhere",
+            "validate",
+            str(p),
+            "--json",
+            "--ref",
+            "2026-12-19",
+        ],
+        capture_output=True,
+        text=True,
+    )
     out = json.loads(r.stdout)
     assert r.returncode == 1 and any(f["check"] == "open-during" for f in out)
 
@@ -173,8 +245,9 @@ def test_router_km_is_reported():
 
 
 def _cli(*args):
-    r = subprocess.run([sys.executable, "-m", "whenwhere", *args],
-                       capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, "-m", "whenwhere", *args], capture_output=True, text=True
+    )
     return r.returncode, r.stdout
 
 
@@ -188,8 +261,17 @@ def test_cli_json_flag_anywhere_and_errors(tmp_path):
 def test_cli_params_and_checks(tmp_path):
     p = tmp_path / "trip.json"
     p.write_text(json.dumps(trip()))
-    code, out = _cli("validate", str(p), "--json", "--ref", "2026-12-19",
-                     "--checks", "times", "--params", '{"windows": {"museum": "11:00-12:00"}}')
+    code, out = _cli(
+        "validate",
+        str(p),
+        "--json",
+        "--ref",
+        "2026-12-19",
+        "--checks",
+        "times",
+        "--params",
+        '{"windows": {"museum": "11:00-12:00"}}',
+    )
     assert code == 0 and {f["check"] for f in json.loads(out)} == {"plausible-time"}
     code, out = _cli("validate", str(p), "--json", "--params", '{"max_kms": 1}')
     assert code == 2

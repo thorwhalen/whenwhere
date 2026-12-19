@@ -26,10 +26,21 @@ def test_within_trip_edges():
 
 def test_allen_all_thirteen():
     b = (10, 20)
-    cases = {(1, 5): "before", (1, 10): "meets", (5, 15): "overlaps", (10, 15): "starts",
-             (12, 18): "during", (15, 20): "finishes", (10, 20): "equals",
-             (5, 20): "finished-by", (5, 25): "contains", (10, 25): "started-by",
-             (15, 25): "overlapped-by", (20, 25): "met-by", (25, 30): "after"}
+    cases = {
+        (1, 5): "before",
+        (1, 10): "meets",
+        (5, 15): "overlaps",
+        (10, 15): "starts",
+        (12, 18): "during",
+        (15, 20): "finishes",
+        (10, 20): "equals",
+        (5, 20): "finished-by",
+        (5, 25): "contains",
+        (10, 25): "started-by",
+        (15, 25): "overlapped-by",
+        (20, 25): "met-by",
+        (25, 30): "after",
+    }
     assert {a: allen(a, b) for a in cases} == cases
 
 
@@ -73,6 +84,8 @@ def test_unknown_mode():
         estimate_minutes((0, 0), (1, 1), "teleport")
 
 
-@pytest.mark.parametrize("line,day", [("Day 3", 3), ("DAY 12: Coast", 12), ("Days 1-3", 1)])
+@pytest.mark.parametrize(
+    "line,day", [("Day 3", 3), ("DAY 12: Coast", 12), ("Days 1-3", 1)]
+)
 def test_numbered_headings(line, day):
     assert day_heading(line)["day"] == day
