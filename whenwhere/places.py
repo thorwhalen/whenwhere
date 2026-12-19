@@ -32,18 +32,46 @@ from collections.abc import Iterable
 from functools import cache
 from pathlib import Path
 
-__all__ = ["AIRPORT_WORDS", "airport_codes", "airport_terms", "build_airports", "fold", "same_place"]
+__all__ = [
+    "AIRPORT_WORDS",
+    "airport_codes",
+    "airport_terms",
+    "build_airports",
+    "fold",
+    "same_place",
+]
 
 DATA_DIR = Path(__file__).parent / "data"
 PLACE_ALIASES_FILE = DATA_DIR / "place_aliases.json"
 AIRPORTS_FILE = DATA_DIR / "airports.json"
 
 #: "Airport", folded, in the languages a booking is likely written in.
-AIRPORT_WORDS: frozenset[str] = frozenset({
-    "airport", "aeroport", "aeropuerto", "aeroporto", "aerodromo", "flughafen", "flugplatz", "luchthaven",
-    "lufthavn", "flygplats", "lentoasema", "flugvollur", "lotnisko", "letiste", "letisko", "repuloter",
-    "aerodrom", "zracna luka", "aeroportul", "havalimani", "havaalani", "aerodromio",
-})
+AIRPORT_WORDS: frozenset[str] = frozenset(
+    {
+        "airport",
+        "aeroport",
+        "aeropuerto",
+        "aeroporto",
+        "aerodromo",
+        "flughafen",
+        "flugplatz",
+        "luchthaven",
+        "lufthavn",
+        "flygplats",
+        "lentoasema",
+        "flugvollur",
+        "lotnisko",
+        "letiste",
+        "letisko",
+        "repuloter",
+        "aerodrom",
+        "zracna luka",
+        "aeroportul",
+        "havalimani",
+        "havaalani",
+        "aerodromio",
+    }
+)
 #: The OurAirports kinds kept, and only those with scheduled service and an IATA code.
 AIRPORT_TYPES = ("large_airport", "medium_airport")
 
@@ -74,7 +102,14 @@ def same_place(name: str) -> frozenset[str]:
 def _municipality_names(municipality: str) -> set[str]:
     """``"Paris (Roissy-en-France, Val-d'Oise)"`` -> paris, roissy-en-france, val-d'oise."""
     base, _, inside = municipality.partition("(")
-    return {fold(base), *(fold(s) for s in inside.rstrip(")").split(",") if not re.fullmatch(r"\s*[A-Z]{2}\s*", s))}
+    return {
+        fold(base),
+        *(
+            fold(s)
+            for s in inside.rstrip(")").split(",")
+            if not re.fullmatch(r"\s*[A-Z]{2}\s*", s)
+        ),
+    }
 
 
 def _leading_place(name: str, known: set[str]) -> set[str]:
@@ -108,7 +143,9 @@ def airport_codes(place: str, *, country: str | None = None) -> tuple[str, ...]:
     rows, index = _airports()
     hits = {i for n in same_place(place) for i in index.get(n, ())}
     picked = [rows[i] for i in hits if country is None or rows[i][3] == country.upper()]
-    return tuple(r[0] for r in sorted(picked, key=lambda r: (r[4] != "large_airport", r[0])))
+    return tuple(
+        r[0] for r in sorted(picked, key=lambda r: (r[4] != "large_airport", r[0]))
+    )
 
 
 def airport_terms(place: str, *, country: str | None = None) -> tuple[str, ...]:
@@ -116,7 +153,9 @@ def airport_terms(place: str, *, country: str | None = None) -> tuple[str, ...]:
     return (*airport_codes(place, country=country), *sorted(AIRPORT_WORDS))
 
 
-def build_airports(csv_path: str | Path, *, types: Iterable[str] = AIRPORT_TYPES) -> list[list]:
+def build_airports(
+    csv_path: str | Path, *, types: Iterable[str] = AIRPORT_TYPES
+) -> list[list]:
     """The rows of ``data/airports.json`` from OurAirports' ``airports.csv``:
     ``[iata, name, municipality, iso_country, type, other places it serves]``.
 
@@ -127,26 +166,64 @@ def build_airports(csv_path: str | Path, *, types: Iterable[str] = AIRPORT_TYPES
     with open(csv_path, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             code = (r.get("iata_code") or "").strip()
-            if r["type"] not in types or r.get("scheduled_service") != "yes" or not re.fullmatch(r"[A-Z]{3}", code):
+            if (
+                r["type"] not in types
+                or r.get("scheduled_service") != "yes"
+                or not re.fullmatch(r"[A-Z]{3}", code)
+            ):
                 continue
-            served = sorted({k.strip() for k in (r.get("keywords") or "").split(",")
-                             if len(k.strip()) > 3 and not k.strip().isupper()})
-            out.append([code, r["name"], r["municipality"], r["iso_country"], r["type"], served])
+            served = sorted(
+                {
+                    k.strip()
+                    for k in (r.get("keywords") or "").split(",")
+                    if len(k.strip()) > 3 and not k.strip().isupper()
+                }
+            )
+            out.append(
+                [
+                    code,
+                    r["name"],
+                    r["municipality"],
+                    r["iso_country"],
+                    r["type"],
+                    served,
+                ]
+            )
     return sorted(out)
 
 
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
-    ap = argparse.ArgumentParser(prog="python -m whenwhere.places", description="Rebuild the airport table.")
+    ap = argparse.ArgumentParser(
+        prog="python -m whenwhere.places", description="Rebuild the airport table."
+    )
     ap.add_argument("command", choices=["build"])
-    ap.add_argument("csv", help="OurAirports' airports.csv (https://ourairports.com/data/)")
+    ap.add_argument(
+        "csv", help="OurAirports' airports.csv (https://ourairports.com/data/)"
+    )
     args = ap.parse_args(argv)
     rows = build_airports(args.csv)
-    AIRPORTS_FILE.write_text(json.dumps(
-        {"source": "OurAirports airports.csv (public domain), large and medium airports with scheduled service",
-         "fields": ["iata", "name", "municipality", "iso_country", "type", "also_serves"], "airports": rows},
-        ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    AIRPORTS_FILE.write_text(
+        json.dumps(
+            {
+                "source": "OurAirports airports.csv (public domain), large and medium airports with scheduled service",
+                "fields": [
+                    "iata",
+                    "name",
+                    "municipality",
+                    "iso_country",
+                    "type",
+                    "also_serves",
+                ],
+                "airports": rows,
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     print(f"{len(rows):,} airports written to {AIRPORTS_FILE.name}")
     return 0
 
