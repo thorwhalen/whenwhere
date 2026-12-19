@@ -99,3 +99,7 @@ Geocoding is not included: places carry `lat`/`lon` (or a `region` name for a co
 ## Also in the box
 
 `day_heading` reads itinerary day headings ("Day 3", "Days 2-3: Hill country", "Tuesday, 14 March", "Mar 9-11", "2028-10-06"); `allen` gives Allen's interval relation; `resolve_year` picks the year of a month/day near a reference date and says it had to choose; `haversine_km`, `estimate_minutes`, `open_at`, `open_during`, `plausible_time`, `plausible_date`.
+
+## Place names and airports
+
+`whenwhere.places` holds the lookups a model should not do from memory: one place under its local and English names (`same_place("München")` holds `"munich"`), the IATA codes of the scheduled airports serving a place (`airport_codes("Milan") == ("BGY", "LIN", "MXP")`, `country=` to keep same-named cities apart), and "airport" in the main languages (`AIRPORT_WORDS`). The airport table is built from [OurAirports](https://ourairports.com/data/) (public domain): `python -m whenwhere.places build airports.csv`.
