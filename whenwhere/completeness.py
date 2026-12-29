@@ -66,19 +66,23 @@ DFLT_NEXT_DAY = (
     r"\bgiorno dopo\b", r"\bgiorno seguente\b", r"\bdía siguiente\b", r"\bdia seguinte\b",
 )  # fmt: skip
 
-#: What may follow "the day after" and names nothing to count from: a time of day, a meal.
+#: What may follow "the day after" and names nothing to count from: "at 10", or a time of day
+#: or a meal with nothing after it but a time ("breakfast", not "the dinner party").
 _NO_ANCHOR = (
-    r"(?!\s*(?:(?:at|in|on|around|from|early|late|by|with|for|to|until|and|or|that|this)\b|"
-    r"\d{1,2}\s*(?:[:.]\d\d|h\b|h\d|uhr|am\b|pm\b)|(?:the\s+)?(?:breakfast|lunch|dinner|morning|"
-    r"evening|afternoon|matin|midi|soir|petit|déjeuner|dîner|bonne heure|mattin[oa]|sera\b|"
-    r"pomeriggio|alba\b|colazione|pranzo|cena\b|primera hora|mediod|amanecer|una\b|mañana|"
-    r"tarde\b|noche|desayuno|comida|almuerzo|noite|manhã|meio|almoço|jantar|früh|mittag|"
-    r"abend|morgen)))"
+    r"(?!\s*(?:(?:at|in|on|around|from|by|with|for|to|until|and|or)\b|"
+    r"\d{1,2}\s*(?::\d\d|h\b|h\d|uhr|am\b|pm\b|o['’]clock|\.\d\d\s*(?:uhr|h\b|am\b|pm\b))|"
+    r"(?:the\s+)?(?:that|this|early|late|breakfast|brunch|lunch|dinner|supper|morning|noon|"
+    r"afternoon|evening|night|midnight|bonne heure|matin|midi|après-midi|soir|minuit|"
+    r"petit[ -]déjeuner|déjeuner|dîner|mattin[oa]|mezzogiorno|pomeriggio|sera|mezzanotte|alba|"
+    r"colazione|pranzo|cena|mediodía|amanecer|atardecer|anochecer|medianoche|una|mañana|tarde|"
+    r"noche|desayuno|comida|almuerzo|manhã|meio-dia|noite|meia-noite|almoço|jantar|frühstück|"
+    r"mittag|mittagessen|abendessen|mitternacht)"
+    r"\s*(?:$|[,;.:!?()\n]|(?:at|à|um|gegen|alle|a las|às)\s+\d)))"
 )
 #: Phrases that count from something they name, with the days they add: the pattern ends
 #: where the name starts. "the day after the concert", not "the day after, we rest".
 DFLT_ANCHORED_DAY = {
-    r"\b(?:(?:the|next|following) )+day after\s+(?=[\w\"“'‘«])": 1,
+    r"\b(?:(?:the|next|following) ){1,3}day after\s+(?=[\w\"“'‘«])": 1,
     r"\bthe day before\s+(?=[\w\"“'‘«])": -1,
     r"\blendemain\s+(?:de la\b|de l['’]|du\b|des\b|de\b|d['’])": 1,
     r"\bjour suivant\s+(?:les?\b|la\b|l['’]|notre\b)": 1,
@@ -234,6 +238,7 @@ def complete_dates(
         elif line.get("when"):
             when = line["when"]
             named = _anchored(when, phrases)  # "the day after the concert"
+            window = {"start": start, "end": end, "after": previous}
             if not named and previous and next_day_re.search(when):
                 date = previous + dt.timedelta(days=1)
                 basis, source = "the day after the previous item", "relative"
@@ -241,16 +246,19 @@ def complete_dates(
                     basis, source = f"{basis}, itself not confirmed", "proposed"
             else:
                 written = named[1] if named else when
-                r = read_date(written, start=start, end=end, after=previous)
+                r = read_date(written, **window)
                 date, basis, readings = r["date"], r["basis"], r["readings"]
                 source = "read" if date else None
+                if named:
+                    counted = _from_name(named[0], named[2], out, **window)
+                    said = date  # "Concert 9 May; the day after the concert": the concert's
+                    if date and not (counted and _resolve_inferred(counted, out)[0] == date):
+                        date = source = None
         if date is None and current is not None and not named:
             date, basis, source = current, "under its heading", "heading"
         if date is None:
             rec = line.get("inferred") or (infer(line, out) if infer else None)
-            if not rec and named:
-                days, _, name = named
-                rec = _from_name(days, name, out, start=start, end=end, after=previous)
+            rec = rec or (named and counted)
             if rec:
                 date, why = _resolve_inferred(rec, out)
                 if date is not None:
@@ -258,6 +266,9 @@ def complete_dates(
                     line["inferred"] = dict(rec)
                 else:
                     basis = why
+        if date is None and named and said:
+            date, source = said, "proposed"
+            basis = f"written beside {named[2]!r}, which is not found"
         if date is None and named and previous:
             date = previous + dt.timedelta(days=named[0])
             basis = f"{named[0]:+d} day(s) from the previous item: {named[2]!r} is not found"

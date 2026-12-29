@@ -44,6 +44,7 @@ from whenwhere.itinerary import (
     DFLT_CHECKS,
     DFLT_EXEMPT_CATEGORIES,
     DFLT_SPANNING_CATEGORIES,
+    DFLT_TRANSIT_CATEGORIES,
     _category,
     _day,
     _exempt,
@@ -84,19 +85,19 @@ def _days_carried(it: Mapping, spanning_categories: Iterable[str]):
         if first == last or category in DFLT_EXEMPT_CATEGORIES:
             continue
         spans = category in spanning
-        if spans:
-            days.add(last)
+        if spans and category in DFLT_TRANSIT_CATEGORIES:
+            days.add(last)  # the arrival; a cruise that ends may hide a missed flight home
         longer.append((first, last, spans, item))
     return days, longer
 
 
 def _maybe_carried(check: str, subject: str, day: dt.date, longer, evidence=None):
     """The ``unknown`` finding for a day with no item of its own that lies inside a cruise, or
-    on which a stay ends; None for any other."""
+    on which a cruise or a stay ends; None for any other."""
     for first, last, spans, item in longer:
         if spans and first < day < last:
             why = f"it lies inside {_subject(item)} ({first} to {last})"
-        elif not spans and day == last:
+        elif day == last:
             why = f"{_subject(item)} ends on it"
         else:
             continue
@@ -171,9 +172,10 @@ def check_day_coverage(
 ) -> list[Finding]:
     """Each day of the trip has at least one item; an empty day may be a missed date.
 
-    An item of ``spanning_categories`` (a night train, a cruise) is also on the day of its
-    ``end_date``, and a day between is ``unknown`` ("day 2 of the cruise"). Of any other, such
-    as a hotel, only the last day is ``unknown`` (the check-out): it does not plan the days."""
+    Travel is also on the day of its ``end_date``. A day inside an item of
+    ``spanning_categories`` ("day 2 of the cruise") is ``unknown``, and so is the last day of
+    any longer item, as more may happen on it than the end of a cruise or a check-out. A hotel
+    does not plan the days between."""
     if not it.get("start") or not it.get("end"):
         return []
     if why := _unread(it, _TRIP_FIELDS):
