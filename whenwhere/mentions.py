@@ -4,7 +4,9 @@
 :func:`find_dates` scans free text (a sketch, an email, a supplier's confirmation) for what
 looks like a date: ISO dates, numeric dates, a day number next to a month name in any of the
 reader's six languages, weekday names, and relative phrases ("the next day", "the day after
-the concert", "le lendemain"). It finds; it does not decide. Each mention is resolved with
+the concert", "le lendemain"). Days listed under one month ("7, 8 et 9 mai", "May 7-9") are
+a mention each; a range gives its two ends, not the days between, which are not written.
+It finds; it does not decide. Each mention is resolved with
 :func:`whenwhere.reading.read_date` when a trip window is given, and a relative one is left
 for an anchor (``needs_anchor``).
 
@@ -31,11 +33,18 @@ import re
 from collections.abc import Iterable
 
 from whenwhere.reading import (
+    COUNTED,
     date_tokens,
+    listed_days,
     pair_days,
     read_date,
 )
-from whenwhere.words import month_number, normalize, weekday_number
+from whenwhere.words import (
+    MONTH_OR_WEEKDAY,
+    month_number,
+    normalize,
+    weekday_number,
+)
 
 #: Abbreviations that are also common words in one of the languages read.
 DFLT_RISKY_WORDS = frozenset(
@@ -63,19 +72,18 @@ _ISO = re.compile(r"\b\d{4}-\d{1,2}-\d{1,2}\b")
 _NUMERIC = re.compile(
     r"(?<![\d:.,])\d{1,2}\s*[./]\s*\d{1,2}(\s*[./]\s*\d{2,4})?(?![\d:])"
 )  # group 1: the year
-#: Nights, days or people on the line of the number that counts them: "5 nights", not the
-#: label of "Nights: 3" or "Day 2".
-_COUNTED = re.compile(
-    r"[^\S\n]*(?:nights?|nuits?|noches?|notti|notte|noites?|nächte|nacht"
-    r"|days?|jours?|días?|dias?|giorn[io]|tage?"
-    r"|people|persons?|guests?|adults?|pax|pers|personnes?|personas?|persone|pessoas?"
-    r"|personen)\b(?!\s*:|\s*\d)",
-    re.IGNORECASE,
-)
 #: Month words that are more often something else before a number: "Check-out 2 / 5".
 _NOT_MONTHS = frozenset({"out", "set", "ago", "gen", "mag"})
 #: The word right before a number, not in another column: the "Apr" of "Apr 2 / 5 nights".
-_WORD_BEFORE = re.compile(r"([^\W\d_]+)\.?[^\S\n\t]?\Z")
+_WORD_BEFORE = re.compile(
+    r"(?:(?<![\w.,:/])(\d{1,2})[^\S\n]*)?(?<![^\W\d_])([^\W\d_]+)\.?[^\S\n\t]?\Z"
+)  # group 1: the day before that month, "28 Apr 2 / 5"
+#: The month after a number, or after a list of days: "7 May", "7-9 May", "7 and 8 May".
+_MONTH_AFTER = re.compile(
+    r"(?:[^\S\n]*(?:[-–,&]|and|et|und|y|e|to|bis|au|al|a)[^\S\n]*\d{1,2}(?:st|nd|rd|th)?\.?)*"
+    r"[^\S\n]*([^\W\d_]+)",
+    re.IGNORECASE,
+)
 #: The year after a day and its month: "May 7, 2028", "7 de mayo de 2028", not "the 1950s".
 _YEAR = re.compile(r"(?:\W*|[^\S\n]+del?[^\S\n]+)\d{4}(?!\w)\.?", re.IGNORECASE)
 
@@ -83,15 +91,34 @@ CONFIDENCES = ("low", "high")
 
 
 def _is_day_and_count(text: str, numeric: re.Match) -> bool:
-    """Whether ``numeric`` is the day of a month word and a count: "Apr 2 / 5 nights". One
-    without spaces is a date: "April 4/28 night flight", "mar 2/5" (a Tuesday)."""
-    if numeric[1] or not re.search(r"\s", numeric[0]):
+    """Whether ``numeric`` is the day of a month word and a count: "Apr 2 / 5 nights",
+    "Apr 2/5 nights". Without spaces a date is more likely: "April 4/28 night flight", "mar
+    2/5" (a Tuesday); and "28 Apr 2 / 5 night train" has a day before its month."""
+    counted = COUNTED.match(text, numeric.end())
+    if numeric[1] or not counted:
         return False
-    if not _COUNTED.match(text, numeric.end()):
+    before = _WORD_BEFORE.search(text, max(numeric.start() - 24, 0), numeric.start())
+    word = normalize(before[2]) if before else ""
+    if month_number(word) is None or word in _NOT_MONTHS:
         return False
-    before = _WORD_BEFORE.search(text, max(numeric.start() - 20, 0), numeric.start())
-    word = normalize(before[1]) if before else ""
-    return month_number(word) is not None and word not in _NOT_MONTHS
+    count = int(re.search(r"\d+\Z", numeric[0])[0])
+    many = counted[1] is not None or count == 1  # "5 nights", not "5 night train"
+    if not re.search(r"\s", numeric[0]):
+        return many and word not in MONTH_OR_WEEKDAY
+    if counted[2]:
+        return before[1] is None
+    return many or word not in MONTH_OR_WEEKDAY  # "mar 2 / 5 día libre" is a Tuesday
+
+
+def _is_number_and_day(text: str, numeric: re.Match) -> bool:
+    """Whether ``numeric`` is the end of something else and a day: "Day 3. 7 May"."""
+    if numeric[1] or not re.search(r"\.\s", numeric[0]):
+        return False
+    after = _MONTH_AFTER.match(text, numeric.end())
+    if not after or month_number(after[1]) is None:
+        return False
+    word = after[1]
+    return not (word[0].islower() and normalize(word) in _NOT_MONTHS | {"may"})
 
 
 def find_dates(
@@ -123,26 +150,42 @@ def find_dates(
         found.append({"text": text[span[0]:span[1]], "span": span, "kind": kind,
                       "confidence": confidence, **extra})  # fmt: skip
 
+    def add_days(i, day, others, low):
+        """The date of month word ``i``, and the other days under it, each on its own."""
+        month = toks[i].group()
+        last = max(i, day, *(j for j, _ in others))
+        year = _YEAR.match(text, toks[last].end())
+        if not year or not taken.isdisjoint(range(*year.span())):
+            year = None
+        for j, sure in sorted([(day, True), *others]):
+            begin, stop = toks[min(i, j) if j == day else j].start(), toks[j].end()
+            if j == day:
+                stop = max(stop, toks[i].end())
+            if year and stop == year.start():
+                stop = year.end()
+            written = f"{toks[j].group()} {month} {year[0] if year else ''}"
+            add((begin, stop), "date", "high" if sure and not low else "low",
+                written=written if others else None)  # fmt: skip
+
     for rx, offset in relative:
         for m in re.finditer(rx, text, re.IGNORECASE):
             add(m.span(), "relative", needs_anchor=offset is None, offset_days=offset)
     for rx in (_ISO, _NUMERIC):
         for m in rx.finditer(text):
-            if rx is _ISO or not _is_day_and_count(text, m):
+            if rx is _ISO or not (
+                _is_day_and_count(text, m) or _is_number_and_day(text, m)
+            ):
                 add(m.span(), "date")
     toks = date_tokens(text)
     pairs = pair_days(text, toks, taken=taken)
+    listed = listed_days(text, toks, pairs, taken=taken)
 
     for i, t in enumerate(toks):
         word = t.group()
         w = normalize(word)
         low = w in risky and not word[0].isupper() and not word.endswith(".")
         if i in pairs:
-            begin, stop = toks[min(i, pairs[i])].start(), toks[max(i, pairs[i])].end()
-            year = _YEAR.match(text, stop)
-            if year and taken.isdisjoint(range(*year.span())):
-                stop = year.end()
-            add((begin, stop), "date", "low" if low else "high")
+            add_days(i, pairs[i], listed.get(i, []), low)
         elif weekday_number(w) is not None:
             add(t.span(), "weekday", "low" if low else "high")
     found.sort(key=lambda m: m["span"][0])
@@ -156,7 +199,7 @@ def find_dates(
             m.update(date=None, basis="relative: needs the date it counts from",
                      readings=[], ambiguous=False)  # fmt: skip
         else:
-            r = read_date(m["text"], start=start, end=end, locale=locale)
+            r = read_date(m.pop("written", None) or m["text"], start=start, end=end, locale=locale)
             m.update(date=r["date"] and r["date"].isoformat(), basis=r["basis"],
                      readings=r["readings"], ambiguous=r["ambiguous"])  # fmt: skip
         out.append(m)

@@ -84,18 +84,50 @@ _CLOCK = re.compile(r"\d{1,2}(?::\d{2}|h(?:\d{2})?\b)", re.IGNORECASE)
 #: What follows a number that is a time, a distance or a count of nights: "9 am", "12 km",
 #: or a price ("25 €", but the sign of "Apr 2 $450" belongs to the 450).
 _MEASURED = re.compile(rf"\s*(?:{UNITS}\b|[€$£](?!\s*\d))", re.IGNORECASE)
+#: Nights, days or people on the line of the number that counts them: "5 nights", not the
+#: label of "Nights: 3" or "Day 2". Group 1: more than one; 2: one, or an English adjective
+#: ("a 5 night stay"); 3: one, in the other languages.
+COUNTED = re.compile(
+    r"[^\S\n]*(?:(nights|nuits|noches|notti|noites|nächte"
+    r"|days|jours|días|dias|giorni|tage"
+    r"|people|persons|guests|adults|pax|pers|personnes|personas|persone|pessoas|personen)"
+    r"|(night|day|person|guest|adult)"
+    r"|(nuit|noche|notte|noite|nacht|jour|día|dia|giorno|tag|personne|persona|pessoa))"
+    r"\b(?!\s*:|\s*\d)",
+    re.IGNORECASE,
+)
+#: A price before another count: the "€" of "25 € 2 pers" goes with the 25.
+_PRICED = re.compile(r"\s*[€$£]\s*(\d+)")
 #: What may stand between a day and its month when the two are written as one date.
 _JOINED = re.compile(r"[^\S\n]*|[-–/'’]")
 #: What may stand between two days of a range or a list.
 _LISTED = re.compile(r"[^\S\n]*[-–/,]?[^\S\n]*")
 #: An English ordinal: "9th".
 _ORDINAL = re.compile(r"(?:st|nd|rd|th)\b", re.IGNORECASE)
+#: The ending of any ordinal: "7th", "1er", "1º".
+_ORDINAL_END = re.compile(r"[^\W\d]|[º°]")
 #: Words that link a day and a month: "7 de mayo", "the 7th of May", "7 d'agosto".
 LINKING_WORDS = frozenset({"de", "del", "di", "d", "of", "the"})
 #: Month abbreviations that are also English words: "Mar 9 may work", "12 set lunches".
 _ENGLISH_WORDS = frozenset({"may", "set", "out", "ago", "gen", "mag"})
 #: Words of a range or a list of days: "mar 9 al jue 11 de mayo", "mar. 9 et mer. 10 mai".
 _RANGE_WORDS = LINKING_WORDS - {"of", "the"} | {"al", "au", "a", "et", "y", "e", "le"}
+#: Words and signs that join two days under one month: "7 et 9 mai", "May 7 - 9".
+_LIST_WORDS = frozenset(
+    {"and", "or", "to", "till", "until", "through", "und", "oder", "bis", "et", "ou", "au",
+     "e", "o", "al", "y", "a", "ate"}
+)  # fmt: skip
+_LIST_SIGNS = frozenset({"-", "–", "—", "&", "+"})
+#: Articles that may stand before a day of a list: "le 7 et le 9 mai".
+_ARTICLES = frozenset({"the", "le", "el", "il", "der", "den", "dem", "o"})
+#: What a number right after it names, so that it starts no list: "Room 12 - 14 May".
+_NUMBERED = frozenset(
+    {"room", "gate", "table", "terminal", "platform", "bus", "flight", "zimmer", "tisch",
+     "gleis", "chambre", "porte", "camera", "habitacion", "mesa", "quarto"}
+)  # fmt: skip
+#: Before or after the digits of a number that is part of a longer one: "7.50", "1,200".
+_LONGER_BEFORE = re.compile(r"(?:\d[.:/,]|[^\W\d]|[€$£#])\Z")
+_LONGER_AFTER = re.compile(r"[.:/]\d|,\d{3}|\s*%")
 
 
 def _window(start, end):
@@ -232,17 +264,152 @@ def pair_days(
     for i in reversed(months):
         if _is_weekday(text, toks, i, days, clocks, tuesdays):
             tuesdays.add(i)
+
+    def in_a_clock(j):  # the 30 of "10:30 May 2 people" is no better a day than the 2
+        return j in days and toks[j].start() in clocks
+
     pairs: dict[int, int] = {}
     for allowed in range(3 if far else 2):
         for i in months:
             if i in pairs or i in tuesdays:
                 continue
-            for j in (i - 1, i - 2, i + 1, i + 2):
+            # "Room 12 May 7 - May 9": both months have the day after them
+            near = (i + 1,) if _starts_month_first(text, toks, i, days) else ()
+            beside = sorted((i - 1, i - 2, i + 1, i + 2), key=in_a_clock)
+            for j in (*near, *beside):
                 if j in days and _looseness(text, toks, i, j, days) == allowed:
                     pairs[i] = j
                     del days[j]
                     break
     return dict(sorted(pairs.items()))
+
+
+def listed_days(
+    text: str, toks: list[re.Match], pairs: Mapping[int, int], *, taken: Container[int] = ()
+) -> dict[int, list[tuple[int, bool]]]:
+    """The other days written under the month of each pair: "7, 8 et 9 mai", "May 7-9".
+
+    ``{month index: [(day index, sure), ...]}``, for the ``pairs`` of :func:`pair_days`, in
+    the order of the text. The days go up, and lie on the side of the month where its own
+    day is. A range gives its two ends, as they are what is written. Not ``sure``: a day
+    after a bare comma that is not the next one, or one with a word after it ("May 7 and 8
+    friends").
+
+    >>> def listed(text):
+    ...     toks = date_tokens(text)
+    ...     found = listed_days(text, toks, pair_days(text, toks))
+    ...     return [toks[j].group() for days in found.values() for j, _ in days]
+    >>> listed("7, 8 et 9 mai"), listed("May 7-9"), listed("Room 12, 7 May")
+    (['7', '8'], ['9'], [])
+    """
+    clocks = {p for m in _CLOCK.finditer(text) for p in range(*m.span())}
+    used = set(pairs.values())
+
+    def is_day(j):
+        t = toks[j]
+        digits = t.start() + len(re.match(r"\d+", t.group())[0])
+        return (
+            j not in used
+            and t.start() not in taken
+            and 1 <= _number(t) <= 31
+            and not _counts_else(text, toks, j, clocks)
+            and not COUNTED.match(text, t.end())
+            and not _LONGER_BEFORE.search(text, max(t.start() - 2, 0), t.start())
+            and not _LONGER_AFTER.match(text, digits)
+        )
+
+    out: dict[int, list[tuple[int, bool]]] = {}
+    for i, first in pairs.items():
+        step = 1 if first > i else -1
+        chain: list[tuple[int, str]] = []  # each further day, and how it is linked
+        at = first
+        while (found := _next_number(toks, at, step)) is not None and is_day(found):
+            if (_number(toks[found]) - _number(toks[at])) * step <= 0:
+                break
+            link = _link(text, toks, min(at, found), max(at, found))
+            if link is None:
+                break
+            chain.append((found, link))
+            at = found
+        days = _trusted(text, toks, first, chain, step)
+        if days:
+            out[i] = sorted(days)
+    return out
+
+
+def _next_number(toks, at: int, step: int) -> int | None:
+    """The next number after (or before) token ``at``, past at most three words."""
+    for k in range(at + step, at + 5 * step, step):
+        if not 0 <= k < len(toks):
+            return None
+        if _is_number(toks[k]):
+            return k
+    return None
+
+
+def _link(text: str, toks, a: int, b: int) -> str | None:
+    """How the numbers ``a`` and ``b`` are listed: ``"word"`` ("7 and 8", "7-8"), ``"comma"``,
+    or None when they are not."""
+    words = [normalize(t.group()) for t in toks[a + 1 : b]]
+    joining = [w for w in words if w in _LIST_WORDS]
+    for t, w in zip(toks[a + 1 : b], words):
+        if w not in _LIST_WORDS | _ARTICLES and weekday_number(t.group()) is None:
+            return None
+    ends = [t.end() for t in toks[a:b]]
+    signs = "".join(text[e : t.start()] for e, t in zip(ends, toks[a + 1 : b + 1]))
+    if "\n" in signs or "\t" in signs:
+        return None
+    signs = signs.replace(" ", "").replace("\xa0", "")
+    if len(joining) > 1 or signs not in _LIST_SIGNS | {"", ","}:
+        return None
+    if joining or signs in _LIST_SIGNS:
+        return "word" if not (joining and signs in _LIST_SIGNS) else None
+    return "comma" if signs else None
+
+
+def _trusted(text: str, toks, first: int, chain, step: int) -> list[tuple[int, bool]]:
+    """The days of ``chain`` that are a list with day ``first``, each with whether it is sure."""
+
+    def follows(j, before):  # the next day of the calendar
+        return abs(_number(toks[j]) - _number(toks[before])) == 1
+
+    def is_numbered(j):  # "Room 12 - 14 May"
+        return (
+            j > 0
+            and normalize(toks[j - 1].group()) in _NUMBERED
+            and _joined(text, toks[j - 1], toks[j])
+        )
+
+    befores = [first, *(j for j, _ in chain)]
+    if step < 0 and chain and is_numbered(chain[-1][0]):
+        chain = chain[:-1]
+    if not any(link == "word" for _, link in chain):  # "Room 6, 7 May"
+        if len(chain) < 2 or not all(follows(j, b) for (j, _), b in zip(chain, befores)):
+            return []
+    out, sure = [], True
+    for (j, link), before in zip(chain, befores):
+        sure = sure and (link == "word" or follows(j, before))
+        out.append((j, sure and not (step > 0 and _has_word_after(text, toks, j))))
+    return out
+
+
+def _has_word_after(text: str, toks, j: int) -> bool:
+    """A lower-case word follows number ``j``: it may count that ("8 friends")."""
+    if j + 1 >= len(toks) or not _joined(text, toks[j], toks[j + 1]):
+        return False
+    word = toks[j + 1].group()
+    return word[0].islower() and normalize(word) not in _LIST_WORDS
+
+
+def _starts_month_first(text: str, toks, i: int, days: Mapping[int, bool]) -> bool:
+    """Whether month ``i`` opens a range with the month first on both sides: "May 7 - May 9"."""
+    return (
+        i + 3 < len(toks)
+        and _own_day(text, toks, i, days)
+        and month_number(toks[i + 2].group()) is not None
+        and _own_day(text, toks, i + 2, days)
+        and text[toks[i + 1].end() : toks[i + 2].start()].strip() in _LIST_SIGNS
+    )
 
 
 def _joined(text: str, a: re.Match, b: re.Match) -> bool:
@@ -256,6 +423,10 @@ def _counts_else(text: str, toks, j: int, clocks: Container[int]) -> bool:
     t = toks[j]
     if t.start() in clocks or _MEASURED.match(text, t.end()):
         return True
+    if not _ORDINAL_END.search(t.group()) and _is_count(text, t.end(), _number(t)):
+        return True
+    if (price := _PRICED.match(text, t.end())) and _is_count(text, price.end(), 2):
+        return True  # "25 € 2 pers"
     if j == 0:
         return False
     before = toks[j - 1]
@@ -268,6 +439,13 @@ def _counts_else(text: str, toks, j: int, clocks: Container[int]) -> bool:
         or toks[j - 2].group()[-1] == "."
         or not _joined(text, toks[j - 2], before)
     )
+
+
+def _is_count(text: str, end: int, number: int) -> bool:
+    """Whether the ``number`` that ends at ``end`` counts nights, days or people: "2 nuits",
+    "1 night", not the 7 of "May 7 day trip"."""
+    counted = COUNTED.match(text, end)
+    return bool(counted and (counted[1] or number == 1))
 
 
 def _own_day(text: str, toks, i: int, days: Mapping[int, bool]) -> bool:
@@ -302,7 +480,18 @@ def _is_weekday(text, toks, i: int, days: Mapping[int, bool], clocks, tuesdays) 
     "mar 9h30". ``tuesdays`` are the later ones already known to be."""
     j = i + 1
     word = toks[i].group()
-    if normalize(word) not in MONTH_OR_WEEKDAY or j not in days:
+    if normalize(word) not in MONTH_OR_WEEKDAY:
+        return False
+    if (  # "ago 13-mar ago 15": the 13 has its month, and so has the 15
+        1 < i < len(toks) - 2
+        and month_number(toks[i - 2].group()) is not None
+        and _own_day(text, toks, i - 2, days)
+        and month_number(toks[j].group()) is not None
+        and _joined(text, toks[i], toks[j])
+        and _own_day(text, toks, j, days)
+    ):
+        return True
+    if j not in days:
         return False
     if any(
         k in days and not _looseness(text, toks, i, k, days) for k in (i - 1, i - 2)
