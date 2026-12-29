@@ -29,6 +29,10 @@ ignores the rest). Items whose category is in `exempt_categories` (markers, comm
 notes) are skipped by the time and place checks, so a note that only marks a moment is not
 mistaken for an activity.
 
+A date, a time or a mode that cannot be read (“9am”, “7 Oct”, “metro”) does not stop the
+others: each check that needed it says `unknown` for that item or leg, and [`validate()`](#whenwhere.itinerary.validate)
+names each field that a chosen check needed once, as a violation of `fields`.
+
 ### Module Attributes
 
 | [`DFLT_EXEMPT_CATEGORIES`](#whenwhere.itinerary.DFLT_EXEMPT_CATEGORIES)   | no time or place checks.                                                                                     |
@@ -82,7 +86,10 @@ Consecutive timed items leave enough time to travel between them by the stated m
 
 Violated when even the optimistic estimate does not fit the gap; a warning when only the
 typical one does not. The mode is the next item’s `mode`; without one, legs shorter
-than `walk_km` are walked and longer ones driven (and the finding says it assumed).
+than `walk_km` are walked and longer ones driven (and the finding says it assumed). A
+leg is `unknown` when `modes` has no speed for its mode (a `router` gets any mode),
+or when an item whose time cannot be read may stand between its two ends (one whose date
+cannot be read may stand on any leg).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](whenwhere.base.html.md#whenwhere.base.Finding)]
@@ -139,7 +146,8 @@ Run `checks` over itinerary `it`; each check receives the `params` it names.
 
 A parameter that no selected check takes raises `TypeError` (a typo never passes
 silently). A parameter several checks name (`severity`, `exempt_categories`) goes to
-each of them.
+each of them. A field that one of `checks` needed and could not read comes first,
+once, as a violation of `fields`.
 
 ```pycon
 >>> it = {"start": "2028-10-06", "end": "2028-10-08", "items": [

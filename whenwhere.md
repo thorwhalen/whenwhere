@@ -1,4 +1,4 @@
-> built 2026-12-29 16:49 UTC from 2e5b69d (master) · whenwhere 0.0.6. Details: build_info.json
+> built 2026-12-29 17:29 UTC from b431339 (master) · whenwhere 0.0.7. Details: build_info.json
 
 # index.html.md
 
@@ -56,6 +56,8 @@ whenwhere heading "Tuesday, 14 March - Night train"
 | `check_opening_hours`   | the visit fits the place’s opening hours (OSM syntax)            | `hours_parser`, `closed_on`, `default_visit_min` |
 | `check_place_vs_base`   | an activity is near the day’s base (distance, or region)         | `max_km`, `transit_categories`                   |
 | `check_legs`            | consecutive items leave enough time to travel by the stated mode | `router`, `modes`, `walk_km`                     |
+
+A date, a time or a mode that cannot be read (“9am”, “7 Oct”, “metro”) does not stop the others: each check that needed it answers `unknown` for that item or leg, and `validate` names each field that a chosen check needed once, as a violation of `fields`. For more modes pass `modes={**DFLT_MODES, ...}` or `router=`.
 
 `validate(trip, checks=..., **params)` runs them and passes each the parameters it names. A check is a plain function `(trip, **params) -> list[Finding]`, so adding your own is writing one function.
 
@@ -800,6 +802,10 @@ ignores the rest). Items whose category is in `exempt_categories` (markers, comm
 notes) are skipped by the time and place checks, so a note that only marks a moment is not
 mistaken for an activity.
 
+A date, a time or a mode that cannot be read (“9am”, “7 Oct”, “metro”) does not stop the
+others: each check that needed it says `unknown` for that item or leg, and [`validate()`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.validate)
+names each field that a chosen check needed once, as a violation of `fields`.
+
 ### Module Attributes
 
 | [`DFLT_EXEMPT_CATEGORIES`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_EXEMPT_CATEGORIES)   | no time or place checks.                                                                                     |
@@ -853,7 +859,10 @@ Consecutive timed items leave enough time to travel between them by the stated m
 
 Violated when even the optimistic estimate does not fit the gap; a warning when only the
 typical one does not. The mode is the next item’s `mode`; without one, legs shorter
-than `walk_km` are walked and longer ones driven (and the finding says it assumed).
+than `walk_km` are walked and longer ones driven (and the finding says it assumed). A
+leg is `unknown` when `modes` has no speed for its mode (a `router` gets any mode),
+or when an item whose time cannot be read may stand between its two ends (one whose date
+cannot be read may stand on any leg).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
@@ -910,7 +919,8 @@ Run `checks` over itinerary `it`; each check receives the `params` it names.
 
 A parameter that no selected check takes raises `TypeError` (a typo never passes
 silently). A parameter several checks name (`severity`, `exempt_categories`) goes to
-each of them.
+each of them. A field that one of `checks` needed and could not read comes first,
+once, as a violation of `fields`.
 
 ```pycon
 >>> it = {"start": "2028-10-06", "end": "2028-10-08", "items": [
@@ -1418,18 +1428,16 @@ Every normalized weekday word, longest first.
 
 # About this build
 
-This documentation was built on **2026-12-29 16:49 UTC** from commit 2e5b69d on branch master, for **whenwhere 0.0.6** (from pyproject.toml).
+This documentation was built on **2026-12-29 17:29 UTC** from commit b431339 on branch master, for **whenwhere 0.0.7** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): `pip install whenwhere` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2e5b69d7c85c176a1b755fd64de2452d3e8e0f01 |
+| Commit              | b4313390f094b5793b6d7e81a67116406c83f8e7 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1440,9 +1448,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 52567595804                                                                   |
+| Run          | 52574934290                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 2e5b69d7c85c176a1b755fd64de2452d3e8e0f01 (in the history of the built commit) |
+| Event commit | b4313390f094b5793b6d7e81a67116406c83f8e7 (in the history of the built commit) |
 
 ## Tools
 
@@ -1467,13 +1475,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.7, newer than the documented version (0.0.6).
+Latest release: 0.0.7, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 2e5b69d7c85c176a1b755fd64de2452d3e8e0f01
+git checkout b4313390f094b5793b6d7e81a67116406c83f8e7
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

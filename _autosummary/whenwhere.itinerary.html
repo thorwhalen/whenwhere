@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=1fd71caa"></script>
+    <script src="../_static/documentation_options.js?v=bbaf98b3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.6" />
+  <meta name="docsearch:version" content="0.0.7" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -411,6 +411,9 @@ choose them, and keyword arguments to tune them (a check takes the parameters it
 ignores the rest). Items whose category is in <code class="docutils literal notranslate"><span class="pre">exempt_categories</span></code> (markers, comments,
 notes) are skipped by the time and place checks, so a note that only marks a moment is not
 mistaken for an activity.</p>
+<p>A date, a time or a mode that cannot be read (“9am”, “7 Oct”, “metro”) does not stop the
+others: each check that needed it says <code class="docutils literal notranslate"><span class="pre">unknown</span></code> for that item or leg, and <a class="reference internal" href="#whenwhere.itinerary.validate" title="whenwhere.itinerary.validate"><code class="xref py py-func docutils literal notranslate"><span class="pre">validate()</span></code></a>
+names each field that a chosen check needed once, as a violation of <code class="docutils literal notranslate"><span class="pre">fields</span></code>.</p>
 <p class="rubric">Module Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -508,7 +511,10 @@ mistaken for an activity.</p>
 <dd><p>Consecutive timed items leave enough time to travel between them by the stated mode.</p>
 <p>Violated when even the optimistic estimate does not fit the gap; a warning when only the
 typical one does not. The mode is the next item’s <code class="docutils literal notranslate"><span class="pre">mode</span></code>; without one, legs shorter
-than <code class="docutils literal notranslate"><span class="pre">walk_km</span></code> are walked and longer ones driven (and the finding says it assumed).</p>
+than <code class="docutils literal notranslate"><span class="pre">walk_km</span></code> are walked and longer ones driven (and the finding says it assumed). A
+leg is <code class="docutils literal notranslate"><span class="pre">unknown</span></code> when <code class="docutils literal notranslate"><span class="pre">modes</span></code> has no speed for its mode (a <code class="docutils literal notranslate"><span class="pre">router</span></code> gets any mode),
+or when an item whose time cannot be read may stand between its two ends (one whose date
+cannot be read may stand on any leg).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="whenwhere.base.html#whenwhere.base.Finding" title="whenwhere.base.Finding"><code class="xref py py-class docutils literal notranslate"><span class="pre">Finding</span></code></a>]</span></p>
@@ -591,7 +597,8 @@ day with transit on it (the traveller is moving, so two regions are expected).</
 <dd><p>Run <code class="docutils literal notranslate"><span class="pre">checks</span></code> over itinerary <code class="docutils literal notranslate"><span class="pre">it</span></code>; each check receives the <code class="docutils literal notranslate"><span class="pre">params</span></code> it names.</p>
 <p>A parameter that no selected check takes raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> (a typo never passes
 silently). A parameter several checks name (<code class="docutils literal notranslate"><span class="pre">severity</span></code>, <code class="docutils literal notranslate"><span class="pre">exempt_categories</span></code>) goes to
-each of them.</p>
+each of them. A field that one of <code class="docutils literal notranslate"><span class="pre">checks</span></code> needed and could not read comes first,
+once, as a violation of <code class="docutils literal notranslate"><span class="pre">fields</span></code>.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">it</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"start"</span><span class="p">:</span> <span class="s2">"2028-10-06"</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="s2">"2028-10-08"</span><span class="p">,</span> <span class="s2">"items"</span><span class="p">:</span> <span class="p">[</span>
 <span class="gp">... </span>    <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">:</span> <span class="s2">"2028-10-07"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="s2">"02:00"</span><span class="p">,</span> <span class="s2">"category"</span><span class="p">:</span> <span class="s2">"museum"</span><span class="p">},</span>
 <span class="gp">... </span>    <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"2"</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">:</span> <span class="s2">"2028-10-10"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">:</span> <span class="s2">"10:00"</span><span class="p">,</span> <span class="s2">"category"</span><span class="p">:</span> <span class="s2">"museum"</span><span class="p">}]}</span>

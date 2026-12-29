@@ -41,7 +41,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=1fd71caa"></script>
+    <script src="../../_static/documentation_options.js?v=bbaf98b3"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.6" />
+  <meta name="docsearch:version" content="0.0.7" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -744,9 +744,14 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">whenwhere.itinerary</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">DFLT_CHECKS</span><span class="p">,</span>
     <span class="n">DFLT_EXEMPT_CATEGORIES</span><span class="p">,</span>
+    <span class="n">_day</span><span class="p">,</span>
     <span class="n">_exempt</span><span class="p">,</span>
+    <span class="n">_item_unread</span><span class="p">,</span>
     <span class="n">_items</span><span class="p">,</span>
+    <span class="n">_not_checked</span><span class="p">,</span>
     <span class="n">_subject</span><span class="p">,</span>
+    <span class="n">_TRIP_FIELDS</span><span class="p">,</span>
+    <span class="n">_unread</span><span class="p">,</span>
     <span class="n">validate</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">whenwhere.mentions</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_dates</span>
@@ -765,6 +770,8 @@ window.runMermaid = runMermaid;</script>
         <span class="n">src</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"date_source"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"date"</span><span class="p">):</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Finding</span><span class="p">(</span><span class="s2">"dated"</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">VIOLATED</span><span class="p">,</span> <span class="n">severity</span><span class="p">,</span> <span class="s2">"no date"</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="n">why</span> <span class="o">:=</span> <span class="n">_item_unread</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">):</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_not_checked</span><span class="p">(</span><span class="s2">"dated"</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">why</span><span class="p">))</span>
         <span class="k">elif</span> <span class="n">src</span> <span class="ow">in</span> <span class="n">UNCONFIRMED_SOURCES</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"date_confirmed"</span><span class="p">):</span>
             <span class="n">why</span> <span class="o">=</span> <span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inferred"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"reason"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
                 <span class="s2">"date_basis"</span><span class="p">,</span> <span class="s2">""</span>
@@ -790,7 +797,9 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">_exempt</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">exempt</span><span class="p">):</span>
             <span class="k">continue</span>
         <span class="n">s</span><span class="p">,</span> <span class="n">place</span> <span class="o">=</span> <span class="n">_subject</span><span class="p">(</span><span class="n">item</span><span class="p">),</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"place"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">place</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">why</span> <span class="o">:=</span> <span class="n">_item_unread</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="s2">"category"</span><span class="p">):</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_not_checked</span><span class="p">(</span><span class="s2">"placed"</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">why</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="ow">not</span> <span class="n">place</span><span class="p">:</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Finding</span><span class="p">(</span><span class="s2">"placed"</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">UNKNOWN</span><span class="p">,</span> <span class="n">WARNING</span><span class="p">,</span> <span class="s2">"no place"</span><span class="p">))</span>
         <span class="k">elif</span> <span class="ow">not</span> <span class="n">has_coordinates</span><span class="p">(</span><span class="n">place</span><span class="p">):</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Finding</span><span class="p">(</span><span class="s2">"placed"</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">UNKNOWN</span><span class="p">,</span> <span class="n">INFO</span><span class="p">,</span> <span class="s2">"place has no coordinates"</span><span class="p">))</span>
@@ -800,19 +809,39 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_dates_unread</span><span class="p">(</span><span class="n">check</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">it</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The items whose date cannot be read: each may be on any day, so no day is surely empty."""</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">_not_checked</span><span class="p">(</span><span class="n">check</span><span class="p">,</span> <span class="n">_subject</span><span class="p">(</span><span class="n">i</span><span class="p">),</span> <span class="n">why</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">_items</span><span class="p">(</span><span class="n">it</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">why</span> <span class="o">:=</span> <span class="n">_item_unread</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">))</span>
+    <span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_maybe_missed</span><span class="p">(</span><span class="n">check</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">evidence</span><span class="p">:</span> <span class="n">Mapping</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Finding</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">Finding</span><span class="p">(</span><span class="n">check</span><span class="p">,</span> <span class="n">subject</span><span class="p">,</span> <span class="n">UNKNOWN</span><span class="p">,</span> <span class="n">WARNING</span><span class="p">,</span>
+                   <span class="s2">"no item is seen on this day, but the date of one cannot be read"</span><span class="p">,</span>
+                   <span class="n">evidence</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">evidence</span> <span class="ow">or</span> <span class="p">{}))</span>  <span class="c1"># fmt: skip</span>
+
+
 <div class="viewcode-block" id="check_day_coverage">
 <a class="viewcode-back" href="../../_autosummary/whenwhere.plan.html#whenwhere.plan.check_day_coverage">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">check_day_coverage</span><span class="p">(</span><span class="n">it</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">severity</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">WARNING</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Each day of the trip has at least one item; an empty day may be a missed date."""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">it</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"start"</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">it</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"end"</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">why</span> <span class="o">:=</span> <span class="n">_unread</span><span class="p">(</span><span class="n">it</span><span class="p">,</span> <span class="n">_TRIP_FIELDS</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">_not_checked</span><span class="p">(</span><span class="s2">"day-coverage"</span><span class="p">,</span> <span class="s2">"itinerary"</span><span class="p">,</span> <span class="n">why</span><span class="p">)]</span>
     <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">as_date</span><span class="p">(</span><span class="n">it</span><span class="p">[</span><span class="s2">"start"</span><span class="p">]),</span> <span class="n">as_date</span><span class="p">(</span><span class="n">it</span><span class="p">[</span><span class="s2">"end"</span><span class="p">])</span>
-    <span class="n">days</span> <span class="o">=</span> <span class="p">{</span><span class="n">as_date</span><span class="p">(</span><span class="n">i</span><span class="p">[</span><span class="s2">"date"</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">_items</span><span class="p">(</span><span class="n">it</span><span class="p">)</span> <span class="k">if</span> <span class="n">i</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)}</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">days</span> <span class="o">=</span> <span class="p">{</span><span class="n">_day</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">_items</span><span class="p">(</span><span class="n">it</span><span class="p">)}</span>
+    <span class="n">lost</span> <span class="o">=</span> <span class="n">_dates_unread</span><span class="p">(</span><span class="s2">"day-coverage"</span><span class="p">,</span> <span class="n">it</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">lost</span><span class="p">]</span>
     <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">((</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">days</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
         <span class="n">d</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">dt</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">k</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">days</span><span class="p">:</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Finding</span><span class="p">(</span><span class="s2">"day-coverage"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">MET</span><span class="p">,</span> <span class="n">INFO</span><span class="p">,</span> <span class="s2">"has items"</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="n">lost</span><span class="p">:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_maybe_missed</span><span class="p">(</span><span class="s2">"day-coverage"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()))</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Finding</span><span class="p">(</span><span class="s2">"day-coverage"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">VIOLATED</span><span class="p">,</span> <span class="n">severity</span><span class="p">,</span>
                                <span class="s2">"no item on this day: was a date missed?"</span><span class="p">))</span>  <span class="c1"># fmt: skip</span>
@@ -835,9 +864,12 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    relative one is ``unknown``, with what it needs; one outside the trip is flagged."""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">source</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[]</span>
-    <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">it</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"start"</span><span class="p">),</span> <span class="n">it</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"end"</span><span class="p">)</span>
-    <span class="n">carried</span> <span class="o">=</span> <span class="p">{</span><span class="n">as_date</span><span class="p">(</span><span class="n">i</span><span class="p">[</span><span class="s2">"date"</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">_items</span><span class="p">(</span><span class="n">it</span><span class="p">)</span> <span class="k">if</span> <span class="n">i</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)}</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">why</span> <span class="o">:=</span> <span class="n">_unread</span><span class="p">(</span><span class="n">it</span><span class="p">,</span> <span class="n">_TRIP_FIELDS</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">_not_checked</span><span class="p">(</span><span class="s2">"source-dates"</span><span class="p">,</span> <span class="s2">"itinerary"</span><span class="p">,</span> <span class="n">why</span><span class="p">)]</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">it</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"start"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span> <span class="n">it</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"end"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span>
+    <span class="n">carried</span> <span class="o">=</span> <span class="p">{</span><span class="n">_day</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">_items</span><span class="p">(</span><span class="n">it</span><span class="p">)}</span>
+    <span class="n">lost</span> <span class="o">=</span> <span class="n">_dates_unread</span><span class="p">(</span><span class="s2">"source-dates"</span><span class="p">,</span> <span class="n">it</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">lost</span><span class="p">]</span>
     <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">find_dates</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">locale</span><span class="o">=</span><span class="n">locale</span><span class="p">,</span>
                         <span class="n">min_confidence</span><span class="o">=</span><span class="n">min_confidence</span><span class="p">):</span>  <span class="c1"># fmt: skip</span>
         <span class="n">ev</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">m</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"span"</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">,</span> <span class="s2">"confidence"</span><span class="p">,</span> <span class="s2">"basis"</span><span class="p">,</span> <span class="s2">"readings"</span><span class="p">)}</span>
@@ -858,6 +890,8 @@ window.runMermaid = runMermaid;</script>
                     <span class="s2">"source-dates"</span><span class="p">,</span> <span class="n">subj</span><span class="p">,</span> <span class="n">MET</span><span class="p">,</span> <span class="n">INFO</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2"> is in the plan"</span><span class="p">,</span> <span class="n">evidence</span><span class="o">=</span><span class="n">ev</span>
                 <span class="p">)</span>
             <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">lost</span><span class="p">:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_maybe_missed</span><span class="p">(</span><span class="s2">"source-dates"</span><span class="p">,</span> <span class="n">subj</span><span class="p">,</span> <span class="n">ev</span><span class="p">))</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Finding</span><span class="p">(</span><span class="s2">"source-dates"</span><span class="p">,</span> <span class="n">subj</span><span class="p">,</span> <span class="n">VIOLATED</span><span class="p">,</span> <span class="n">severity</span><span class="p">,</span>
                                <span class="sa">f</span><span class="s2">"the source mentions </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">, and no item is on that day: missed?"</span><span class="p">,</span>
