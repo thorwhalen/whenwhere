@@ -319,12 +319,43 @@ def test_a_count_after_a_date(text, expected, sep, count):
 @pytest.mark.parametrize(
     "text",
     [
+        "Apr. 2 / 5 NIGHTS",
+        "Apr 2\u00a0/\u00a05\u00a0nights",
+        "Apr 2 / 5 nights, 2 people",
+        "Apr 2 / 5 nights / 2 people",
+    ],
+)
+def test_a_count_after_a_date_in_other_dress(text):
+    assert dates(text, **SPRING) == ["2028-04-02"]
+    assert dates(text.replace("Apr", "Mar"), **SPRING) == ["2028-03-02"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
         "Hotel 2/5 nights",
         "mar 2/5 notti",
         "Mar 2/5 notti",
         "Apr 2/5/28 people",
         "Arrive 2/5, 5 nights",
         "2/5 5 nights",
+        "Easter Apr 2/5",
+        "Apr 2/5 daytrip",
+        "Trips in April\n2/5 day tour",
+        "April 2/5\nNights booked at the mill",
+        "Check-in 29/4\nCheck-out 2/5\nNights: 3\nGuests: 2",
+        "Check-out 2/5 Nights 3",
+        "Check-out 2/5 Guests: 2",
+        "Check out\t2/5\nNights\t3",
+        "Check Out 2/5 guests leave by 11",
+        "Check-out 2/5 day room until 18:00",
+        "Date set 2/5\nGuests 12",
+        "Check-out 2 / 5 nights",
+        "2 weeks ago 2/5 people came",
+        "Move out 2/5\n\nDay 4: rest",
+        "April 2/5 Day 2",
+        "April 2/5\nPersons: 2",
+        "April 2/5 Guests: 2",
     ],
 )
 def test_a_numeric_date_beside_a_count(text):

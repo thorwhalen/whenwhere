@@ -63,14 +63,17 @@ _ISO = re.compile(r"\b\d{4}-\d{1,2}-\d{1,2}\b")
 _NUMERIC = re.compile(
     r"(?<![\d:.,])\d{1,2}\s*[./]\s*\d{1,2}(\s*[./]\s*\d{2,4})?(?![\d:])"
 )  # group 1: the year
-#: Nights, days or people, after the number that counts them.
+#: Nights, days or people on the line of the number that counts them: "5 nights", not the
+#: label of "Nights: 3" or "Day 2".
 _COUNTED = re.compile(
-    r"\s*(?:nights?|nuits?|noches?|notti|notte|noites?|nächte|nacht"
+    r"[^\S\n]*(?:nights?|nuits?|noches?|notti|notte|noites?|nächte|nacht"
     r"|days?|jours?|días?|dias?|giorn[io]|tage?"
     r"|people|persons?|guests?|adults?|pax|pers|personnes?|personas?|persone|pessoas?"
-    r"|personen)\b",
+    r"|personen)\b(?!\s*:|\s*\d)",
     re.IGNORECASE,
 )
+#: Month words that are more often something else before a number: "Check-out 2/5".
+_NOT_MONTHS = frozenset({"out", "set", "ago", "gen", "mag"})
 #: The word right before a number: the "Apr" of "Apr 2 / 5 nights".
 _WORD_BEFORE = re.compile(r"([^\W\d_]+)\.?[^\S\n]*\Z")
 #: The year after a day and its month: "May 7, 2028", "7 de mayo de 2028", not "the 1950s".
@@ -84,10 +87,11 @@ def _is_day_and_count(text: str, numeric: re.Match) -> bool:
     if numeric[1] or not _COUNTED.match(text, numeric.end()):
         return False
     before = _WORD_BEFORE.search(text, max(numeric.start() - 20, 0), numeric.start())
-    if not before or month_number(before[1]) is None:
+    word = normalize(before[1]) if before else ""
+    if month_number(word) is None or word in _NOT_MONTHS:
         return False
     # "mar 2/5" may be Tuesday 2 May
-    return normalize(before[1]) not in MONTH_OR_WEEKDAY or " " in numeric[0]
+    return word not in MONTH_OR_WEEKDAY or bool(re.search(r"\s", numeric[0]))
 
 
 def find_dates(
