@@ -421,13 +421,12 @@ def check_legs(
     typical one does not. The mode is the next item's ``mode``; without one, legs shorter
     than ``walk_km`` are walked and longer ones driven (and the finding says it assumed). A
     leg is ``unknown`` when ``modes`` has no speed for its mode (a ``router`` gets any mode),
-    or when an item whose time cannot be read may stand between its two ends.
+    or when an item whose time cannot be read may stand between its two ends (one whose date
+    cannot be read may stand on any leg).
     """
     route = router or (lambda a, b, mode: estimate_minutes(a, b, mode, modes=modes))
-    items = _items(it)
-    place_in_list = {id(i): n for n, i in enumerate(items)}
     placed = [
-        i for i in _sorted(items)
+        i for i in _sorted(_items(it))
         if i.get("place") and has_coordinates(i["place"])
         and not _exempt(i, exempt_categories)
     ]  # fmt: skip
@@ -440,14 +439,10 @@ def check_legs(
     lost = [i for i in placed if unread(i)]
     out = [_not_checked("leg-feasible", _subject(i), unread(i)) for i in lost]
     timed = [i for i in placed if _when(i, "start") and not unread(i)]
-    positions = [place_in_list[id(i)] for i in timed]
-    listed_in_order = positions == sorted(positions)
 
     def may_stand_between(item, prev, nxt) -> bool:
-        if day := _day(item):
-            return _day(prev) <= day <= _day(nxt)
-        a, x, b = (place_in_list[id(i)] for i in (prev, item, nxt))
-        return a < x < b or not listed_in_order
+        day = _day(item)  # without one it may be on any day, wherever it is listed
+        return day is None or _day(prev) <= day <= _day(nxt)
 
     for prev, nxt in zip(timed, timed[1:]):
         subject = f"leg {prev.get('id', '?')} -> {nxt.get('id', '?')}"

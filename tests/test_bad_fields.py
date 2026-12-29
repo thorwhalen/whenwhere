@@ -96,13 +96,14 @@ def test_the_trip_itself():
             "date",
             "7 Oct",
             {"within-trip", "order", "open-during", "leg-feasible", "place-vs-base"},
-            set(),  # "a" stands before "b" in the list
+            {"leg b -> z", "leg z -> y"},  # "a" may stand on any leg
         ),
     ],
 )
 def test_one_unreadable_field(field, value, needed_by, legs):
     found = validate(trip(0, **{field: value}), ref=REF)
-    assert violated(found) == OTHERS | {("fields", "item a")}
+    others = OTHERS - {("leg-feasible", leg) for leg in legs}
+    assert violated(found) == others | {("fields", "item a")}
     of_item = {check for check, subject in unknown(found) if subject == "item a"}
     assert of_item == needed_by
     assert unknown(found) - {(c, "item a") for c in needed_by} == {
@@ -148,21 +149,17 @@ def test_a_leg_is_not_judged_across_an_item_that_was_lost():
         legs = [f for f in check_legs(t) if f.subject == "leg a -> z"]
         assert [f.outcome for f in legs] == ["unknown"]
         assert "1pm" in legs[0].message
-    t = trip(items=[a, c, {**b, "date": "6 Oct"}])  # last in the list: after both
-    assert ("leg-feasible", "leg a -> z") in violated(check_legs(t))
     t = trip(items=[a, {**b, "date": "2028-10-08"}, c])  # another day
     assert ("leg-feasible", "leg a -> z") in violated(check_legs(t))
 
 
-def test_the_place_in_the_list_says_when_only_in_a_list_in_order():
+def test_an_item_with_no_readable_date_may_stand_on_any_leg_wherever_it_is_listed():
     a, b, c = (copy.deepcopy(TRIP["items"][i]) for i in range(3))
-    b.update(date="6 Oct")
     c.update(date=a["date"], place=FAR, start="11:10", end="12:00")
-    legs = lambda *items: check_legs(trip(items=[*items]))  # noqa: E731
-    leg = ("leg-feasible", "leg a -> z")
-    assert leg in unknown(legs(a, b, c))
-    assert leg in violated(legs(a, c, b)) and leg in violated(legs(b, a, c))
-    assert leg in unknown(legs(c, a, b))  # not in order: "b" may be anywhere
+    flight = {**b, "date": "6 Oct", "category": "flight"}
+    for items in ([flight, a, c], [a, flight, c], [a, c, flight]):
+        found = check_legs(trip(items=items))
+        assert ("leg-feasible", "leg a -> z") in unknown(found) and not violated(found)
 
 
 @pytest.mark.parametrize("plan", [False, True])
