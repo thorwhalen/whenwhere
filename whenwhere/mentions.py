@@ -35,7 +35,7 @@ from whenwhere.reading import (
     pair_days,
     read_date,
 )
-from whenwhere.words import MONTH_OR_WEEKDAY, month_number, normalize, weekday_number
+from whenwhere.words import month_number, normalize, weekday_number
 
 #: Abbreviations that are also common words in one of the languages read.
 DFLT_RISKY_WORDS = frozenset(
@@ -72,10 +72,10 @@ _COUNTED = re.compile(
     r"|personen)\b(?!\s*:|\s*\d)",
     re.IGNORECASE,
 )
-#: Month words that are more often something else before a number: "Check-out 2/5".
+#: Month words that are more often something else before a number: "Check-out 2 / 5".
 _NOT_MONTHS = frozenset({"out", "set", "ago", "gen", "mag"})
-#: The word right before a number: the "Apr" of "Apr 2 / 5 nights".
-_WORD_BEFORE = re.compile(r"([^\W\d_]+)\.?[^\S\n]*\Z")
+#: The word right before a number, not in another column: the "Apr" of "Apr 2 / 5 nights".
+_WORD_BEFORE = re.compile(r"([^\W\d_]+)\.?[^\S\n\t]?\Z")
 #: The year after a day and its month: "May 7, 2028", "7 de mayo de 2028", not "the 1950s".
 _YEAR = re.compile(r"(?:\W*|[^\S\n]+del?[^\S\n]+)\d{4}(?!\w)\.?", re.IGNORECASE)
 
@@ -83,15 +83,15 @@ CONFIDENCES = ("low", "high")
 
 
 def _is_day_and_count(text: str, numeric: re.Match) -> bool:
-    """Whether ``numeric`` is the day of a month word and a count: "Apr 2 / 5 nights"."""
-    if numeric[1] or not _COUNTED.match(text, numeric.end()):
+    """Whether ``numeric`` is the day of a month word and a count: "Apr 2 / 5 nights". One
+    without spaces is a date: "April 4/28 night flight", "mar 2/5" (a Tuesday)."""
+    if numeric[1] or not re.search(r"\s", numeric[0]):
+        return False
+    if not _COUNTED.match(text, numeric.end()):
         return False
     before = _WORD_BEFORE.search(text, max(numeric.start() - 20, 0), numeric.start())
     word = normalize(before[1]) if before else ""
-    if month_number(word) is None or word in _NOT_MONTHS:
-        return False
-    # "mar 2/5" may be Tuesday 2 May
-    return word not in MONTH_OR_WEEKDAY or bool(re.search(r"\s", numeric[0]))
+    return month_number(word) is not None and word not in _NOT_MONTHS
 
 
 def find_dates(

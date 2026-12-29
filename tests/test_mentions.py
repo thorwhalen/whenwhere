@@ -295,7 +295,7 @@ def test_odd_characters_are_only_words(text):
     assert str(read_date(text, **SPRING)["date"]) == "2028-06-07"
 
 
-@pytest.mark.parametrize("sep", [" / ", "/", " - ", ", ", " . "])
+@pytest.mark.parametrize("sep", [" / ", " - ", ", ", " . "])
 @pytest.mark.parametrize(
     "count",
     ["5 nights", "3 days", "4 people", "2 guests", "3 pax", "5 noches", "2 nuits"],
@@ -311,8 +311,6 @@ def test_odd_characters_are_only_words(text):
     ],
 )
 def test_a_count_after_a_date(text, expected, sep, count):
-    if text.lower() == "mar 28":
-        sep = f" {sep.strip()} "  # "mar 2/5" may be Tuesday 2 May
     assert dates(f"{text}{sep}{count}", **SPRING) == expected
 
 
@@ -334,15 +332,20 @@ def test_a_count_after_a_date_in_other_dress(text):
     "text",
     [
         "Hotel 2/5 nights",
+        "Hotel 2 / 5 nights",
         "mar 2/5 notti",
         "Mar 2/5 notti",
-        "Apr 2/5/28 people",
+        "Apr 2 / 5 / 28 people",
+        "April\t2 / 5\tNight train to Rome",
+        "April   2 / 5   Day trip",
+        "Arrival 28 Apr\t2/5\tNight train home",
+        "Hi June 2/5 night works for us",
         "Arrive 2/5, 5 nights",
         "2/5 5 nights",
         "Easter Apr 2/5",
-        "Apr 2/5 daytrip",
-        "Trips in April\n2/5 day tour",
-        "April 2/5\nNights booked at the mill",
+        "Apr 2 / 5 daytrip",
+        "Trips in April\n2 / 5 day tour",
+        "April 2 / 5\nNights booked at the mill",
         "Check-in 29/4\nCheck-out 2/5\nNights: 3\nGuests: 2",
         "Check-out 2/5 Nights 3",
         "Check-out 2/5 Guests: 2",
@@ -353,10 +356,15 @@ def test_a_count_after_a_date_in_other_dress(text):
         "Check-out 2 / 5 nights",
         "2 weeks ago 2/5 people came",
         "Move out 2/5\n\nDay 4: rest",
-        "April 2/5 Day 2",
-        "April 2/5\nPersons: 2",
-        "April 2/5 Guests: 2",
+        "April 2 / 5 Day 2",
+        "April 2 / 5\nPersons: 2",
+        "April 2 / 5 Guests: 2",
     ],
 )
 def test_a_numeric_date_beside_a_count(text):
     assert "2028-05-02" in dates(text, locale="fr", **SPRING)
+
+
+def test_a_date_written_month_first_beside_a_night():
+    text = "April 4/28 night flight\nMay\t5/2\tDay trip to Siena"
+    assert dates(text, locale="en-US", **SPRING) == ["2028-04-28", "2028-05-02"]
