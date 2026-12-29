@@ -293,3 +293,39 @@ def test_mar_stays_march_beside_an_unrelated_month_word(text):
 def test_odd_characters_are_only_words(text):
     assert dates(text, **SPRING) == ["2028-06-07"]
     assert str(read_date(text, **SPRING)["date"]) == "2028-06-07"
+
+
+@pytest.mark.parametrize("sep", [" / ", "/", " - ", ", ", " . "])
+@pytest.mark.parametrize(
+    "count",
+    ["5 nights", "3 days", "4 people", "2 guests", "3 pax", "5 noches", "2 nuits"],
+)
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Apr 2", ["2028-04-02"]),
+        ("Mar 28 - Apr 2", ["2028-03-28", "2028-04-02"]),
+        ("Mar 28", ["2028-03-28"]),
+        ("mar 28", ["2028-03-28"]),
+        ("2 May", ["2028-05-02"]),
+    ],
+)
+def test_a_count_after_a_date(text, expected, sep, count):
+    if text.lower() == "mar 28":
+        sep = f" {sep.strip()} "  # "mar 2/5" may be Tuesday 2 May
+    assert dates(f"{text}{sep}{count}", **SPRING) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Hotel 2/5 nights",
+        "mar 2/5 notti",
+        "Mar 2/5 notti",
+        "Apr 2/5/28 people",
+        "Arrive 2/5, 5 nights",
+        "2/5 5 nights",
+    ],
+)
+def test_a_numeric_date_beside_a_count(text):
+    assert "2028-05-02" in dates(text, locale="fr", **SPRING)
