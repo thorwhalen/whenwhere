@@ -36,6 +36,8 @@ def dates(text, **window):
         ("7\u2013May 9 am, 8-May, 9/May", ["05-07", "05-08", "05-09"]),
         ("Room 12\nMay 8", ["05-08"]),
         ("7 – Mai 2 Personen", ["05-07"]),
+        ("7 – Mai 2 bis 4 Personen", ["05-07"]),
+        ("Table for 2, May 25 €80", ["05-25"]),
         ("Check-out 7 May", ["05-07"]),
         ("we set 7 May; 2 nights ago 8 May", ["05-07", "05-08"]),
         ("mayo 30 - junio 2", ["05-30", "06-02"]),
@@ -130,6 +132,16 @@ def test_two_dates_with_the_month_first(first, second, d1, d2, sep):
     assert str(read_date(text, **year)["date"]) == f"2028-{d1}"
 
 
+@pytest.mark.parametrize("price", [" $1,200 pp", " €450", " £ 450", ": $450"])
+@pytest.mark.parametrize("sep", ["-", " - ", " – ", ", "])
+@pytest.mark.parametrize("first, second, d1, d2", MONTH_FIRST)
+def test_a_price_after_two_dates(first, second, d1, d2, sep, price):
+    year = {"start": "2028-01-01", "end": "2028-12-31"}
+    text = f"{first}{sep}{second}{price}"
+    assert dates(text, **year) == [f"2028-{d1}", f"2028-{d2}"]
+    assert str(read_date(text, **year)["date"]) == f"2028-{d1}"
+
+
 def test_a_decimal_before_the_month_is_not_its_day():
     assert dates("departs 10.45 May 7", **SPRING)[-1] == "2028-05-07"
 
@@ -160,6 +172,7 @@ def test_source_check_sees_the_second_date():
     [
         ("mar. 9 mai", "2028-05-09", 1),
         ("mar. 9 avril", "2028-04-09", 1),
+        ("mar. 9 avril, 11 mai", "2028-04-09", 1),
         ("mar 9 de mayo", "2028-05-09", 1),
         ("mar 9 de may", "2028-05-09", 1),
         ("mar 9 may", "2028-05-09", 1),
@@ -259,6 +272,7 @@ def test_mar_9_is_no_weekday_mismatch():
         "mar. 9 - mar. 16 mai",
         "mar 9-11 mai",
         "mar 9, jue 11 may",
+        "mar. 9 - jeu. 11 mai 2 pers",
         "mar. 9, mer. 10, jeu. 11 mai",
         "mar 9 al jue 11 de mayo",
         "mar. 9 et 10 mai",

@@ -82,8 +82,8 @@ _TOKEN = re.compile(
 #: A time of day: "10:30", "9h", "9h30".
 _CLOCK = re.compile(r"\d{1,2}(?::\d{2}|h(?:\d{2})?\b)", re.IGNORECASE)
 #: What follows a number that is a time, a distance or a count of nights: "9 am", "12 km",
-#: or a price.
-_MEASURED = re.compile(rf"\s*(?:{UNITS}\b|[€$£])", re.IGNORECASE)
+#: or a price ("25 €", but the sign of "Apr 2 $450" belongs to the 450).
+_MEASURED = re.compile(rf"\s*(?:{UNITS}\b|[€$£](?!\s*\d))", re.IGNORECASE)
 #: What may stand between a day and its month when the two are written as one date.
 _JOINED = re.compile(r"[^\S\n]*|[-–/'’]")
 #: What may stand between two days of a range or a list.
@@ -367,7 +367,8 @@ def _is_date_word(word: str, **languages) -> bool:
 
 def _textual(text: str):
     """``(month, day, year, weekday, unclear)`` read from words, any of the six languages;
-    ``unclear`` for a text that starts with "mar 9", which may be a Tuesday ("Mar 9" and "9 mar" are in March)."""
+    ``unclear`` for a text that starts with "mar 9", which may be a Tuesday ("Mar 9" and
+    "9 mar" are in March)."""
     toks = date_tokens(text)
     pairs = pair_days(text, toks, far=True)
     weekdays = (weekday_number(t.group()) for i, t in enumerate(toks) if i not in pairs)
@@ -385,8 +386,7 @@ def _textual(text: str):
     unclear = (
         normalize(word) in MONTH_OR_WEEKDAY
         and word[0].islower()
-        and i == 0  # not "deposit paid mar 9"
-        and j == 1
+        and (i, j) == (0, 1)  # not "deposit paid mar 9"
         and weekday is None
     )
     return month_number(word), _number(toks[j]), year, weekday, unclear
