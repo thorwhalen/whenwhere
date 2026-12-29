@@ -8,7 +8,9 @@ current day. Any other line is an item, dated by the first of these that applies
 2. its ``day`` number, counted from the trip's start (Day 1 = start);
 3. its ``when`` text, read by :func:`whenwhere.reading.read_date`, or a relative phrase
    ("next day", "the following day", "le lendemain", "am nächsten Tag", ...);
-4. the current heading's date;
+4. the current heading's date, unless its ``when`` counts from something it names ("the day
+   after the concert", "le lendemain du concert"): neither the previous item nor the heading
+   is known to be that;
 5. an *inferred* date: the line's ``inferred`` record, or what the ``infer`` callable returns
    (the seam for a language model, asked only here, where a date is expected and no rule
    found one). The record names the date or an anchor and an offset ("the day after the
@@ -62,6 +64,17 @@ DFLT_NEXT_DAY = (
     r"\bgiorno dopo\b", r"\bgiorno seguente\b", r"\bdía siguiente\b", r"\bdia seguinte\b",
 )  # fmt: skip
 
+_ARTICLE = r"(?:il|lo|la|le|i|gli|un|una)\s+(?!\d)|(?:l|un)['’]"
+#: Phrases that count a day from something they name, which has to be found first: "the day
+#: after the concert", not "the day after, we rest" or "the day after at 10".
+DFLT_ANCHORED_DAY = (
+    r"\bthe day (?:after|before)\s+(?!(?:at|in|on|around|from|early|late|by|with|for|to)\b)[^\W\d]",
+    r"\blendemain\s+(?:de\b|du\b|des\b|d['’])",
+    r"\bgiorno dopo\s+(?:" + _ARTICLE + r")",
+    r"\bdía siguiente\s+(?:del?\b|al\b|a\s+(?!las?\s+\d))",
+    r"\bdia seguinte\s+(?:ao|à|do|da)\b",
+    r"\bnächsten tag nach\b|\btag nach\s+(?:dem|der|den|einem|einer)\b",
+)
 
 #: Where an item's date came from, from strongest to weakest.
 DATE_SOURCES = (
@@ -115,6 +128,7 @@ def complete_dates(
     start,
     end=None,
     next_day: Iterable[str] = DFLT_NEXT_DAY,
+    anchored_day: Iterable[str] = DFLT_ANCHORED_DAY,
     day_numbers: bool = True,
     infer: Callable[[Mapping, list[dict]], Mapping | None] | None = None,
 ) -> tuple[list[dict], list[Finding]]:
@@ -140,6 +154,7 @@ def complete_dates(
     start = as_date(start)
     end = as_date(end) if end is not None else None
     next_day_re = re.compile("|".join(next_day), re.IGNORECASE)
+    anchored = [re.compile(rx, re.IGNORECASE) for rx in anchored_day]
     current = previous = None
     out: list[dict] = []
     findings: list[Finding] = []
@@ -164,19 +179,23 @@ def complete_dates(
             out.append(line)
             continue
         date, basis, source = None, "", None
+        when = line.get("when") or ""
+        named = any(rx.search(when) for rx in anchored)  # "the day after the concert"
         if line.get("date"):
             date, basis, source = as_date(line["date"]), "given", "given"
         elif line.get("day") is not None:
             date = start + dt.timedelta(days=int(line["day"]) - 1)
             basis, source = f"day {line['day']} of the trip", "day-number"
-        elif line.get("when") and next_day_re.search(line["when"]) and previous:
+        elif next_day_re.search(when) and previous and not named:
             date = previous + dt.timedelta(days=1)
             basis, source = "the day after the previous item", "relative"
-        elif line.get("when"):
-            r = read_date(line["when"], start=start, end=end, after=previous)
+        elif when:
+            r = read_date(when, start=start, end=end, after=previous)
             date, basis, readings = r["date"], r["basis"], r["readings"]
             source = "read" if date else None
-        if date is None and current is not None:
+            if date is None and named:
+                basis = f"{when!r} counts from something it names"
+        if date is None and current is not None and not named:
             date, basis, source = current, "under its heading", "heading"
         if date is None:
             rec = line.get("inferred") or (infer(line, out) if infer else None)
