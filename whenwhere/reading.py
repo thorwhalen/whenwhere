@@ -115,7 +115,23 @@ _RANGE_WORDS = LINKING_WORDS - {"of", "the"} | {"al", "au", "a", "et", "y", "e",
 #: Words and signs that join two days under one month: a list ("7 et 9 mai", "7 & 9 May") or
 #: a range ("7 al 9 de mayo", "May 7-9").
 _AND = frozenset({"and", "or", "und", "oder", "et", "ou", "e", "o", "y", "&", "+"})
-_TO = frozenset({"to", "till", "until", "through", "bis", "au", "al", "all", "a", "ate", "-", "–", "—"})
+_TO = frozenset(
+    {
+        "to",
+        "till",
+        "until",
+        "through",
+        "bis",
+        "au",
+        "al",
+        "all",
+        "a",
+        "ate",
+        "-",
+        "–",
+        "—",
+    }
+)
 #: The links of :func:`_link` that make a range.
 _RANGE = frozenset({"to", " - ", "-"})
 #: Articles that may stand before a day of a list: "le 7 et le 9 mai", "vom 7. bis zum 9. Mai".
@@ -304,7 +320,11 @@ def pair_days(
 
 
 def listed_days(
-    text: str, toks: list[re.Match], pairs: Mapping[int, int], *, taken: Container[int] = ()
+    text: str,
+    toks: list[re.Match],
+    pairs: Mapping[int, int],
+    *,
+    taken: Container[int] = (),
 ) -> dict[int, list[tuple[int, bool]]]:
     """The other days written under the month of each pair: "7, 8 et 9 mai", "May 7-9".
 
@@ -425,7 +445,9 @@ def _days_before(text: str, toks, first: int, chain) -> list[tuple[int, bool]]:
         return []  # "Open 9 to 17, 18 May"
     out, sure, after = [], True, first
     for j, link in chain:  # "2, 7 and 8 June": the 2 may be of something else
-        sure = sure and (link != "comma" or _number(toks[after]) - _number(toks[j]) == 1)
+        sure = sure and (
+            link != "comma" or _number(toks[after]) - _number(toks[j]) == 1
+        )
         if link in _RANGE and "comma" in links[: len(out)]:
             sure = False  # "Lunch 12-14, 15 and 16 May": its opening hours?
             out[-1] = (out[-1][0], False)
@@ -448,9 +470,13 @@ def _days_before(text: str, toks, first: int, chain) -> list[tuple[int, bool]]:
         # "Room 12, 14-16 May": the label's number is the first one only
         return [(j, False) for j, _ in out[:-1]] if link == "comma" else []
     known = _is_date_word(word) or word in _BEFORE_DAYS | _RANGE_WORDS
-    if word in _MAY_LABEL or not (known or link not in ("to", " - ")):  # "Porto 5 - 7 May"
+    if word in _MAY_LABEL or not (
+        known or link not in ("to", " - ")
+    ):  # "Porto 5 - 7 May"
         return [(j, False) for j, _ in out]
-    if not known and "comma" in links:  # "Hill Road 14, 15-17 May", "Suites 5 and 6, 7-9 May"
+    if (
+        not known and "comma" in links
+    ):  # "Hill Road 14, 15-17 May", "Suites 5 and 6, 7-9 May"
         c = max(n for n, link in enumerate(links) if link == "comma")
         out[c:] = [(j, False) for j, _ in out[c:]]
     return out

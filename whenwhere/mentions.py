@@ -167,7 +167,9 @@ def find_dates(
         """The date of month word ``i``, and the other days under it, each on its own."""
         month = toks[i].group()
         last = max(i, day, *(j for j, _ in others))
-        year = (_LIST_YEAR if last > max(i, day) else _YEAR).match(text, toks[last].end())
+        year = (_LIST_YEAR if last > max(i, day) else _YEAR).match(
+            text, toks[last].end()
+        )
         if not year or not taken.isdisjoint(range(*year.span())):
             year = None
         for j, sure in sorted([(day, True), *others]):
@@ -212,7 +214,9 @@ def find_dates(
             m.update(date=None, basis="relative: needs the date it counts from",
                      readings=[], ambiguous=False)  # fmt: skip
         else:
-            r = read_date(m.pop("written", None) or m["text"], start=start, end=end, locale=locale)
+            r = read_date(
+                m.pop("written", None) or m["text"], start=start, end=end, locale=locale
+            )
             m.update(date=r["date"] and r["date"].isoformat(), basis=r["basis"],
                      readings=r["readings"], ambiguous=r["ambiguous"])  # fmt: skip
         out.append(m)
