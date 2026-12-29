@@ -1,4 +1,4 @@
-> built 2026-12-19 13:18 UTC from ca027cc (master) · whenwhere 0.0.5. Details: build_info.json
+> built 2026-12-29 16:49 UTC from 2e5b69d (master) · whenwhere 0.0.6. Details: build_info.json
 
 # index.html.md
 
@@ -333,13 +333,17 @@ The date of `month`/`day` nearest `ref`, and whether a choice had to be made.
 `prefer="future"` picks the next occurrence on or after `ref` (a trip being planned);
 `"past"` the last one on or before it (a trip being recorded). The bool is always
 `True` (a year was chosen, not read) so a caller can surface the choice; it exists so
-no code path forgets that.
+no code path forgets that. A day that no year has (31 June) raises `ValueError`.
 
 ```pycon
 >>> resolve_year(3, 9, ref="2026-12-19")
 (datetime.date(2027, 3, 9), True)
 >>> resolve_year(12, 1, ref="2026-12-19", prefer="past")
 (datetime.date(2026, 12, 1), True)
+>>> resolve_year(6, 31, ref="2026-12-19")
+Traceback (most recent call last):
+    ...
+ValueError: no year within 8 years after 2026-12-19 has month 6, day 31
 ```
 
 * **Return type:**
@@ -1414,16 +1418,18 @@ Every normalized weekday word, longest first.
 
 # About this build
 
-This documentation was built on **2026-12-19 13:18 UTC** from commit ca027cc on branch master, for **whenwhere 0.0.5** (from pyproject.toml).
+This documentation was built on **2026-12-29 16:49 UTC** from commit 2e5b69d on branch master, for **whenwhere 0.0.6** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): `pip install whenwhere` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | ca027cc30c848ddb00e2670cfd634df98693d75e |
+| Commit              | 2e5b69d7c85c176a1b755fd64de2452d3e8e0f01 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1434,15 +1440,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 50492004378                                                                   |
+| Run          | 52567595804                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | ca027cc30c848ddb00e2670cfd634df98693d75e (in the history of the built commit) |
+| Event commit | 2e5b69d7c85c176a1b755fd64de2452d3e8e0f01 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1461,14 +1467,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.5, the same as the documented version.
+Latest release: 0.0.7, newer than the documented version (0.0.6).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout ca027cc30c848ddb00e2670cfd634df98693d75e
-pip install "epythet==0.2.26"
+git checkout 2e5b69d7c85c176a1b755fd64de2452d3e8e0f01
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

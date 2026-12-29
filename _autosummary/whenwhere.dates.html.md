@@ -96,13 +96,17 @@ The date of `month`/`day` nearest `ref`, and whether a choice had to be made.
 `prefer="future"` picks the next occurrence on or after `ref` (a trip being planned);
 `"past"` the last one on or before it (a trip being recorded). The bool is always
 `True` (a year was chosen, not read) so a caller can surface the choice; it exists so
-no code path forgets that.
+no code path forgets that. A day that no year has (31 June) raises `ValueError`.
 
 ```pycon
 >>> resolve_year(3, 9, ref="2026-12-19")
 (datetime.date(2027, 3, 9), True)
 >>> resolve_year(12, 1, ref="2026-12-19", prefer="past")
 (datetime.date(2026, 12, 1), True)
+>>> resolve_year(6, 31, ref="2026-12-19")
+Traceback (most recent call last):
+    ...
+ValueError: no year within 8 years after 2026-12-19 has month 6, day 31
 ```
 
 * **Return type:**

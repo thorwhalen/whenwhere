@@ -26,22 +26,22 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=ed57bd74" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=282f96c0"></script>
+    <script src="../../_static/documentation_options.js?v=1fd71caa"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.5" />
+  <meta name="docsearch:version" content="0.0.6" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -433,7 +433,8 @@ window.runMermaid = runMermaid;</script>
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../../search.html"
@@ -448,7 +449,7 @@ window.runMermaid = runMermaid;</script>
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -510,10 +511,10 @@ window.runMermaid = runMermaid;</script>
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -555,10 +556,10 @@ window.runMermaid = runMermaid;</script>
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
@@ -878,6 +879,10 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="c1">#: The longest wait for a 29 February (1896 to 1904, as 1900 was a common year).</span>
+<span class="n">_LEAP_GAP_YEARS</span> <span class="o">=</span> <span class="mi">8</span>
+
+
 <div class="viewcode-block" id="resolve_year">
 <a class="viewcode-back" href="../../_autosummary/whenwhere.dates.html#whenwhere.dates.resolve_year">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">resolve_year</span><span class="p">(</span>
@@ -888,30 +893,32 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ``prefer="future"`` picks the next occurrence on or after ``ref`` (a trip being planned);</span>
 <span class="sd">    ``"past"`` the last one on or before it (a trip being recorded). The bool is always</span>
 <span class="sd">    ``True`` (a year was chosen, not read) so a caller can surface the choice; it exists so</span>
-<span class="sd">    no code path forgets that.</span>
+<span class="sd">    no code path forgets that. A day that no year has (31 June) raises ``ValueError``.</span>
 
 <span class="sd">    &gt;&gt;&gt; resolve_year(3, 9, ref="2026-12-19")</span>
 <span class="sd">    (datetime.date(2027, 3, 9), True)</span>
 <span class="sd">    &gt;&gt;&gt; resolve_year(12, 1, ref="2026-12-19", prefer="past")</span>
 <span class="sd">    (datetime.date(2026, 12, 1), True)</span>
+<span class="sd">    &gt;&gt;&gt; resolve_year(6, 31, ref="2026-12-19")</span>
+<span class="sd">    Traceback (most recent call last):</span>
+<span class="sd">        ...</span>
+<span class="sd">    ValueError: no year within 8 years after 2026-12-19 has month 6, day 31</span>
 <span class="sd">    """</span>
     <span class="n">r</span> <span class="o">=</span> <span class="n">as_date</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">prefer</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"future"</span><span class="p">,</span> <span class="s2">"past"</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"prefer must be 'future' or 'past', not </span><span class="si">{</span><span class="n">prefer</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">year</span> <span class="ow">in</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">year</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">year</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">prefer</span> <span class="o">==</span> <span class="s2">"future"</span> <span class="k">else</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">year</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">year</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">prefer</span> <span class="o">==</span> <span class="s2">"future"</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_LEAP_GAP_YEARS</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">cand</span> <span class="o">=</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>  <span class="c1"># 29 February in a common year</span>
+            <span class="n">cand</span> <span class="o">=</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">year</span> <span class="o">+</span> <span class="n">step</span> <span class="o">*</span> <span class="n">k</span><span class="p">,</span> <span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>  <span class="c1"># 29 February in a common year, or a day no year has</span>
             <span class="k">continue</span>
         <span class="k">if</span> <span class="p">(</span><span class="n">cand</span> <span class="o">&gt;=</span> <span class="n">r</span><span class="p">)</span> <span class="k">if</span> <span class="n">prefer</span> <span class="o">==</span> <span class="s2">"future"</span> <span class="k">else</span> <span class="p">(</span><span class="n">cand</span> <span class="o">&lt;=</span> <span class="n">r</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">cand</span><span class="p">,</span> <span class="kc">True</span>
-    <span class="n">step</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">prefer</span> <span class="o">==</span> <span class="s2">"future"</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
-    <span class="n">year</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">year</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">step</span>
-    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>  <span class="c1"># only 29 February gets here</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="p">),</span> <span class="kc">True</span>
-        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-            <span class="n">year</span> <span class="o">+=</span> <span class="n">step</span></div>
+    <span class="n">side</span> <span class="o">=</span> <span class="s2">"after"</span> <span class="k">if</span> <span class="n">prefer</span> <span class="o">==</span> <span class="s2">"future"</span> <span class="k">else</span> <span class="s2">"before"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"no year within </span><span class="si">{</span><span class="n">_LEAP_GAP_YEARS</span><span class="si">}</span><span class="s2"> years </span><span class="si">{</span><span class="n">side</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">r</span><span class="si">}</span><span class="s2"> has month </span><span class="si">{</span><span class="n">month</span><span class="si">}</span><span class="s2">, day </span><span class="si">{</span><span class="n">day</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 
@@ -941,9 +948,9 @@ window.runMermaid = runMermaid;</script>
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -955,7 +962,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>
