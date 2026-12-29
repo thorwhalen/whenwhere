@@ -1,17 +1,19 @@
 # About this build
 
-This documentation was built on **2026-12-29 20:27 UTC** from commit 5b92944 on branch master, for **whenwhere 0.0.10** (from pyproject.toml).
+This documentation was built on **2026-12-29 20:34 UTC** from commit 09514bc on branch master, for **whenwhere 0.0.12** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.12) is ahead of the latest release on PyPI (0.0.11): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 5b92944c2a1ceefba2562037e49ef54289aa8301 |
+| Commit              | 09514bce5432bdd1a01d1d2891fdcbf44287f0da |
 | Branch              | master                                   |
-| Tags at this commit | none                                     |
+| Tags at this commit | 0.0.12                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/whenwhere  |
 
@@ -20,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 52606758963                                                                   |
+| Run          | 52608001939                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 5b92944c2a1ceefba2562037e49ef54289aa8301 (in the history of the built commit) |
+| Event commit | 97d270e599c36566668ed6d1187fea69358b9ff8 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.10, the same as the documented version.
+Latest release: 0.0.11, older than the documented version (0.0.12).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 5b92944c2a1ceefba2562037e49ef54289aa8301
+git checkout 09514bce5432bdd1a01d1d2891fdcbf44287f0da
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

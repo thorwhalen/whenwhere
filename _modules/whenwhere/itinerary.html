@@ -41,7 +41,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=a83ce22a"></script>
+    <script src="../../_static/documentation_options.js?v=3bbcec59"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.10" />
+  <meta name="docsearch:version" content="0.0.12" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -760,6 +760,20 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#: Categories that move the traveller: they may be far from the day's base.</span>
 <span class="n">DFLT_TRANSIT_CATEGORIES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
     <span class="p">{</span><span class="s2">"transfer"</span><span class="p">,</span> <span class="s2">"flight"</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">,</span> <span class="s2">"ferry"</span><span class="p">,</span> <span class="s2">"bus"</span><span class="p">,</span> <span class="s2">"car"</span><span class="p">,</span> <span class="s2">"drive"</span><span class="p">,</span> <span class="s2">"transit"</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="c1">#: Categories of an item that fills the days from its ``date`` to its ``end_date``. Any other</span>
+<span class="c1">#: (a hotel, a hired car, a pass) is booked for those days and says nothing of what is done.</span>
+<span class="n">DFLT_SPANNING_CATEGORIES</span> <span class="o">=</span> <span class="p">(</span><span class="n">DFLT_TRANSIT_CATEGORIES</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"car"</span><span class="p">})</span> <span class="o">|</span> <span class="nb">frozenset</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"cruise"</span><span class="p">,</span>
+        <span class="s2">"trek"</span><span class="p">,</span>
+        <span class="s2">"tour"</span><span class="p">,</span>
+        <span class="s2">"expedition"</span><span class="p">,</span>
+        <span class="s2">"safari"</span><span class="p">,</span>
+        <span class="s2">"retreat"</span><span class="p">,</span>
+        <span class="s2">"festival"</span><span class="p">,</span>
+        <span class="s2">"conference"</span><span class="p">,</span>
+    <span class="p">}</span>
 <span class="p">)</span>
 <span class="c1">#: How far from the day's base an activity may be before it looks like the wrong day.</span>
 <span class="n">DFLT_MAX_DAY_RADIUS_KM</span> <span class="o">=</span> <span class="mf">120.0</span>

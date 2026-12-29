@@ -44,7 +44,7 @@
   <link rel=preload as=script href="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="_static/documentation_options.js?v=a83ce22a"></script>
+    <script src="_static/documentation_options.js?v=3bbcec59"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.10" />
+  <meta name="docsearch:version" content="0.0.12" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -401,6 +401,7 @@
 </tbody>
 </table>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">validate_plan</span></code> adds, among others, <code class="docutils literal notranslate"><span class="pre">check_day_coverage</span></code> and <code class="docutils literal notranslate"><span class="pre">check_source_dates</span></code> (no day and no date of the source text is without an item). Travel with an <code class="docutils literal notranslate"><span class="pre">end_date</span></code> (a night train) is on both its days. A day inside a cruise or a tour (<code class="docutils literal notranslate"><span class="pre">spanning_categories</span></code>), and the last day of any longer item but travel, is <code class="docutils literal notranslate"><span class="pre">unknown</span></code>: more may be missing on it. A day with nothing but a hotel is still reported.</p>
 <p>A date, a time or a mode that cannot be read (“9am”, “7 Oct”, “metro”) does not stop the others: each check that needed it answers <code class="docutils literal notranslate"><span class="pre">unknown</span></code> for that item or leg, and <code class="docutils literal notranslate"><span class="pre">validate</span></code> names each field that a chosen check needed once, as a violation of <code class="docutils literal notranslate"><span class="pre">fields</span></code>. For more modes pass <code class="docutils literal notranslate"><span class="pre">modes={**DFLT_MODES,</span> <span class="pre">...}</span></code> or <code class="docutils literal notranslate"><span class="pre">router=</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">validate(trip,</span> <span class="pre">checks=...,</span> <span class="pre">**params)</span></code> runs them and passes each the parameters it names. A check is a plain function <code class="docutils literal notranslate"><span class="pre">(trip,</span> <span class="pre">**params)</span> <span class="pre">-&gt;</span> <span class="pre">list[Finding]</span></code>, so adding your own is writing one function.</p>
 </section>
@@ -452,7 +453,7 @@ whenwhere<span class="w"> </span>validate<span class="w"> </span>trip.json<span 
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-29 20:27 UTC from <a href="https://github.com/thorwhalen/whenwhere/commit/5b92944c2a1ceefba2562037e49ef54289aa8301">5b92944</a> (master) · whenwhere 0.0.10 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-29 20:34 UTC from <a href="https://github.com/thorwhalen/whenwhere/commit/09514bce5432bdd1a01d1d2891fdcbf44287f0da">09514bc</a> (master) · whenwhere 0.0.12 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

@@ -1,4 +1,4 @@
-> built 2026-12-29 20:27 UTC from 5b92944 (master) · whenwhere 0.0.10. Details: build_info.json
+> built 2026-12-29 20:34 UTC from 09514bc (master) · whenwhere 0.0.12. Details: build_info.json
 
 # index.html.md
 
@@ -56,6 +56,8 @@ whenwhere heading "Tuesday, 14 March - Night train"
 | `check_opening_hours`   | the visit fits the place’s opening hours (OSM syntax)            | `hours_parser`, `closed_on`, `default_visit_min` |
 | `check_place_vs_base`   | an activity is near the day’s base (distance, or region)         | `max_km`, `transit_categories`                   |
 | `check_legs`            | consecutive items leave enough time to travel by the stated mode | `router`, `modes`, `walk_km`                     |
+
+`validate_plan` adds, among others, `check_day_coverage` and `check_source_dates` (no day and no date of the source text is without an item). Travel with an `end_date` (a night train) is on both its days. A day inside a cruise or a tour (`spanning_categories`), and the last day of any longer item but travel, is `unknown`: more may be missing on it. A day with nothing but a hotel is still reported.
 
 A date, a time or a mode that cannot be read (“9am”, “7 Oct”, “metro”) does not stop the others: each check that needed it answers `unknown` for that item or leg, and `validate` names each field that a chosen check needed once, as a violation of `fields`. For more modes pass `modes={**DFLT_MODES, ...}` or `router=`.
 
@@ -819,6 +821,7 @@ names each field that a chosen check needed once, as a violation of `fields`.
 | [`DFLT_EXEMPT_CATEGORIES`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_EXEMPT_CATEGORIES)   | no time or place checks.                                                                                     |
 |---------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
 | [`DFLT_TRANSIT_CATEGORIES`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_TRANSIT_CATEGORIES)  | they may be far from the day's base.                                                                         |
+| [`DFLT_SPANNING_CATEGORIES`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_SPANNING_CATEGORIES) | Categories of an item that fills the days from its `date` to its `end_date`.                                 |
 | [`DFLT_MAX_DAY_RADIUS_KM`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM)   | How far from the day's base an activity may be before it looks like the wrong day.                           |
 | [`DFLT_WALK_KM`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_WALK_KM)             | Below this distance a leg with no stated mode is assumed walked; above, driven.                              |
 | [`DFLT_CHECKS`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.DFLT_CHECKS)              | The checks [`validate()`](_autosummary/whenwhere.itinerary.html.md#whenwhere.itinerary.validate) runs by default, by name for the CLI. |
@@ -849,6 +852,11 @@ no time or place checks.
 ### whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM *= 120.0*
 
 How far from the day’s base an activity may be before it looks like the wrong day.
+
+### whenwhere.itinerary.DFLT_SPANNING_CATEGORIES *= frozenset({'bus', 'conference', 'cruise', 'drive', 'expedition', 'ferry', 'festival', 'flight', 'retreat', 'safari', 'tour', 'train', 'transfer', 'transit', 'trek'})*
+
+Categories of an item that fills the days from its `date` to its `end_date`. Any other
+(a hotel, a hired car, a pass) is booked for those days and says nothing of what is done.
 
 ### whenwhere.itinerary.DFLT_TRANSIT_CATEGORIES *= frozenset({'bus', 'car', 'drive', 'ferry', 'flight', 'train', 'transfer', 'transit'})*
 
@@ -1115,7 +1123,7 @@ whether the plan is complete:
 - [`check_dated()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_dated): every item has a date, and an inferred or proposed one is confirmed;
 - [`check_placed()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_placed): every activity has a place, with coordinates for the distance checks;
 - [`check_day_coverage()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_day_coverage): no day of the trip is empty (an empty day often means a heading
-  or a date the reader missed);
+  or a date the reader missed); an overnight item is on both its days;
 - [`check_source_dates()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_source_dates): every date the source text mentions is carried by some item
   ([`whenwhere.mentions.find_dates()`](_autosummary/whenwhere.mentions.html.md#whenwhere.mentions.find_dates)), so a date the extraction missed comes back as a
   finding instead of a silent gap.
@@ -1150,7 +1158,7 @@ the line checks.
 
 | [`check_dated`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_dated)(it, \*[, severity])                   | Every item has a date; an inferred or proposed date is `unknown` until confirmed.                                                 |
 |----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| [`check_day_coverage`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_day_coverage)(it, \*[, severity])            | Each day of the trip has at least one item; an empty day may be a missed date.                                                    |
+| [`check_day_coverage`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_day_coverage)(it, \*[, severity, ...])       | Each day of the trip has at least one item; an empty day may be a missed date.                                                    |
 | [`check_placed`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_placed)(it, \*[, exempt_categories])         | Every activity has a place, and the place has coordinates (else distances go unchecked).                                          |
 | [`check_source_dates`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_source_dates)(it, \*[, source, locale, ...]) | Every date the `source` text mentions is carried by an item (no `source`: no findings).                                           |
 | [`validate_plan`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.validate_plan)(it, \*[, checks])                   | The line checks and the plan-level checks together; `source=` adds the missed-date check against the text the plan was read from. |
@@ -1170,9 +1178,14 @@ Every item has a date; an inferred or proposed date is `unknown` until confirmed
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
 
-### whenwhere.plan.check_day_coverage(it, `*`, severity='warning')
+### whenwhere.plan.check_day_coverage(it, `*`, severity='warning', spanning_categories=frozenset({'bus', 'conference', 'cruise', 'drive', 'expedition', 'ferry', 'festival', 'flight', 'retreat', 'safari', 'tour', 'train', 'transfer', 'transit', 'trek'}))
 
 Each day of the trip has at least one item; an empty day may be a missed date.
+
+Travel is also on the day of its `end_date`. A day inside an item of
+`spanning_categories` (“day 2 of the cruise”) is `unknown`, and so is the last day of
+any longer item, as more may happen on it than the end of a cruise or a check-out. A hotel
+does not plan the days between.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
@@ -1184,11 +1197,12 @@ Every activity has a place, and the place has coordinates (else distances go unc
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
 
-### whenwhere.plan.check_source_dates(it, `*`, source=None, locale=None, min_confidence='low', severity='warning')
+### whenwhere.plan.check_source_dates(it, `*`, source=None, locale=None, min_confidence='low', severity='warning', spanning_categories=frozenset({'bus', 'conference', 'cruise', 'drive', 'expedition', 'ferry', 'festival', 'flight', 'retreat', 'safari', 'tour', 'train', 'transfer', 'transit', 'trek'}))
 
 Every date the `source` text mentions is carried by an item (no `source`: no
 findings). A mention no item carries is `violated` (a likely miss); an ambiguous or
-relative one is `unknown`, with what it needs; one outside the trip is flagged.
+relative one is `unknown`, with what it needs, as is a day that may belong to a longer
+item (see [`check_day_coverage()`](_autosummary/whenwhere.plan.html.md#whenwhere.plan.check_day_coverage)); one outside the trip is flagged.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Finding`](_autosummary/whenwhere.base.html.md#whenwhere.base.Finding)]
@@ -1523,18 +1537,20 @@ Every normalized weekday word, longest first.
 
 # About this build
 
-This documentation was built on **2026-12-29 20:27 UTC** from commit 5b92944 on branch master, for **whenwhere 0.0.10** (from pyproject.toml).
+This documentation was built on **2026-12-29 20:34 UTC** from commit 09514bc on branch master, for **whenwhere 0.0.12** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.12) is ahead of the latest release on PyPI (0.0.11): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 5b92944c2a1ceefba2562037e49ef54289aa8301 |
+| Commit              | 09514bce5432bdd1a01d1d2891fdcbf44287f0da |
 | Branch              | master                                   |
-| Tags at this commit | none                                     |
+| Tags at this commit | 0.0.12                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/whenwhere  |
 
@@ -1543,9 +1559,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 52606758963                                                                   |
+| Run          | 52608001939                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 5b92944c2a1ceefba2562037e49ef54289aa8301 (in the history of the built commit) |
+| Event commit | 97d270e599c36566668ed6d1187fea69358b9ff8 (in the history of the built commit) |
 
 ## Tools
 
@@ -1570,13 +1586,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.10, the same as the documented version.
+Latest release: 0.0.11, older than the documented version (0.0.12).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 5b92944c2a1ceefba2562037e49ef54289aa8301
+git checkout 09514bce5432bdd1a01d1d2891fdcbf44287f0da
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

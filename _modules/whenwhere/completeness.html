@@ -41,7 +41,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=a83ce22a"></script>
+    <script src="../../_static/documentation_options.js?v=3bbcec59"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.10" />
+  <meta name="docsearch:version" content="0.0.12" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -708,7 +708,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">1. its own ``date``;</span>
 <span class="sd">2. its ``day`` number, counted from the trip's start (Day 1 = start);</span>
 <span class="sd">3. its ``when`` text, read by :func:`whenwhere.reading.read_date`, or a relative phrase</span>
-<span class="sd">   ("next day", "the following day", "le lendemain", "am nächsten Tag", ...);</span>
+<span class="sd">   ("next day", "the following day", "le lendemain", "am nächsten Tag", ...). A phrase that</span>
+<span class="sd">   counts from something it names ("the day after the concert") is not the day after the</span>
+<span class="sd">   previous item, nor its heading's day: it goes to rule 5, then to the dated item of that</span>
+<span class="sd">   name, and waits for a person, unless a date written before it says the same day;</span>
 <span class="sd">4. the current heading's date;</span>
 <span class="sd">5. an *inferred* date: the line's ``inferred`` record, or what the ``infer`` callable returns</span>
 <span class="sd">   (the seam for a language model, asked only here, where a date is expected and no rule</span>
@@ -716,7 +719,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">   concert": ``{"anchor": "concert", "offset_days": 1}``), plus the ``reason`` and the</span>
 <span class="sd">   ``evidence`` (the words it rests on); code, not the model, computes the date from the</span>
 <span class="sd">   anchor's date;</span>
-<span class="sd">6. otherwise it is *proposed*: the previous dated item's day, or the trip's start.</span>
+<span class="sd">6. otherwise it is *proposed*: the previous dated item's day, or the trip's start. "Next</span>
+<span class="sd">   day" after an item whose own date is not confirmed is proposed too.</span>
 
 <span class="sd">Every dated line says where its date came from: ``date_source`` is one of</span>
 <span class="sd">:data:`DATE_SOURCES`, ``date_basis`` says why in words, and ``date_confirmed`` is true only</span>
@@ -763,6 +767,43 @@ window.runMermaid = runMermaid;</script>
     <span class="sa">r</span><span class="s2">"\bgiorno dopo\b"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"\bgiorno seguente\b"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"\bdía siguiente\b"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"\bdia seguinte\b"</span><span class="p">,</span>
 <span class="p">)</span>  <span class="c1"># fmt: skip</span>
 
+<span class="c1">#: What may follow "the day after" and names nothing to count from: "at 10", or a time of day</span>
+<span class="c1">#: or a meal with nothing after it but a time ("breakfast", not "the dinner party").</span>
+<span class="n">_NO_ANCHOR</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"(?!\s*(?:(?:at|in|on|around|from|by|with|for|to|until|and|or)\b|"</span>
+    <span class="sa">r</span><span class="s2">"\d{1,2}\s*(?::\d\d|h\b|h\d|uhr|am\b|pm\b|o['’]clock|\.\d\d\s*(?:uhr|h\b|am\b|pm\b))|"</span>
+    <span class="sa">r</span><span class="s2">"(?:the\s+)?(?:that|this|early|late|breakfast|brunch|lunch|dinner|supper|morning|noon|"</span>
+    <span class="sa">r</span><span class="s2">"afternoon|evening|night|midnight|bonne heure|matin|midi|après-midi|soir|minuit|"</span>
+    <span class="sa">r</span><span class="s2">"petit[ -]déjeuner|déjeuner|dîner|mattin[oa]|mezzogiorno|pomeriggio|sera|mezzanotte|alba|"</span>
+    <span class="sa">r</span><span class="s2">"colazione|pranzo|cena|mediodía|amanecer|atardecer|anochecer|medianoche|una|mañana|tarde|"</span>
+    <span class="sa">r</span><span class="s2">"noche|desayuno|comida|almuerzo|manhã|meio-dia|noite|meia-noite|almoço|jantar|frühstück|"</span>
+    <span class="sa">r</span><span class="s2">"mittag|mittagessen|abendessen|mitternacht)"</span>
+    <span class="sa">r</span><span class="s2">"\s*(?:$|[,;.:!?()\n]|(?:at|à|um|gegen|alle|a las|às)\s+\d)))"</span>
+<span class="p">)</span>
+<span class="c1">#: Phrases that count from something they name, with the days they add: the pattern ends</span>
+<span class="c1">#: where the name starts. "the day after the concert", not "the day after, we rest".</span>
+<span class="n">DFLT_ANCHORED_DAY</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="sa">r</span><span class="s2">"\b(?:(?:the|next|following) ){1,3}day after\s+(?=[\w</span><span class="se">\"</span><span class="s2">“'‘«])"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="sa">r</span><span class="s2">"\bthe day before\s+(?=[\w</span><span class="se">\"</span><span class="s2">“'‘«])"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+    <span class="sa">r</span><span class="s2">"\blendemain\s+(?:de la\b|de l['’]|du\b|des\b|de\b|d['’])"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="sa">r</span><span class="s2">"\bjour suivant\s+(?:les?\b|la\b|l['’]|notre\b)"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="sa">r</span><span class="s2">"\bsurlendemain\s+(?:de la\b|de l['’]|du\b|des\b|de\b|d['’])"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="sa">r</span><span class="s2">"\bveille\s+(?:de la\b|de l['’]|du\b|des\b|de\b|d['’])"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+    <span class="sa">r</span><span class="s2">"\bgiorno (?:dopo|seguente|successivo)\s+"</span>
+    <span class="sa">r</span><span class="s2">"(?:(?:il|lo|la|i|gli|le|al|allo|alla|del|dello|della)\b|(?:l|un|all|dell)['’])"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="sa">r</span><span class="s2">"\bdía (?:siguiente|después)\s+(?:del\b|de la\b|de\b|al\b|a la\b)"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="sa">r</span><span class="s2">"\bdia (?:seguinte|depois)\s+(?:ao|à|do|da)\b"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="sa">r</span><span class="s2">"\btag nach\s+(?:de[mrn]|eine[mr]|unsere[mrn]|unserem|ihre[mr]|meine[mr])\b"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="sa">r</span><span class="s2">"\bfolgetag\s+(?:des|der)\b"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+<span class="p">}</span>  <span class="c1"># fmt: skip</span>
+<span class="n">_DETERMINER</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"(?:the|our|my|his|her|their|your|an?|el|la|le|il|lo)\s+"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span>
+<span class="p">)</span>
+<span class="c1">#: Where the name ends: "the concert at the opera", "the concert, early".</span>
+<span class="n">_NAME_END</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"[,;:.!?()|\n</span><span class="se">\"</span><span class="s2">”»]|\s(?:at|in|on|en|à|au|im|am|a|no|na|em|sur|from)\s"</span><span class="p">,</span>
+    <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="c1">#: Where an item's date came from, from strongest to weakest.</span>
 <span class="n">DATE_SOURCES</span> <span class="o">=</span> <span class="p">(</span>
@@ -797,6 +838,28 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"anchor </span><span class="si">{</span><span class="n">anchor</span><span class="si">!r}</span><span class="s2"> not found among the dated items"</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_anchored</span><span class="p">(</span><span class="n">when</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">phrases</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""``(days, before, name)`` when ``when`` counts from something it names, else None: "8</span>
+<span class="sd">    May, the day after the concert" is ``(1, "8 May, ", "the concert")``."""</span>
+    <span class="k">for</span> <span class="n">rx</span><span class="p">,</span> <span class="n">days</span> <span class="ow">in</span> <span class="n">phrases</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">m</span> <span class="o">:=</span> <span class="n">rx</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">when</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">days</span><span class="p">,</span> <span class="n">when</span><span class="p">[:</span> <span class="n">m</span><span class="o">.</span><span class="n">start</span><span class="p">()],</span> <span class="n">when</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">end</span><span class="p">()</span> <span class="p">:]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_from_name</span><span class="p">(</span><span class="n">days</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dated</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="o">**</span><span class="n">window</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The inferred record for a day counted from ``name``: from the date it holds ("the 10</span>
+<span class="sd">    May concert"), else from the dated item of that name."""</span>
+    <span class="n">why</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">days</span><span class="si">:</span><span class="s2">+d</span><span class="si">}</span><span class="s2"> day(s) from </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">"</span>
+    <span class="k">if</span> <span class="n">date</span> <span class="o">:=</span> <span class="n">read_date</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="o">**</span><span class="n">window</span><span class="p">)[</span><span class="s2">"date"</span><span class="p">]:</span>
+        <span class="n">date</span> <span class="o">+=</span> <span class="n">dt</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">days</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"date"</span><span class="p">:</span> <span class="n">date</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="n">why</span><span class="p">}</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">_DETERMINER</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">name</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\"</span><span class="s2">“'‘« "</span><span class="p">),</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">anchor</span> <span class="o">=</span> <span class="n">_NAME_END</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">maxsplit</span><span class="o">=</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">" '’"</span><span class="p">)</span>
+    <span class="n">rec</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"anchor"</span><span class="p">:</span> <span class="n">anchor</span><span class="p">,</span> <span class="s2">"offset_days"</span><span class="p">:</span> <span class="n">days</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="n">why</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">rec</span> <span class="k">if</span> <span class="n">_resolve_inferred</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">dated</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">else</span> <span class="kc">None</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_heading_date</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">after</span><span class="p">,</span> <span class="n">day_numbers</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
     <span class="k">if</span> <span class="n">day_numbers</span> <span class="ow">and</span> <span class="n">start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">h</span> <span class="o">=</span> <span class="n">day_heading</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
@@ -816,6 +879,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">start</span><span class="p">,</span>
     <span class="n">end</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">next_day</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">DFLT_NEXT_DAY</span><span class="p">,</span>
+    <span class="n">anchored_day</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">DFLT_ANCHORED_DAY</span><span class="p">,</span>
     <span class="n">day_numbers</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">infer</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Mapping</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]],</span> <span class="n">Mapping</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="n">Finding</span><span class="p">]]:</span>
@@ -824,7 +888,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    Returns ``(lines, findings)``: each line copied with ``date`` (ISO or None),</span>
 <span class="sd">    ``date_source``, ``date_basis``, ``date_confirmed`` and ``proposed``; one finding per item</span>
 <span class="sd">    (headings are not items). ``infer(line, dated_so_far)`` is asked only for an item no rule</span>
-<span class="sd">    dated, and returns an inferred record or None.</span>
+<span class="sd">    dated, and returns an inferred record or None. ``anchored_day`` maps the phrases that</span>
+<span class="sd">    count from something they name to the days they add, and goes before ``next_day``; pass</span>
+<span class="sd">    ``{}`` to read each "the day after" as the day after the previous item.</span>
 
 <span class="sd">    &gt;&gt;&gt; draft = [{"id": "c", "text": "Concert", "date": "2028-10-05"},</span>
 <span class="sd">    ...          {"id": "w", "text": "Lighthouse walk"}]</span>
@@ -841,7 +907,12 @@ window.runMermaid = runMermaid;</script>
     <span class="n">start</span> <span class="o">=</span> <span class="n">as_date</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
     <span class="n">end</span> <span class="o">=</span> <span class="n">as_date</span><span class="p">(</span><span class="n">end</span><span class="p">)</span> <span class="k">if</span> <span class="n">end</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
     <span class="n">next_day_re</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">next_day</span><span class="p">),</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+    <span class="n">phrases</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">rx</span> <span class="o">+</span> <span class="n">_NO_ANCHOR</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">),</span> <span class="n">days</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">rx</span><span class="p">,</span> <span class="n">days</span> <span class="ow">in</span> <span class="n">anchored_day</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">]</span>
     <span class="n">current</span> <span class="o">=</span> <span class="n">previous</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">sure</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># the date of the previous item needs no confirmation</span>
     <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">findings</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Finding</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">src</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
@@ -861,26 +932,41 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">date</span><span class="o">=</span><span class="n">date</span> <span class="ow">and</span> <span class="n">date</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="n">date_basis</span><span class="o">=</span><span class="n">basis</span><span class="p">,</span> <span class="n">proposed</span><span class="o">=</span><span class="kc">False</span>
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">date</span><span class="p">:</span>
-                <span class="n">previous</span> <span class="o">=</span> <span class="n">date</span>
+                <span class="n">previous</span><span class="p">,</span> <span class="n">sure</span> <span class="o">=</span> <span class="n">date</span><span class="p">,</span> <span class="kc">True</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
             <span class="k">continue</span>
-        <span class="n">date</span><span class="p">,</span> <span class="n">basis</span><span class="p">,</span> <span class="n">source</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="n">date</span><span class="p">,</span> <span class="n">basis</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">named</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"date"</span><span class="p">):</span>
             <span class="n">date</span><span class="p">,</span> <span class="n">basis</span><span class="p">,</span> <span class="n">source</span> <span class="o">=</span> <span class="n">as_date</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]),</span> <span class="s2">"given"</span><span class="p">,</span> <span class="s2">"given"</span>
         <span class="k">elif</span> <span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"day"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">date</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">dt</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="s2">"day"</span><span class="p">])</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
             <span class="n">basis</span><span class="p">,</span> <span class="n">source</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"day </span><span class="si">{</span><span class="n">line</span><span class="p">[</span><span class="s1">'day'</span><span class="p">]</span><span class="si">}</span><span class="s2"> of the trip"</span><span class="p">,</span> <span class="s2">"day-number"</span>
-        <span class="k">elif</span> <span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"when"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">next_day_re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="s2">"when"</span><span class="p">])</span> <span class="ow">and</span> <span class="n">previous</span><span class="p">:</span>
-            <span class="n">date</span> <span class="o">=</span> <span class="n">previous</span> <span class="o">+</span> <span class="n">dt</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-            <span class="n">basis</span><span class="p">,</span> <span class="n">source</span> <span class="o">=</span> <span class="s2">"the day after the previous item"</span><span class="p">,</span> <span class="s2">"relative"</span>
         <span class="k">elif</span> <span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"when"</span><span class="p">):</span>
-            <span class="n">r</span> <span class="o">=</span> <span class="n">read_date</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="s2">"when"</span><span class="p">],</span> <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="n">end</span><span class="p">,</span> <span class="n">after</span><span class="o">=</span><span class="n">previous</span><span class="p">)</span>
-            <span class="n">date</span><span class="p">,</span> <span class="n">basis</span><span class="p">,</span> <span class="n">readings</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"date"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"basis"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"readings"</span><span class="p">]</span>
-            <span class="n">source</span> <span class="o">=</span> <span class="s2">"read"</span> <span class="k">if</span> <span class="n">date</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">date</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">current</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">when</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="s2">"when"</span><span class="p">]</span>
+            <span class="n">named</span> <span class="o">=</span> <span class="n">_anchored</span><span class="p">(</span><span class="n">when</span><span class="p">,</span> <span class="n">phrases</span><span class="p">)</span>  <span class="c1"># "the day after the concert"</span>
+            <span class="n">window</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"start"</span><span class="p">:</span> <span class="n">start</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">:</span> <span class="n">end</span><span class="p">,</span> <span class="s2">"after"</span><span class="p">:</span> <span class="n">previous</span><span class="p">}</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">named</span> <span class="ow">and</span> <span class="n">previous</span> <span class="ow">and</span> <span class="n">next_day_re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">when</span><span class="p">):</span>
+                <span class="n">date</span> <span class="o">=</span> <span class="n">previous</span> <span class="o">+</span> <span class="n">dt</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+                <span class="n">basis</span><span class="p">,</span> <span class="n">source</span> <span class="o">=</span> <span class="s2">"the day after the previous item"</span><span class="p">,</span> <span class="s2">"relative"</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">sure</span><span class="p">:</span>
+                    <span class="n">basis</span><span class="p">,</span> <span class="n">source</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">basis</span><span class="si">}</span><span class="s2">, itself not confirmed"</span><span class="p">,</span> <span class="s2">"proposed"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">written</span> <span class="o">=</span> <span class="n">named</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">named</span> <span class="k">else</span> <span class="n">when</span>
+                <span class="n">r</span> <span class="o">=</span> <span class="n">read_date</span><span class="p">(</span><span class="n">written</span><span class="p">,</span> <span class="o">**</span><span class="n">window</span><span class="p">)</span>
+                <span class="n">date</span><span class="p">,</span> <span class="n">basis</span><span class="p">,</span> <span class="n">readings</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"date"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"basis"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"readings"</span><span class="p">]</span>
+                <span class="n">source</span> <span class="o">=</span> <span class="s2">"read"</span> <span class="k">if</span> <span class="n">date</span> <span class="k">else</span> <span class="kc">None</span>
+                <span class="k">if</span> <span class="n">named</span><span class="p">:</span>
+                    <span class="n">counted</span> <span class="o">=</span> <span class="n">_from_name</span><span class="p">(</span><span class="n">named</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">named</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">out</span><span class="p">,</span> <span class="o">**</span><span class="n">window</span><span class="p">)</span>
+                    <span class="n">said</span> <span class="o">=</span> <span class="n">date</span>  <span class="c1"># "Concert 9 May; the day after the concert": the concert's</span>
+                    <span class="k">if</span> <span class="n">date</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span>
+                        <span class="n">counted</span> <span class="ow">and</span> <span class="n">_resolve_inferred</span><span class="p">(</span><span class="n">counted</span><span class="p">,</span> <span class="n">out</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">date</span>
+                    <span class="p">):</span>
+                        <span class="n">date</span> <span class="o">=</span> <span class="n">source</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">date</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">current</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">named</span><span class="p">:</span>
             <span class="n">date</span><span class="p">,</span> <span class="n">basis</span><span class="p">,</span> <span class="n">source</span> <span class="o">=</span> <span class="n">current</span><span class="p">,</span> <span class="s2">"under its heading"</span><span class="p">,</span> <span class="s2">"heading"</span>
         <span class="k">if</span> <span class="n">date</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">rec</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inferred"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">infer</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span> <span class="k">if</span> <span class="n">infer</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="n">rec</span> <span class="ow">or</span> <span class="p">(</span><span class="n">named</span> <span class="ow">and</span> <span class="n">counted</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">rec</span><span class="p">:</span>
                 <span class="n">date</span><span class="p">,</span> <span class="n">why</span> <span class="o">=</span> <span class="n">_resolve_inferred</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">date</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -888,6 +974,13 @@ window.runMermaid = runMermaid;</script>
                     <span class="n">line</span><span class="p">[</span><span class="s2">"inferred"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">basis</span> <span class="o">=</span> <span class="n">why</span>
+        <span class="k">if</span> <span class="n">date</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">named</span> <span class="ow">and</span> <span class="n">said</span><span class="p">:</span>
+            <span class="n">date</span><span class="p">,</span> <span class="n">source</span> <span class="o">=</span> <span class="n">said</span><span class="p">,</span> <span class="s2">"proposed"</span>
+            <span class="n">basis</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"written beside </span><span class="si">{</span><span class="n">named</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">!r}</span><span class="s2">, which is not found"</span>
+        <span class="k">if</span> <span class="n">date</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">named</span> <span class="ow">and</span> <span class="n">previous</span><span class="p">:</span>
+            <span class="n">date</span> <span class="o">=</span> <span class="n">previous</span> <span class="o">+</span> <span class="n">dt</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">named</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="n">basis</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">named</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">+d</span><span class="si">}</span><span class="s2"> day(s) from the previous item: </span><span class="si">{</span><span class="n">named</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">!r}</span><span class="s2"> is not found"</span>
+            <span class="n">source</span> <span class="o">=</span> <span class="s2">"proposed"</span>
         <span class="k">if</span> <span class="n">date</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">date</span> <span class="o">=</span> <span class="n">previous</span> <span class="ow">or</span> <span class="n">start</span>
             <span class="n">basis</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"same day as the previous item"</span> <span class="k">if</span> <span class="n">previous</span>
@@ -898,7 +991,7 @@ window.runMermaid = runMermaid;</script>
                     <span class="n">date_confirmed</span><span class="o">=</span><span class="n">confirmed</span><span class="p">,</span> <span class="n">proposed</span><span class="o">=</span><span class="n">source</span> <span class="o">==</span> <span class="s2">"proposed"</span><span class="p">)</span>  <span class="c1"># fmt: skip</span>
         <span class="k">if</span> <span class="n">readings</span><span class="p">:</span>
             <span class="n">line</span><span class="p">[</span><span class="s2">"date_readings"</span><span class="p">]</span> <span class="o">=</span> <span class="n">readings</span>
-        <span class="n">previous</span> <span class="o">=</span> <span class="n">date</span>
+        <span class="n">previous</span><span class="p">,</span> <span class="n">sure</span> <span class="o">=</span> <span class="n">date</span><span class="p">,</span> <span class="n">confirmed</span>
         <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
         <span class="n">evidence</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"date"</span><span class="p">:</span> <span class="n">date</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span> <span class="s2">"source"</span><span class="p">:</span> <span class="n">source</span><span class="p">,</span> <span class="s2">"basis"</span><span class="p">:</span> <span class="n">basis</span><span class="p">,</span>
                     <span class="s2">"confirmed"</span><span class="p">:</span> <span class="n">confirmed</span><span class="p">,</span> <span class="s2">"readings"</span><span class="p">:</span> <span class="n">readings</span><span class="p">}</span>  <span class="c1"># fmt: skip</span>

@@ -38,6 +38,7 @@ names each field that a chosen check needed once, as a violation of `fields`.
 | [`DFLT_EXEMPT_CATEGORIES`](#whenwhere.itinerary.DFLT_EXEMPT_CATEGORIES)   | no time or place checks.                                                                                     |
 |---------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
 | [`DFLT_TRANSIT_CATEGORIES`](#whenwhere.itinerary.DFLT_TRANSIT_CATEGORIES)  | they may be far from the day's base.                                                                         |
+| [`DFLT_SPANNING_CATEGORIES`](#whenwhere.itinerary.DFLT_SPANNING_CATEGORIES) | Categories of an item that fills the days from its `date` to its `end_date`.                                 |
 | [`DFLT_MAX_DAY_RADIUS_KM`](#whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM)   | How far from the day's base an activity may be before it looks like the wrong day.                           |
 | [`DFLT_WALK_KM`](#whenwhere.itinerary.DFLT_WALK_KM)             | Below this distance a leg with no stated mode is assumed walked; above, driven.                              |
 | [`DFLT_CHECKS`](#whenwhere.itinerary.DFLT_CHECKS)              | The checks [`validate()`](#whenwhere.itinerary.validate) runs by default, by name for the CLI. |
@@ -68,6 +69,11 @@ no time or place checks.
 ### whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM *= 120.0*
 
 How far from the day’s base an activity may be before it looks like the wrong day.
+
+### whenwhere.itinerary.DFLT_SPANNING_CATEGORIES *= frozenset({'bus', 'conference', 'cruise', 'drive', 'expedition', 'ferry', 'festival', 'flight', 'retreat', 'safari', 'tour', 'train', 'transfer', 'transit', 'trek'})*
+
+Categories of an item that fills the days from its `date` to its `end_date`. Any other
+(a hotel, a hired car, a pass) is booked for those days and says nothing of what is done.
 
 ### whenwhere.itinerary.DFLT_TRANSIT_CATEGORIES *= frozenset({'bus', 'car', 'drive', 'ferry', 'flight', 'train', 'transfer', 'transit'})*
 

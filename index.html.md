@@ -53,6 +53,8 @@ whenwhere heading "Tuesday, 14 March - Night train"
 | `check_place_vs_base`   | an activity is near the day’s base (distance, or region)         | `max_km`, `transit_categories`                   |
 | `check_legs`            | consecutive items leave enough time to travel by the stated mode | `router`, `modes`, `walk_km`                     |
 
+`validate_plan` adds, among others, `check_day_coverage` and `check_source_dates` (no day and no date of the source text is without an item). Travel with an `end_date` (a night train) is on both its days. A day inside a cruise or a tour (`spanning_categories`), and the last day of any longer item but travel, is `unknown`: more may be missing on it. A day with nothing but a hotel is still reported.
+
 A date, a time or a mode that cannot be read (“9am”, “7 Oct”, “metro”) does not stop the others: each check that needed it answers `unknown` for that item or leg, and `validate` names each field that a chosen check needed once, as a violation of `fields`. For more modes pass `modes={**DFLT_MODES, ...}` or `router=`.
 
 `validate(trip, checks=..., **params)` runs them and passes each the parameters it names. A check is a plain function `(trip, **params) -> list[Finding]`, so adding your own is writing one function.

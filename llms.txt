@@ -20,7 +20,7 @@
 - [whenwhere.plan](_autosummary/whenwhere.plan.html.md): Plan-level validation: over the whole itinerary, are the dates and places all present,
 - [whenwhere.reading](_autosummary/whenwhere.reading.html.md): Reading a date written by a person, settled by the trip it belongs to.
 - [whenwhere.words](_autosummary/whenwhere.words.html.md): Month and weekday names in several languages, as numbers.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-29 20:27 UTC from commit 5b92944 on branch master, for whenw...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-29 20:34 UTC from commit 09514bc on branch master, for whenw...
 
 ## Optional
 

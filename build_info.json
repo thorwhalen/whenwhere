@@ -1,32 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-29T20:27:23Z",
+  "built_at": "2026-12-29T20:34:37Z",
   "package": {
     "name": "whenwhere",
-    "version": "0.0.10",
+    "version": "0.0.12",
     "display_name": "whenwhere",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "5b92944c2a1ceefba2562037e49ef54289aa8301",
-    "short_commit": "5b92944",
+    "commit": "09514bce5432bdd1a01d1d2891fdcbf44287f0da",
+    "short_commit": "09514bc",
     "branch": "master",
-    "tags": [],
+    "tags": [
+      "0.0.12"
+    ],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/whenwhere",
-    "commit_url": "https://github.com/thorwhalen/whenwhere/commit/5b92944c2a1ceefba2562037e49ef54289aa8301",
+    "commit_url": "https://github.com/thorwhalen/whenwhere/commit/09514bce5432bdd1a01d1d2891fdcbf44287f0da",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/whenwhere",
-    "sha": "5b92944c2a1ceefba2562037e49ef54289aa8301",
+    "sha": "97d270e599c36566668ed6d1187fea69358b9ff8",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "52606758963",
-    "run_url": "https://github.com/thorwhalen/whenwhere/actions/runs/52606758963",
+    "run_id": "52608001939",
+    "run_url": "https://github.com/thorwhalen/whenwhere/actions/runs/52608001939",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,18 +58,20 @@
   },
   "site": {
     "modules_documented": 14,
-    "objects_documented": 83
+    "objects_documented": 84
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.10",
-    "relation": "same",
+    "latest": "0.0.11",
+    "relation": "ahead",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/whenwhere && cd whenwhere\ngit checkout 5b92944c2a1ceefba2562037e49ef54289aa8301\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/whenwhere && cd whenwhere\ngit checkout 09514bce5432bdd1a01d1d2891fdcbf44287f0da\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.12) is ahead of the latest release on PyPI (0.0.11): these docs describe unreleased code."
+    ]
   }
 }

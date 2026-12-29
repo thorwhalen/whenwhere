@@ -5,19 +5,21 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-29 20:27 UTC** from commit <a href="https://github.com/thorwhalen/whenwhere/commit/5b92944c2a1ceefba2562037e49ef54289aa8301"><code>5b92944</code></a> on branch <code>master</code>, for **whenwhere 0.0.10** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-29 20:34 UTC** from commit <a href="https://github.com/thorwhalen/whenwhere/commit/09514bce5432bdd1a01d1d2891fdcbf44287f0da"><code>09514bc</code></a> on branch <code>master</code>, for **whenwhere 0.0.12** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.12) is ahead of the latest release on PyPI (0.0.11): these docs describe unreleased code.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/whenwhere/commit/5b92944c2a1ceefba2562037e49ef54289aa8301"><code>5b92944c2a1ceefba2562037e49ef54289aa8301</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/whenwhere/commit/09514bce5432bdd1a01d1d2891fdcbf44287f0da"><code>09514bce5432bdd1a01d1d2891fdcbf44287f0da</code></a> |
 | Branch | <code>master</code> |
-| Tags at this commit | none |
+| Tags at this commit | <code>0.0.12</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/thorwhalen/whenwhere</code> |
 
@@ -26,9 +28,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/whenwhere</code> |
-| Run | <a href="https://github.com/thorwhalen/whenwhere/actions/runs/52606758963">52606758963</a> |
+| Run | <a href="https://github.com/thorwhalen/whenwhere/actions/runs/52608001939">52608001939</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>5b92944c2a1ceefba2562037e49ef54289aa8301</code> (in the history of the built commit) |
+| Event commit | <code>97d270e599c36566668ed6d1187fea69358b9ff8</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +55,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/whenwhere/0.0.10/">0.0.10</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/whenwhere/0.0.11/">0.0.11</a>, older than the documented version (0.0.12).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 5b92944c2a1ceefba2562037e49ef54289aa8301
+git checkout 09514bce5432bdd1a01d1d2891fdcbf44287f0da
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

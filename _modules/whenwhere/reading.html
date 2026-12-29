@@ -41,7 +41,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=a83ce22a"></script>
+    <script src="../../_static/documentation_options.js?v=3bbcec59"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.10" />
+  <meta name="docsearch:version" content="0.0.12" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -819,7 +819,23 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#: Words and signs that join two days under one month: a list ("7 et 9 mai", "7 &amp; 9 May") or</span>
 <span class="c1">#: a range ("7 al 9 de mayo", "May 7-9").</span>
 <span class="n">_AND</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"and"</span><span class="p">,</span> <span class="s2">"or"</span><span class="p">,</span> <span class="s2">"und"</span><span class="p">,</span> <span class="s2">"oder"</span><span class="p">,</span> <span class="s2">"et"</span><span class="p">,</span> <span class="s2">"ou"</span><span class="p">,</span> <span class="s2">"e"</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="s2">"&amp;"</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">})</span>
-<span class="n">_TO</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"to"</span><span class="p">,</span> <span class="s2">"till"</span><span class="p">,</span> <span class="s2">"until"</span><span class="p">,</span> <span class="s2">"through"</span><span class="p">,</span> <span class="s2">"bis"</span><span class="p">,</span> <span class="s2">"au"</span><span class="p">,</span> <span class="s2">"al"</span><span class="p">,</span> <span class="s2">"all"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"ate"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">,</span> <span class="s2">"–"</span><span class="p">,</span> <span class="s2">"—"</span><span class="p">})</span>
+<span class="n">_TO</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"to"</span><span class="p">,</span>
+        <span class="s2">"till"</span><span class="p">,</span>
+        <span class="s2">"until"</span><span class="p">,</span>
+        <span class="s2">"through"</span><span class="p">,</span>
+        <span class="s2">"bis"</span><span class="p">,</span>
+        <span class="s2">"au"</span><span class="p">,</span>
+        <span class="s2">"al"</span><span class="p">,</span>
+        <span class="s2">"all"</span><span class="p">,</span>
+        <span class="s2">"a"</span><span class="p">,</span>
+        <span class="s2">"ate"</span><span class="p">,</span>
+        <span class="s2">"-"</span><span class="p">,</span>
+        <span class="s2">"–"</span><span class="p">,</span>
+        <span class="s2">"—"</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="p">)</span>
 <span class="c1">#: The links of :func:`_link` that make a range.</span>
 <span class="n">_RANGE</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"to"</span><span class="p">,</span> <span class="s2">" - "</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">})</span>
 <span class="c1">#: Articles that may stand before a day of a list: "le 7 et le 9 mai", "vom 7. bis zum 9. Mai".</span>
@@ -1022,7 +1038,11 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="listed_days">
 <a class="viewcode-back" href="../../_autosummary/whenwhere.reading.html#whenwhere.reading.listed_days">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">listed_days</span><span class="p">(</span>
-    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">toks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">],</span> <span class="n">pairs</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">taken</span><span class="p">:</span> <span class="n">Container</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">toks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">],</span>
+    <span class="n">pairs</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">taken</span><span class="p">:</span> <span class="n">Container</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]]]:</span>
 <span class="w">    </span><span class="sd">"""The other days written under the month of each pair: "7, 8 et 9 mai", "May 7-9".</span>
 
@@ -1144,7 +1164,9 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="p">[]</span>  <span class="c1"># "Open 9 to 17, 18 May"</span>
     <span class="n">out</span><span class="p">,</span> <span class="n">sure</span><span class="p">,</span> <span class="n">after</span> <span class="o">=</span> <span class="p">[],</span> <span class="kc">True</span><span class="p">,</span> <span class="n">first</span>
     <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">link</span> <span class="ow">in</span> <span class="n">chain</span><span class="p">:</span>  <span class="c1"># "2, 7 and 8 June": the 2 may be of something else</span>
-        <span class="n">sure</span> <span class="o">=</span> <span class="n">sure</span> <span class="ow">and</span> <span class="p">(</span><span class="n">link</span> <span class="o">!=</span> <span class="s2">"comma"</span> <span class="ow">or</span> <span class="n">_number</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">after</span><span class="p">])</span> <span class="o">-</span> <span class="n">_number</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">sure</span> <span class="o">=</span> <span class="n">sure</span> <span class="ow">and</span> <span class="p">(</span>
+            <span class="n">link</span> <span class="o">!=</span> <span class="s2">"comma"</span> <span class="ow">or</span> <span class="n">_number</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">after</span><span class="p">])</span> <span class="o">-</span> <span class="n">_number</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">==</span> <span class="mi">1</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="n">link</span> <span class="ow">in</span> <span class="n">_RANGE</span> <span class="ow">and</span> <span class="s2">"comma"</span> <span class="ow">in</span> <span class="n">links</span><span class="p">[:</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)]:</span>
             <span class="n">sure</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># "Lunch 12-14, 15 and 16 May": its opening hours?</span>
             <span class="n">out</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="kc">False</span><span class="p">)</span>
@@ -1167,9 +1189,13 @@ window.runMermaid = runMermaid;</script>
         <span class="c1"># "Room 12, 14-16 May": the label's number is the first one only</span>
         <span class="k">return</span> <span class="p">[(</span><span class="n">j</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">out</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="k">if</span> <span class="n">link</span> <span class="o">==</span> <span class="s2">"comma"</span> <span class="k">else</span> <span class="p">[]</span>
     <span class="n">known</span> <span class="o">=</span> <span class="n">_is_date_word</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="ow">or</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">_BEFORE_DAYS</span> <span class="o">|</span> <span class="n">_RANGE_WORDS</span>
-    <span class="k">if</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">_MAY_LABEL</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span><span class="n">known</span> <span class="ow">or</span> <span class="n">link</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"to"</span><span class="p">,</span> <span class="s2">" - "</span><span class="p">)):</span>  <span class="c1"># "Porto 5 - 7 May"</span>
+    <span class="k">if</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">_MAY_LABEL</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span>
+        <span class="n">known</span> <span class="ow">or</span> <span class="n">link</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"to"</span><span class="p">,</span> <span class="s2">" - "</span><span class="p">)</span>
+    <span class="p">):</span>  <span class="c1"># "Porto 5 - 7 May"</span>
         <span class="k">return</span> <span class="p">[(</span><span class="n">j</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">out</span><span class="p">]</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">known</span> <span class="ow">and</span> <span class="s2">"comma"</span> <span class="ow">in</span> <span class="n">links</span><span class="p">:</span>  <span class="c1"># "Hill Road 14, 15-17 May", "Suites 5 and 6, 7-9 May"</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">known</span> <span class="ow">and</span> <span class="s2">"comma"</span> <span class="ow">in</span> <span class="n">links</span>
+    <span class="p">):</span>  <span class="c1"># "Hill Road 14, 15-17 May", "Suites 5 and 6, 7-9 May"</span>
         <span class="n">c</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">link</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">links</span><span class="p">)</span> <span class="k">if</span> <span class="n">link</span> <span class="o">==</span> <span class="s2">"comma"</span><span class="p">)</span>
         <span class="n">out</span><span class="p">[</span><span class="n">c</span><span class="p">:]</span> <span class="o">=</span> <span class="p">[(</span><span class="n">j</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">out</span><span class="p">[</span><span class="n">c</span><span class="p">:]]</span>
     <span class="k">return</span> <span class="n">out</span>

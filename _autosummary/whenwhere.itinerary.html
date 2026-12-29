@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=a83ce22a"></script>
+    <script src="../_static/documentation_options.js?v=3bbcec59"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.10" />
+  <meta name="docsearch:version" content="0.0.12" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -423,13 +423,16 @@ names each field that a chosen check needed once, as a violation of <code class=
 <tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.itinerary.DFLT_TRANSIT_CATEGORIES" title="whenwhere.itinerary.DFLT_TRANSIT_CATEGORIES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_TRANSIT_CATEGORIES</span></code></a></p></td>
 <td><p>they may be far from the day's base.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM" title="whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_MAX_DAY_RADIUS_KM</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.itinerary.DFLT_SPANNING_CATEGORIES" title="whenwhere.itinerary.DFLT_SPANNING_CATEGORIES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_SPANNING_CATEGORIES</span></code></a></p></td>
+<td><p>Categories of an item that fills the days from its <code class="docutils literal notranslate"><span class="pre">date</span></code> to its <code class="docutils literal notranslate"><span class="pre">end_date</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM" title="whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_MAX_DAY_RADIUS_KM</span></code></a></p></td>
 <td><p>How far from the day's base an activity may be before it looks like the wrong day.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.itinerary.DFLT_WALK_KM" title="whenwhere.itinerary.DFLT_WALK_KM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_WALK_KM</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.itinerary.DFLT_WALK_KM" title="whenwhere.itinerary.DFLT_WALK_KM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_WALK_KM</span></code></a></p></td>
 <td><p>Below this distance a leg with no stated mode is assumed walked; above, driven.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.itinerary.DFLT_CHECKS" title="whenwhere.itinerary.DFLT_CHECKS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_CHECKS</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.itinerary.DFLT_CHECKS" title="whenwhere.itinerary.DFLT_CHECKS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_CHECKS</span></code></a></p></td>
 <td><p>The checks <a class="reference internal" href="#whenwhere.itinerary.validate" title="whenwhere.itinerary.validate"><code class="xref py py-func docutils literal notranslate"><span class="pre">validate()</span></code></a> runs by default, by name for the CLI.</p></td>
 </tr>
 </tbody>
@@ -486,6 +489,13 @@ names each field that a chosen check needed once, as a violation of <code class=
 <dt class="sig sig-object py" id="whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM">
 <span class="sig-prename descclassname"><span class="pre">whenwhere.itinerary.</span></span><span class="sig-name descname"><span class="pre">DFLT_MAX_DAY_RADIUS_KM</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">120.0</span></span><a class="headerlink" href="#whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM" title="Link to this definition">#</a></dt>
 <dd><p>How far from the day’s base an activity may be before it looks like the wrong day.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="whenwhere.itinerary.DFLT_SPANNING_CATEGORIES">
+<span class="sig-prename descclassname"><span class="pre">whenwhere.itinerary.</span></span><span class="sig-name descname"><span class="pre">DFLT_SPANNING_CATEGORIES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'bus',</span> <span class="pre">'conference',</span> <span class="pre">'cruise',</span> <span class="pre">'drive',</span> <span class="pre">'expedition',</span> <span class="pre">'ferry',</span> <span class="pre">'festival',</span> <span class="pre">'flight',</span> <span class="pre">'retreat',</span> <span class="pre">'safari',</span> <span class="pre">'tour',</span> <span class="pre">'train',</span> <span class="pre">'transfer',</span> <span class="pre">'transit',</span> <span class="pre">'trek'})</span></span><a class="headerlink" href="#whenwhere.itinerary.DFLT_SPANNING_CATEGORIES" title="Link to this definition">#</a></dt>
+<dd><p>Categories of an item that fills the days from its <code class="docutils literal notranslate"><span class="pre">date</span></code> to its <code class="docutils literal notranslate"><span class="pre">end_date</span></code>. Any other
+(a hotel, a hired car, a pass) is booked for those days and says nothing of what is done.</p>
 </dd></dl>
 
 <dl class="py data">
@@ -665,6 +675,7 @@ once, as a violation of <code class="docutils literal notranslate"><span class="
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.itinerary.DFLT_CHECKS"><code class="docutils literal notranslate"><span class="pre">DFLT_CHECKS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.itinerary.DFLT_EXEMPT_CATEGORIES"><code class="docutils literal notranslate"><span class="pre">DFLT_EXEMPT_CATEGORIES</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.itinerary.DFLT_MAX_DAY_RADIUS_KM"><code class="docutils literal notranslate"><span class="pre">DFLT_MAX_DAY_RADIUS_KM</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.itinerary.DFLT_SPANNING_CATEGORIES"><code class="docutils literal notranslate"><span class="pre">DFLT_SPANNING_CATEGORIES</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.itinerary.DFLT_TRANSIT_CATEGORIES"><code class="docutils literal notranslate"><span class="pre">DFLT_TRANSIT_CATEGORIES</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.itinerary.DFLT_WALK_KM"><code class="docutils literal notranslate"><span class="pre">DFLT_WALK_KM</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.itinerary.check_legs"><code class="docutils literal notranslate"><span class="pre">check_legs()</span></code></a></li>
