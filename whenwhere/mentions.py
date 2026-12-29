@@ -75,17 +75,26 @@ _NUMERIC = re.compile(
 #: Month words that are more often something else before a number: "Check-out 2 / 5".
 _NOT_MONTHS = frozenset({"out", "set", "ago", "gen", "mag"})
 #: The word right before a number, not in another column: the "Apr" of "Apr 2 / 5 nights".
+#: Group 1: the day before that month, when it opens the line or follows a sign ("28 Apr 2 /
+#: 5 night train", not "Room 12 Apr 2 / 5"); 2: the word before it, 3: the word.
 _WORD_BEFORE = re.compile(
-    r"(?:(?<![\w.,:/])(\d{1,2})[^\S\n]*)?(?<![^\W\d_])([^\W\d_]+)\.?[^\S\n\t]?\Z"
-)  # group 1: the day before that month, "28 Apr 2 / 5"
-#: The month after a number, or after a list of days: "7 May", "7-9 May", "7 and 8 May".
+    r"(?:(?:^|[,;:.(|–-])[^\S\n]*(\d{1,2})[^\S\n]*|([^\W\d_]+)\.?[^\S\n]+)?"
+    r"(?<![^\W\d_])([^\W\d_]+)\.?[^\S\n\t]?\Z",
+    re.MULTILINE,
+)
+#: The month after a number, or after a list of days: "7. Mai", "7-9 May", "7 and 8 May".
 _MONTH_AFTER = re.compile(
-    r"(?:[^\S\n]*(?:[-–,&]|and|et|und|y|e|to|bis|au|al|a)[^\S\n]*\d{1,2}(?:st|nd|rd|th)?\.?)*"
-    r"[^\S\n]*([^\W\d_]+)",
+    r"\.?(?:[^\S\n]*(?:[-–,&]|and|et|und|y|e|to|bis|au|al|a)[^\S\n]*\d{1,2}(?:st|nd|rd|th)?\.?)*"
+    r"(?:[^\S\n]+del?\b)?[^\S\n]*([^\W\d_]+)",
     re.IGNORECASE,
 )
 #: The year after a day and its month: "May 7, 2028", "7 de mayo de 2028", not "the 1950s".
 _YEAR = re.compile(r"(?:\W*|[^\S\n]+del?[^\S\n]+)\d{4}(?!\w)\.?", re.IGNORECASE)
+#: The year after the last day of a list, on its line, and not a height or a price: "May 7-9,
+#: 2028", not "May 7-9, 2000 m climb".
+_LIST_YEAR = re.compile(
+    r"(?:,?[^\S\n]*|[^\S\n]+del?[^\S\n]+)(?:19|20)\d\d(?!\w|[-:/]\d|[^\S\n]*(?:[^\W\d]|[€$£°%]))"
+)
 
 CONFIDENCES = ("low", "high")
 
@@ -97,8 +106,8 @@ def _is_day_and_count(text: str, numeric: re.Match) -> bool:
     counted = COUNTED.match(text, numeric.end())
     if numeric[1] or not counted:
         return False
-    before = _WORD_BEFORE.search(text, max(numeric.start() - 24, 0), numeric.start())
-    word = normalize(before[2]) if before else ""
+    before = _WORD_BEFORE.search(text, max(numeric.start() - 40, 0), numeric.start())
+    word = normalize(before[3]) if before else ""
     if month_number(word) is None or word in _NOT_MONTHS:
         return False
     count = int(re.search(r"\d+\Z", numeric[0])[0])
@@ -107,7 +116,9 @@ def _is_day_and_count(text: str, numeric: re.Match) -> bool:
         return many and word not in MONTH_OR_WEEKDAY
     if counted[2]:
         return before[1] is None
-    return many or word not in MONTH_OR_WEEKDAY  # "mar 2 / 5 día libre" is a Tuesday
+    after_weekday = before[2] and weekday_number(before[2]) is not None  # "Fri Mar 9"
+    # "mar 2 / 5 día libre" is a Tuesday
+    return many or after_weekday or word not in MONTH_OR_WEEKDAY
 
 
 def _is_number_and_day(text: str, numeric: re.Match) -> bool:
@@ -154,7 +165,7 @@ def find_dates(
         """The date of month word ``i``, and the other days under it, each on its own."""
         month = toks[i].group()
         last = max(i, day, *(j for j, _ in others))
-        year = _YEAR.match(text, toks[last].end())
+        year = (_LIST_YEAR if last > max(i, day) else _YEAR).match(text, toks[last].end())
         if not year or not taken.isdisjoint(range(*year.span())):
             year = None
         for j, sure in sorted([(day, True), *others]):
