@@ -35,7 +35,7 @@ from whenwhere.reading import (
     pair_days,
     read_date,
 )
-from whenwhere.words import normalize, weekday_number
+from whenwhere.words import month_number, normalize, weekday_number
 
 #: Abbreviations that are also common words in one of the languages read.
 DFLT_RISKY_WORDS = frozenset(
@@ -61,12 +61,37 @@ DFLT_RELATIVE = (
 
 _ISO = re.compile(r"\b\d{4}-\d{1,2}-\d{1,2}\b")
 _NUMERIC = re.compile(
-    r"(?<![\d:.,])\d{1,2}\s*[./]\s*\d{1,2}(?:\s*[./]\s*\d{2,4})?(?![\d:])"
+    r"(?<![\d:.,])\d{1,2}\s*[./]\s*\d{1,2}(\s*[./]\s*\d{2,4})?(?![\d:])"
+)  # group 1: the year
+#: Nights, days or people on the line of the number that counts them: "5 nights", not the
+#: label of "Nights: 3" or "Day 2".
+_COUNTED = re.compile(
+    r"[^\S\n]*(?:nights?|nuits?|noches?|notti|notte|noites?|nächte|nacht"
+    r"|days?|jours?|días?|dias?|giorn[io]|tage?"
+    r"|people|persons?|guests?|adults?|pax|pers|personnes?|personas?|persone|pessoas?"
+    r"|personen)\b(?!\s*:|\s*\d)",
+    re.IGNORECASE,
 )
+#: Month words that are more often something else before a number: "Check-out 2 / 5".
+_NOT_MONTHS = frozenset({"out", "set", "ago", "gen", "mag"})
+#: The word right before a number, not in another column: the "Apr" of "Apr 2 / 5 nights".
+_WORD_BEFORE = re.compile(r"([^\W\d_]+)\.?[^\S\n\t]?\Z")
 #: The year after a day and its month: "May 7, 2028", "7 de mayo de 2028", not "the 1950s".
 _YEAR = re.compile(r"(?:\W*|[^\S\n]+del?[^\S\n]+)\d{4}(?!\w)\.?", re.IGNORECASE)
 
 CONFIDENCES = ("low", "high")
+
+
+def _is_day_and_count(text: str, numeric: re.Match) -> bool:
+    """Whether ``numeric`` is the day of a month word and a count: "Apr 2 / 5 nights". One
+    without spaces is a date: "April 4/28 night flight", "mar 2/5" (a Tuesday)."""
+    if numeric[1] or not re.search(r"\s", numeric[0]):
+        return False
+    if not _COUNTED.match(text, numeric.end()):
+        return False
+    before = _WORD_BEFORE.search(text, max(numeric.start() - 20, 0), numeric.start())
+    word = normalize(before[1]) if before else ""
+    return month_number(word) is not None and word not in _NOT_MONTHS
 
 
 def find_dates(
@@ -103,7 +128,8 @@ def find_dates(
             add(m.span(), "relative", needs_anchor=offset is None, offset_days=offset)
     for rx in (_ISO, _NUMERIC):
         for m in rx.finditer(text):
-            add(m.span(), "date")
+            if rx is _ISO or not _is_day_and_count(text, m):
+                add(m.span(), "date")
     toks = date_tokens(text)
     pairs = pair_days(text, toks, taken=taken)
 
