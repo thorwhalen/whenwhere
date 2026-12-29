@@ -41,7 +41,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=53b53b71"></script>
+    <script src="../../_static/documentation_options.js?v=f7cdbf68"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.8" />
+  <meta name="docsearch:version" content="0.0.9" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -736,7 +736,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">pair_days</span><span class="p">,</span>
     <span class="n">read_date</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">whenwhere.words</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize</span><span class="p">,</span> <span class="n">weekday_number</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">whenwhere.words</span><span class="w"> </span><span class="kn">import</span> <span class="n">month_number</span><span class="p">,</span> <span class="n">normalize</span><span class="p">,</span> <span class="n">weekday_number</span>
 
 <span class="c1">#: Abbreviations that are also common words in one of the languages read.</span>
 <span class="n">DFLT_RISKY_WORDS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
@@ -762,12 +762,37 @@ window.runMermaid = runMermaid;</script>
 
 <span class="n">_ISO</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\b\d</span><span class="si">{4}</span><span class="s2">-\d{1,2}-\d{1,2}\b"</span><span class="p">)</span>
 <span class="n">_NUMERIC</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
-    <span class="sa">r</span><span class="s2">"(?&lt;![\d:.,])\d{1,2}\s*[./]\s*\d{1,2}(?:\s*[./]\s*\d{2,4})?(?![\d:])"</span>
+    <span class="sa">r</span><span class="s2">"(?&lt;![\d:.,])\d{1,2}\s*[./]\s*\d{1,2}(\s*[./]\s*\d{2,4})?(?![\d:])"</span>
+<span class="p">)</span>  <span class="c1"># group 1: the year</span>
+<span class="c1">#: Nights, days or people on the line of the number that counts them: "5 nights", not the</span>
+<span class="c1">#: label of "Nights: 3" or "Day 2".</span>
+<span class="n">_COUNTED</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"[^\S\n]*(?:nights?|nuits?|noches?|notti|notte|noites?|nächte|nacht"</span>
+    <span class="sa">r</span><span class="s2">"|days?|jours?|días?|dias?|giorn[io]|tage?"</span>
+    <span class="sa">r</span><span class="s2">"|people|persons?|guests?|adults?|pax|pers|personnes?|personas?|persone|pessoas?"</span>
+    <span class="sa">r</span><span class="s2">"|personen)\b(?!\s*:|\s*\d)"</span><span class="p">,</span>
+    <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="c1">#: Month words that are more often something else before a number: "Check-out 2 / 5".</span>
+<span class="n">_NOT_MONTHS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"out"</span><span class="p">,</span> <span class="s2">"set"</span><span class="p">,</span> <span class="s2">"ago"</span><span class="p">,</span> <span class="s2">"gen"</span><span class="p">,</span> <span class="s2">"mag"</span><span class="p">})</span>
+<span class="c1">#: The word right before a number, not in another column: the "Apr" of "Apr 2 / 5 nights".</span>
+<span class="n">_WORD_BEFORE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"([^\W\d_]+)\.?[^\S\n\t]?\Z"</span><span class="p">)</span>
 <span class="c1">#: The year after a day and its month: "May 7, 2028", "7 de mayo de 2028", not "the 1950s".</span>
 <span class="n">_YEAR</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:\W*|[^\S\n]+del?[^\S\n]+)\d</span><span class="si">{4}</span><span class="s2">(?!\w)\.?"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
 
 <span class="n">CONFIDENCES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_day_and_count</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">numeric</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether ``numeric`` is the day of a month word and a count: "Apr 2 / 5 nights". One</span>
+<span class="sd">    without spaces is a date: "April 4/28 night flight", "mar 2/5" (a Tuesday)."""</span>
+    <span class="k">if</span> <span class="n">numeric</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s"</span><span class="p">,</span> <span class="n">numeric</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_COUNTED</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">numeric</span><span class="o">.</span><span class="n">end</span><span class="p">()):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="n">_WORD_BEFORE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">numeric</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="o">-</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">numeric</span><span class="o">.</span><span class="n">start</span><span class="p">())</span>
+    <span class="n">word</span> <span class="o">=</span> <span class="n">normalize</span><span class="p">(</span><span class="n">before</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="n">before</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="k">return</span> <span class="n">month_number</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">word</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_NOT_MONTHS</span>
 
 
 <div class="viewcode-block" id="find_dates">
@@ -806,7 +831,8 @@ window.runMermaid = runMermaid;</script>
             <span class="n">add</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">span</span><span class="p">(),</span> <span class="s2">"relative"</span><span class="p">,</span> <span class="n">needs_anchor</span><span class="o">=</span><span class="n">offset</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span> <span class="n">offset_days</span><span class="o">=</span><span class="n">offset</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">rx</span> <span class="ow">in</span> <span class="p">(</span><span class="n">_ISO</span><span class="p">,</span> <span class="n">_NUMERIC</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">rx</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-            <span class="n">add</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">span</span><span class="p">(),</span> <span class="s2">"date"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">rx</span> <span class="ow">is</span> <span class="n">_ISO</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_is_day_and_count</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
+                <span class="n">add</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">span</span><span class="p">(),</span> <span class="s2">"date"</span><span class="p">)</span>
     <span class="n">toks</span> <span class="o">=</span> <span class="n">date_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
     <span class="n">pairs</span> <span class="o">=</span> <span class="n">pair_days</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">taken</span><span class="o">=</span><span class="n">taken</span><span class="p">)</span>
 

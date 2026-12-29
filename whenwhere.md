@@ -1,4 +1,4 @@
-> built 2026-12-29 17:31 UTC from 9a466cd (master) · whenwhere 0.0.8. Details: build_info.json
+> built 2026-12-29 17:54 UTC from 69ce68b (master) · whenwhere 0.0.9. Details: build_info.json
 
 # index.html.md
 
@@ -1489,16 +1489,18 @@ Every normalized weekday word, longest first.
 
 # About this build
 
-This documentation was built on **2026-12-29 17:31 UTC** from commit 9a466cd on branch master, for **whenwhere 0.0.8** (from pyproject.toml).
+This documentation was built on **2026-12-29 17:54 UTC** from commit 69ce68b on branch master, for **whenwhere 0.0.9** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.9) is behind the latest release on PyPI (0.0.10): `pip install whenwhere` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 9a466cdc9e41075c24f04feb2224c9a4e5cc7557 |
+| Commit              | 69ce68b705d05596ca5df8b5157efd96088665bf |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1509,9 +1511,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 52575328002                                                                   |
+| Run          | 52579410061                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 9a466cdc9e41075c24f04feb2224c9a4e5cc7557 (in the history of the built commit) |
+| Event commit | 69ce68b705d05596ca5df8b5157efd96088665bf (in the history of the built commit) |
 
 ## Tools
 
@@ -1536,13 +1538,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.8, the same as the documented version.
+Latest release: 0.0.10, newer than the documented version (0.0.9).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 9a466cdc9e41075c24f04feb2224c9a4e5cc7557
+git checkout 69ce68b705d05596ca5df8b5157efd96088665bf
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
