@@ -43,9 +43,14 @@ from whenwhere.geo import has_coordinates
 from whenwhere.itinerary import (
     DFLT_CHECKS,
     DFLT_EXEMPT_CATEGORIES,
+    _day,
     _exempt,
+    _item_unread,
     _items,
+    _not_checked,
     _subject,
+    _TRIP_FIELDS,
+    _unread,
     validate,
 )
 from whenwhere.mentions import find_dates
@@ -62,6 +67,8 @@ def check_dated(it: Mapping, *, severity: str = ERROR) -> list[Finding]:
         src = item.get("date_source")
         if not item.get("date"):
             out.append(Finding("dated", s, VIOLATED, severity, "no date"))
+        elif why := _item_unread(item, "date"):
+            out.append(_not_checked("dated", s, why))
         elif src in UNCONFIRMED_SOURCES and not item.get("date_confirmed"):
             why = (item.get("inferred") or {}).get("reason") or item.get(
                 "date_basis", ""
@@ -84,7 +91,9 @@ def check_placed(
         if _exempt(item, exempt):
             continue
         s, place = _subject(item), item.get("place")
-        if not place:
+        if why := _item_unread(item, "category"):
+            out.append(_not_checked("placed", s, why))
+        elif not place:
             out.append(Finding("placed", s, UNKNOWN, WARNING, "no place"))
         elif not has_coordinates(place):
             out.append(Finding("placed", s, UNKNOWN, INFO, "place has no coordinates"))
@@ -93,17 +102,37 @@ def check_placed(
     return out
 
 
+def _dates_unread(check: str, it: Mapping) -> list[Finding]:
+    """The items whose date cannot be read: each may be on any day, so no day is surely empty."""
+    return [
+        _not_checked(check, _subject(i), why)
+        for i in _items(it)
+        if (why := _item_unread(i, "date"))
+    ]
+
+
+def _maybe_missed(check: str, subject: str, evidence: Mapping | None = None) -> Finding:
+    return Finding(check, subject, UNKNOWN, WARNING,
+                   "no item is seen on this day, but the date of one cannot be read",
+                   evidence=dict(evidence or {}))  # fmt: skip
+
+
 def check_day_coverage(it: Mapping, *, severity: str = WARNING) -> list[Finding]:
     """Each day of the trip has at least one item; an empty day may be a missed date."""
     if not it.get("start") or not it.get("end"):
         return []
+    if why := _unread(it, _TRIP_FIELDS):
+        return [_not_checked("day-coverage", "itinerary", why)]
     start, end = as_date(it["start"]), as_date(it["end"])
-    days = {as_date(i["date"]) for i in _items(it) if i.get("date")}
-    out = []
+    days = {_day(i) for i in _items(it)}
+    lost = _dates_unread("day-coverage", it)
+    out = [*lost]
     for k in range((end - start).days + 1):
         d = start + dt.timedelta(days=k)
         if d in days:
             out.append(Finding("day-coverage", d.isoformat(), MET, INFO, "has items"))
+        elif lost:
+            out.append(_maybe_missed("day-coverage", d.isoformat()))
         else:
             out.append(Finding("day-coverage", d.isoformat(), VIOLATED, severity,
                                "no item on this day: was a date missed?"))  # fmt: skip
@@ -123,9 +152,12 @@ def check_source_dates(
     relative one is ``unknown``, with what it needs; one outside the trip is flagged."""
     if not source:
         return []
-    start, end = it.get("start"), it.get("end")
-    carried = {as_date(i["date"]) for i in _items(it) if i.get("date")}
-    out = []
+    if why := _unread(it, _TRIP_FIELDS):
+        return [_not_checked("source-dates", "itinerary", why)]
+    start, end = it.get("start") or None, it.get("end") or None
+    carried = {_day(i) for i in _items(it)}
+    lost = _dates_unread("source-dates", it)
+    out = [*lost]
     for m in find_dates(source, start=start, end=end, locale=locale,
                         min_confidence=min_confidence):  # fmt: skip
         ev = {k: m[k] for k in ("span", "kind", "confidence", "basis", "readings")}
@@ -146,6 +178,8 @@ def check_source_dates(
                     "source-dates", subj, MET, INFO, f"{d} is in the plan", evidence=ev
                 )
             )
+        elif lost:
+            out.append(_maybe_missed("source-dates", subj, ev))
         else:
             out.append(Finding("source-dates", subj, VIOLATED, severity,
                                f"the source mentions {d}, and no item is on that day: missed?",
