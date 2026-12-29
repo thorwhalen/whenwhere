@@ -11,7 +11,8 @@ every reading, the one it chose (or ``None``), and the basis of the choice:
   wins; if both fit, nothing is chosen and the caller asks;
 - a missing year comes from the trip's window, which handles a trip across the December to
   January turn; with no window, from the reference date (:func:`whenwhere.resolve_year`);
-- a weekday that disagrees with the date is reported, not corrected.
+- a weekday that disagrees with the date is reported, not corrected;
+- "mar" is March or Tuesday (mardi, martedì, martes), as the words around it say.
 
 >>> r = read_date("07/05", start="2028-05-03", end="2028-05-12")
 >>> r["date"], r["readings"], r["basis"]
@@ -21,15 +22,24 @@ datetime.date(2029, 1, 2)
 >>> r = read_date("Mittwoch, 3. Mai", start="2028-05-01", end="2028-05-09")
 >>> r["date"], r["weekday_ok"]
 (datetime.date(2028, 5, 3), True)
+>>> [str(read_date(t, start="2028-03-01", end="2028-05-31")["date"]) for t in ("Mar 9", "mar. 9 mai")]
+['2028-03-09', '2028-05-09']
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import re
+from collections.abc import Container, Mapping
 
 from whenwhere.dates import as_date, resolve_year
-from whenwhere.words import month_number, normalize, weekday_number
+from whenwhere.headings import UNITS
+from whenwhere.words import (
+    MONTH_OR_WEEKDAY,
+    month_number,
+    normalize,
+    weekday_number,
+)
 
 ORDERS = ("DMY", "MDY")
 
@@ -67,8 +77,25 @@ _NUMERIC = re.compile(
     r"(?<![\d:])(\d{1,2})\s*[./-]\s*(\d{1,2})(?:\s*[./-]\s*(\d{2,4}))?(?![\d:])"
 )
 _TOKEN = re.compile(
-    r"[^\W\d_]+(?:-feira)?\.?|\d+(?:st|nd|rd|th|er|º|ª|\.)?", re.UNICODE
+    r"[^\W\d_]+(?:-feira)?\.?|\d+(?:st|nd|rd|th|er|º|ª|°)?\.?", re.IGNORECASE
 )
+#: A time of day: "10:30", "9h", "9h30".
+_CLOCK = re.compile(r"\d{1,2}(?::\d{2}|h(?:\d{2})?\b)", re.IGNORECASE)
+#: What follows a number that is a time, a distance or a count of nights: "9 am", "12 km",
+#: or a price ("25 €", but the sign of "Apr 2 $450" belongs to the 450).
+_MEASURED = re.compile(rf"\s*(?:{UNITS}\b|[€$£](?!\s*\d))", re.IGNORECASE)
+#: What may stand between a day and its month when the two are written as one date.
+_JOINED = re.compile(r"[^\S\n]*|[-–/'’]")
+#: What may stand between two days of a range or a list.
+_LISTED = re.compile(r"[^\S\n]*[-–/,]?[^\S\n]*")
+#: An English ordinal: "9th".
+_ORDINAL = re.compile(r"(?:st|nd|rd|th)\b", re.IGNORECASE)
+#: Words that link a day and a month: "7 de mayo", "the 7th of May", "7 d'agosto".
+LINKING_WORDS = frozenset({"de", "del", "di", "d", "of", "the"})
+#: Month abbreviations that are also English words: "Mar 9 may work", "12 set lunches".
+_ENGLISH_WORDS = frozenset({"may", "set", "out", "ago", "gen", "mag"})
+#: Words of a range or a list of days: "mar 9 al jue 11 de mayo", "mar. 9 et mer. 10 mai".
+_RANGE_WORDS = LINKING_WORDS - {"of", "the"} | {"al", "au", "a", "et", "y", "e", "le"}
 
 
 def _window(start, end):
@@ -156,35 +183,213 @@ def weekday_dates(weekday: int, *, start, end) -> list[dt.date]:
     )
 
 
-def _textual(text: str):
-    """``(month, day, year, weekday)`` read from words, any of the six languages."""
-    toks = [t for t in _TOKEN.findall(text)]
-    words = [(i, normalize(t)) for i, t in enumerate(toks) if not t[0].isdigit()]
-    nums = {
-        i: int(re.match(r"\d+", t)[0]) for i, t in enumerate(toks) if t[0].isdigit()
+def date_tokens(text: str) -> list[re.Match]:
+    """The words and numbers of ``text``, as matches (an ordinal ending or a dot included).
+
+    >>> [t.group() for t in date_tokens("Sept. 7th, 10:30")]
+    ['Sept.', '7th', '10', '30']
+    """
+    return list(_TOKEN.finditer(text))
+
+
+def pair_days(
+    text: str, toks: list[re.Match], *, taken: Container[int] = (), far: bool = False
+) -> dict[int, int]:
+    """Which month word goes with which day number, as ``{month index: day index}`` in ``toks``.
+
+    Each number serves one month. Days written as one date with their month ("7 May", "May
+    7", "7 de mayo") are paired first; then those with something in between ("May, 7") or
+    that seem to count something else ("10:30 May"); then, with ``far``, those with any one
+    word in between. A token that starts at a position in ``taken`` is left out.
+
+    >>> def pairs(text):
+    ...     toks = date_tokens(text)
+    ...     return [(toks[i].group(), toks[j].group()) for i, j in pair_days(text, toks).items()]
+    >>> pairs("May 30 - June 2"), pairs("at 10:30 May 8"), pairs("mar. 7 mai")
+    ([('May', '30'), ('June', '2')], [('May', '8')], [('mai', '7')])
+    """
+    clocks = {p for m in _CLOCK.finditer(text) for p in range(*m.span())}
+    free = [i for i, t in enumerate(toks) if t.start() not in taken]
+    days = {
+        i: _counts_else(text, toks, i, clocks)
+        for i in free
+        if _is_number(toks[i]) and 1 <= _number(toks[i]) <= 31
     }
-    weekday = next(
-        (
-            weekday_number(w)
-            for _, w in words
-            if len(w) >= 3 and weekday_number(w) is not None
-        ),
-        None,
+
+    def day_is_taken(i):  # in "7/8 May 9 am" the 9 is not the day of May
+        before = toks[i - 1]
+        taken_day = before.start() in taken and _is_number(before)
+        return (
+            i > 0
+            and taken_day
+            and 1 <= _number(before) <= 31  # not the "45" of "10.45 May 7"
+            and _joined(text, before, toks[i])
+        )
+
+    months = [i for i in free if month_number(toks[i].group()) and not day_is_taken(i)]
+    tuesdays: set[int] = set()
+    # from the end: in "mar. 9 - mar. 16 avril" the second one settles the first
+    for i in reversed(months):
+        if _is_weekday(text, toks, i, days, clocks, tuesdays):
+            tuesdays.add(i)
+    pairs: dict[int, int] = {}
+    for allowed in range(3 if far else 2):
+        for i in months:
+            if i in pairs or i in tuesdays:
+                continue
+            for j in (i - 1, i - 2, i + 1, i + 2):
+                if j in days and _looseness(text, toks, i, j, days) == allowed:
+                    pairs[i] = j
+                    del days[j]
+                    break
+    return dict(sorted(pairs.items()))
+
+
+def _joined(text: str, a: re.Match, b: re.Match) -> bool:
+    """Neighbours ``a`` and ``b`` are written as one, with no punctuation or line end."""
+    return bool(_JOINED.fullmatch(text, a.end(), b.start()))
+
+
+def _counts_else(text: str, toks, j: int, clocks: Container[int]) -> bool:
+    """Number ``j`` seems to count something else than the days of a month: "10:30", "9 am",
+    "Gate B3", or the 3 of a heading "Day 3 May 7"."""
+    t = toks[j]
+    if t.start() in clocks or _MEASURED.match(text, t.end()):
+        return True
+    if j == 0:
+        return False
+    before = toks[j - 1]
+    if before.end() == t.start() and before.group()[-1].isalpha():
+        return month_number(before.group()) is None  # not "May7"
+    if normalize(before.group()) != "day":
+        return False
+    return (  # a heading's "Day 3", not "Rest day 7 May"
+        j == 1
+        or toks[j - 2].group()[-1] == "."
+        or not _joined(text, toks[j - 2], before)
     )
-    month = day = year = None
-    for i, w in words:
-        n = month_number(w) if len(w) >= 3 else None
-        if n is None:
-            continue
-        near = [
-            j for j in (i - 1, i + 1, i - 2, i + 2) if j in nums and 1 <= nums[j] <= 31
-        ]
-        if near:
-            month, day = n, nums[near[0]]
-            years = [v for j, v in nums.items() if v >= 1900 and abs(j - i) <= 4]
-            year = years[0] if years else None
+
+
+def _own_day(text: str, toks, i: int, days: Mapping[int, bool]) -> bool:
+    """Whether a day of its own follows the month word ``i``: "apr 2" in "mar 28 - apr 2"."""
+    return days.get(i + 1) is False and _joined(text, toks[i], toks[i + 1])
+
+
+def _looseness(text: str, toks, i: int, j: int, days: Mapping[int, bool]) -> int:
+    """0 when month ``i`` and day ``j`` are written as one date; 2 when a word stands between
+    them; else 1: there is punctuation, the number seems to count something else, or it comes
+    after a month whose name is not English ("ago 7 May"), as only English writes "May 7"."""
+    span = toks[min(i, j) : max(i, j) + 1]
+    if len(span) == 3 and normalize(span[1].group()) not in LINKING_WORDS:
+        return 2
+    joined = all(_joined(text, a, b) for a, b in zip(span, span[1:]))
+    if len(span) == 3 and not joined:
+        return 2
+    after = (
+        j > i
+        and not month_number(toks[i].group(), languages=("en",))
+        and not (  # in "Abr 28-May 2" each month has the day after it
+            j + 1 < len(toks)
+            and month_number(toks[j + 1].group())
+            and _own_day(text, toks, j + 1, days)
+        )
+    )
+    return 0 if joined and not days[j] and not after else 1
+
+
+def _is_weekday(text, toks, i: int, days: Mapping[int, bool], clocks, tuesdays) -> bool:
+    """Whether the month word ``i`` is a weekday here: "mar. 7 mai", "mar. 9 - jeu. 11 mai",
+    "mar 9h30". ``tuesdays`` are the later ones already known to be."""
+    j = i + 1
+    word = toks[i].group()
+    if normalize(word) not in MONTH_OR_WEEKDAY or j not in days:
+        return False
+    if any(
+        k in days and not _looseness(text, toks, i, k, days) for k in (i - 1, i - 2)
+    ):
+        return False  # "9 mar.", "9 de mar"
+    if i and weekday_number(toks[i - 1].group()) is not None:
+        if _joined(text, toks[i - 1], toks[i]):
+            return False  # "Thu Mar 9"
+    if toks[j].start() in clocks:
+        return word[0].islower()  # "mar 9h30", not "Mar 9:10 km walk"
+    month = None
+    for k in range(j + 1, len(toks)):
+        if not _LISTED.fullmatch(text, toks[k - 1].end(), toks[k].start()):
+            return False
+        w = toks[k].group()
+        if month_number(w) is not None and k not in tuesdays:
+            month = k
             break
-    return month, day, year, weekday
+        listed = k in days or weekday_number(w) is not None
+        if not listed and normalize(w) not in _RANGE_WORDS:
+            return False
+    if month is None:
+        return False
+    day = (
+        month - 2 if normalize(toks[month - 1].group()) in LINKING_WORDS else month - 1
+    )
+    if day not in days or (day == j and _own_day(text, toks, month, days)):
+        return False  # "mar 28 - apr 2"
+    # a month name that is not English, with no day after it, has the day before it
+    named = [t.group() for t in toks[j + 1 : month + 1] if _is_date_word(t.group())]
+    also_english = named[-1] in _ENGLISH_WORDS
+    if not all(
+        _is_date_word(w, languages=("en",))
+        for w in named[: -1 if also_english else None]
+    ):
+        return True
+    if day != j or _ORDINAL.search(toks[j].group()):
+        return False
+    if also_english:  # "mar 9 may", not "Mar 9 may work" or "mar 9, may work"
+        span = toks[j : month + 1]
+        joined = all(_joined(text, a, b) for a, b in zip(span, span[1:]))
+        return word[0].islower() and joined
+    return True
+
+
+def _is_number(token: re.Match) -> bool:
+    return token.group()[0].isdecimal()  # what \d matches: not the "²" of "30 m ²"
+
+
+def _number(token: re.Match) -> int:
+    """The number written, or 0 when it is too long to be a day or a year."""
+    digits = re.match(r"\d+", token.group())[0]
+    return int(digits) if len(digits) <= 4 else 0
+
+
+def _is_date_word(word: str, **languages) -> bool:
+    return (
+        month_number(word, **languages) is not None
+        or weekday_number(word, **languages) is not None
+    )
+
+
+def _textual(text: str):
+    """``(month, day, year, weekday, unclear)`` read from words, any of the six languages;
+    ``unclear`` for a text that starts with "mar 9", which may be a Tuesday ("Mar 9" and
+    "9 mar" are in March)."""
+    toks = date_tokens(text)
+    pairs = pair_days(text, toks, far=True)
+    weekdays = (weekday_number(t.group()) for i, t in enumerate(toks) if i not in pairs)
+    weekday = next((n for n in weekdays if n is not None), None)
+    if not pairs:
+        return None, None, None, weekday, False
+    i, j = next(iter(pairs.items()))
+    years = [
+        _number(t)
+        for t in toks[max(i - 4, 0) : i + 5]
+        if _is_number(t) and _number(t) >= 1900
+    ]
+    year = years[0] if years else None
+    word = toks[i].group()
+    unclear = (
+        normalize(word) in MONTH_OR_WEEKDAY
+        and word[0].islower()
+        and (i, j) == (0, 1)  # not "deposit paid mar 9"
+        and weekday is None
+    )
+    return month_number(word), _number(toks[j]), year, weekday, unclear
 
 
 def _by_locale(pool, text, *, order, locale):
@@ -241,7 +446,7 @@ def read_date(
             out["weekday_ok"] = date.weekday() == out["weekday"]
         return out
 
-    month, day, year, weekday = _textual(text)
+    month, day, year, weekday, unclear = _textual(text)
     out["weekday"] = weekday
     if m := _ISO.search(text):
         d = _date_or_none(int(m[1]), int(m[2]), int(m[3]))
@@ -251,6 +456,16 @@ def read_date(
             d = _date_or_none(year, month, day)
             return done(d, "written in full" if d else "no such day", [d] if d else [])
         d, basis = _year_for(month, day, window, ref)
+        if unclear and window and not (d and window[0] <= d <= window[1]):
+            tuesdays = [
+                t
+                for t in weekday_dates(1, start=window[0], end=window[1])
+                if t.day == day
+            ]
+            if len(tuesdays) == 1:
+                out["weekday"] = 1
+                basis = "a Tuesday, the only reading inside the trip"
+                return done(tuesdays[0], basis, [*([d] if d else []), *tuesdays])
         return done(d, basis, [d] if d else [])
     readings = []
     for mo, da, yr in numeric_readings(text, order=order):

@@ -36,7 +36,8 @@ _MONTHS = {
     )
 }
 #: "Day 4 - 5 km walk" is day 4, not days 4 to 5: a unit after the second number unmakes the range.
-_UNIT = r"(?!\s*(?:h|hrs?|hours?|km|kms|mi|miles?|mins?|minutes?|nights?|pm|am)\b)"
+UNITS = r"(?:h|hrs?|hours?|km|kms|mi|miles?|mins?|minutes?|nights?|pm|am)"
+_UNIT = rf"(?!\s*{UNITS}\b)"
 _DAY = re.compile(
     rf"^days?\s+(\d+)(?:\s*(?:[-–—]|to|&|and)\s*(?:days?\s+)?(\d+){_UNIT})?\b\s*[:.\-–—]*\s*(.*)$",
     re.IGNORECASE,
