@@ -163,6 +163,10 @@ def plausible_date(
     return Finding("plausible-date", subject, MET, severity, "", None, "days", ev)
 
 
+#: The longest wait for a 29 February (1896 to 1904, as 1900 was a common year).
+_LEAP_GAP_YEARS = 8
+
+
 def resolve_year(
     month: int, day: int, *, ref, prefer: str = "future"
 ) -> tuple[dt.date, bool]:
@@ -171,27 +175,29 @@ def resolve_year(
     ``prefer="future"`` picks the next occurrence on or after ``ref`` (a trip being planned);
     ``"past"`` the last one on or before it (a trip being recorded). The bool is always
     ``True`` (a year was chosen, not read) so a caller can surface the choice; it exists so
-    no code path forgets that.
+    no code path forgets that. A day that no year has (31 June) raises ``ValueError``.
 
     >>> resolve_year(3, 9, ref="2026-12-19")
     (datetime.date(2027, 3, 9), True)
     >>> resolve_year(12, 1, ref="2026-12-19", prefer="past")
     (datetime.date(2026, 12, 1), True)
+    >>> resolve_year(6, 31, ref="2026-12-19")
+    Traceback (most recent call last):
+        ...
+    ValueError: no year within 8 years after 2026-12-19 has month 6, day 31
     """
     r = as_date(ref)
     if prefer not in ("future", "past"):
         raise ValueError(f"prefer must be 'future' or 'past', not {prefer!r}")
-    for year in (r.year, r.year + 1) if prefer == "future" else (r.year, r.year - 1):
+    step = 1 if prefer == "future" else -1
+    for k in range(_LEAP_GAP_YEARS + 1):
         try:
-            cand = dt.date(year, month, day)
-        except ValueError:  # 29 February in a common year
+            cand = dt.date(r.year + step * k, month, day)
+        except ValueError:  # 29 February in a common year, or a day no year has
             continue
         if (cand >= r) if prefer == "future" else (cand <= r):
             return cand, True
-    step = 1 if prefer == "future" else -1
-    year = r.year + 2 * step
-    while True:  # only 29 February gets here
-        try:
-            return dt.date(year, month, day), True
-        except ValueError:
-            year += step
+    side = "after" if prefer == "future" else "before"
+    raise ValueError(
+        f"no year within {_LEAP_GAP_YEARS} years {side} {r} has month {month}, day {day}"
+    )
