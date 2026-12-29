@@ -93,7 +93,10 @@ _YEAR = re.compile(r"(?:\W*|[^\S\n]+del?[^\S\n]+)\d{4}(?!\w)\.?", re.IGNORECASE)
 #: The year after the last day of a list, on its line, and not a height or a price: "May 7-9,
 #: 2028", not "May 7-9, 2000 m climb".
 _LIST_YEAR = re.compile(
-    r"(?:,?[^\S\n]*|[^\S\n]+del?[^\S\n]+)(?:19|20)\d\d(?!\w|[-:/]\d|[^\S\n]*(?:[^\W\d]|[€$£°%]))"
+    r"(?:,?[^\S\n]*|[^\S\n]+del?[^\S\n]+)(?:19|20)\d\d(?!\w|[-:/]\d|[^\S\n]*(?:[€$£°%]|"
+    r"(?:k?m|met(?:er|re)s?|mi|miles|ft|feet|k?g|lbs?|steps|people|guests|pax|eur|euros?|usd|"
+    r"gbp|chf|isk|nok|sek|dkk|kr|pts|points)\b))",
+    re.IGNORECASE,
 )
 
 CONFIDENCES = ("low", "high")

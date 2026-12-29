@@ -129,7 +129,7 @@ _LABELS = frozenset(
     noche noches semana etapa parada habitacion mesa puerta vuelo asiento
     giorno notte notti settimana tappa camera tavolo volo binario
     tag nacht nachte woche etappe zimmer tisch gleis flug platz
-    noite noites quarto porta voo""".split()
+    noite noites quarto porta voo row bed track pier suite apt pax option dock voucher""".split()
 )
 #: Before a dash the number after these is a count, a time or a heading ("Dinner for 2 - 7
 #: May", "Dia 2 - 7 de maio"); before a word it may be a day ("dia 7 a 9 de maio").
@@ -426,6 +426,9 @@ def _days_before(text: str, toks, first: int, chain) -> list[tuple[int, bool]]:
     out, sure, after = [], True, first
     for j, link in chain:  # "2, 7 and 8 June": the 2 may be of something else
         sure = sure and (link != "comma" or _number(toks[after]) - _number(toks[j]) == 1)
+        if link in _RANGE and "comma" in links[: len(out)]:
+            sure = False  # "Lunch 12-14, 15 and 16 May": its opening hours?
+            out[-1] = (out[-1][0], False)
         out.append((j, sure))
         after = j
     k = after - 1  # and what is the word before them all?
@@ -442,10 +445,13 @@ def _days_before(text: str, toks, first: int, chain) -> list[tuple[int, bool]]:
         k > 0 and _is_number(toks[k - 1]) and _joined(text, toks[k - 1], toks[k])
     )
     if (word in _LABELS and not counted) or (word in _MAY_LABEL and link in _RANGE):
-        return []
+        # "Room 12, 14-16 May": the label's number is the first one only
+        return [(j, False) for j, _ in out[:-1]] if link == "comma" else []
     known = _is_date_word(word) or word in _BEFORE_DAYS | _RANGE_WORDS
     if word in _MAY_LABEL or not (known or link not in ("to", " - ")):  # "Porto 5 - 7 May"
         return [(j, False) for j, _ in out]
+    if not known and link == "comma":  # "Hill Road 14, 15-17 May"
+        out[-1] = (out[-1][0], False)
     return out
 
 
