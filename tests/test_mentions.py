@@ -107,6 +107,38 @@ def test_mar_beside_a_time_is_a_weekday():
     assert [m["kind"] for m in find_dates("mar 9h30 visite", **SPRING)] == ["weekday"]
 
 
+MONTH_FIRST = [
+    ("mar 28", "apr 2", "03-28", "04-02"),
+    ("mar 28", "april 2", "03-28", "04-02"),
+    ("Mar 28", "Abr 2", "03-28", "04-02"),
+    ("MAR 28", "ABR 2", "03-28", "04-02"),
+    ("mar 28", "mar 30", "03-28", "03-30"),
+    ("Abr 28", "May 2", "04-28", "05-02"),
+    ("Mayo 30", "Jun 2", "05-30", "06-02"),
+    ("Mai 30", "Juin 2", "05-30", "06-02"),
+    ("Aug 28", "Sep 2", "08-28", "09-02"),
+    ("Set 28", "Out 2", "09-28", "10-02"),
+]
+
+
+@pytest.mark.parametrize("sep", ["-", "–", "/", " ", " - ", ", ", " to ", "\n"])
+@pytest.mark.parametrize("first, second, d1, d2", MONTH_FIRST)
+def test_two_dates_with_the_month_first(first, second, d1, d2, sep):
+    year = {"start": "2028-01-01", "end": "2028-12-31"}
+    text = f"{first}{sep}{second}"
+    assert dates(text, **year) == [f"2028-{d1}", f"2028-{d2}"]
+    assert str(read_date(text, **year)["date"]) == f"2028-{d1}"
+
+
+def test_a_decimal_before_the_month_is_not_its_day():
+    assert dates("departs 10.45 May 7", **SPRING)[-1] == "2028-05-07"
+
+
+def test_mar_9_in_the_middle_of_a_text_is_march():
+    trip = {"start": "2028-05-01", "end": "2028-05-20"}
+    assert str(read_date("deposit paid mar 9", **trip)["date"]) == "2028-03-09"
+
+
 def test_a_word_between_day_and_month():
     assert str(read_date("7 (Sun) May", **SPRING)["date"]) == "2028-05-07"
     assert dates("7 (Sun) May", **SPRING) == []
@@ -129,6 +161,7 @@ def test_source_check_sees_the_second_date():
         ("mar. 9 mai", "2028-05-09", 1),
         ("mar. 9 avril", "2028-04-09", 1),
         ("mar 9 de mayo", "2028-05-09", 1),
+        ("mar 9 de may", "2028-05-09", 1),
         ("mar 9 may", "2028-05-09", 1),
         ("mar 9 may 9:30", "2028-05-09", 1),
         ("mar. le 9 mai", "2028-05-09", 1),
@@ -189,6 +222,7 @@ def test_items_under_a_heading_of_a_tuesday():
     [
         "Mar 9 may work better for us",
         "Mar 9, may need to rebook",
+        "cant do mar 9, may work the week after",
         "Mar 9th may work",
         "Fri Mar 9 may be better",
         "Mar 9: Avenida 9 de Julio walk",
