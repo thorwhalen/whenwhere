@@ -32,6 +32,7 @@ datetime.date(2029, 1, 2)
 
 | [`MDY_REGIONS`](#whenwhere.reading.MDY_REGIONS)   | Regions that write numeric dates month first (CLDR short date patterns).   |
 |----------------------------------------------------------------|----------------------------------------------------------------------------|
+| [`COUNTED`](#whenwhere.reading.COUNTED)       | "5 nights", not the label of "Nights: 3" or "Day 2".                       |
 | [`LINKING_WORDS`](#whenwhere.reading.LINKING_WORDS) | "7 de mayo", "the 7th of May", "7 d'agosto".                               |
 
 ### Functions
@@ -39,10 +40,20 @@ datetime.date(2029, 1, 2)
 | [`date_order`](#whenwhere.reading.date_order)(locale)                                 | How a writer from `locale` orders a numeric date: `"DMY"`, `"MDY"`, `"YMD"`, or None when the locale does not say (no region, or a region that mixes orders).   |
 |-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`date_tokens`](#whenwhere.reading.date_tokens)(text)                                  | The words and numbers of `text`, as matches (an ordinal ending or a dot included).                                                                              |
+| [`listed_days`](#whenwhere.reading.listed_days)(text, toks, pairs, \*[, taken])        | The other days written under the month of each pair: "7, 8 et 9 mai", "May 7-9".                                                                                |
 | [`numeric_readings`](#whenwhere.reading.numeric_readings)(text, \*[, order])                | The `(month, day, year or None)` readings of the first numeric date in `text`.                                                                                  |
 | [`pair_days`](#whenwhere.reading.pair_days)(text, toks, \*[, taken, far])            | Which month word goes with which day number, as `{month index: day index}` in `toks`.                                                                           |
 | [`read_date`](#whenwhere.reading.read_date)(text, \*[, start, end, ref, order, ...]) | Read the date in `text`: `{date, readings, basis, ambiguous, weekday, weekday_ok}`.                                                                             |
 | [`weekday_dates`](#whenwhere.reading.weekday_dates)(weekday, \*, start, end)             | The dates in `start`..\`\`end\`\` (inclusive) that fall on `weekday` (0 = Monday).                                                                              |
+
+### whenwhere.reading.COUNTED *= re.compile('[^\\\\S\\\\n\\\\t]\*(?:(nights|nuits|noches|notti|noites|nächte|days|jours|días|dias|giorni|tage|people|persons|guests|adults|pax|pers|personnes|personas|persone|pessoas|personen)|(night|day|person|guest|ad, re.IGNORECASE)*
+
+“5 nights”, not the
+label of “Nights: 3” or “Day 2”. Group 1: more than one; 2: one, or an English adjective
+(“a 5 night stay”); 3: one, in the other languages.
+
+* **Type:**
+  Nights, days or people on the line of the number that counts them
 
 ### whenwhere.reading.LINKING_WORDS *= frozenset({'d', 'de', 'del', 'di', 'of', 'the'})*
 
@@ -83,6 +94,27 @@ The words and numbers of `text`, as matches (an ordinal ending or a dot included
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Match`](https://docs.python.org/3/library/re.html#re.Match)]
 
+### whenwhere.reading.listed_days(text, toks, pairs, `*`, taken=())
+
+The other days written under the month of each pair: “7, 8 et 9 mai”, “May 7-9”.
+
+`{month index: [(day index, sure), ...]}`, for the `pairs` of [`pair_days()`](#whenwhere.reading.pair_days), in
+the order of the text. The days go up, and lie on the side of the month where its own
+day is. A range gives its two ends, as they are what is written. Not `sure`: a day that
+the words around it may explain otherwise (“May 7 and 8 friends”, “Porto 5 - 7 May”).
+
+```pycon
+>>> def listed(text):
+...     toks = date_tokens(text)
+...     found = listed_days(text, toks, pair_days(text, toks))
+...     return [toks[j].group() for days in found.values() for j, _ in days]
+>>> listed("7, 8 et 9 mai"), listed("May 7-9"), listed("Room 5 - 7 May")
+(['7', '8'], ['9'], [])
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]]]
+
 ### whenwhere.reading.numeric_readings(text, `*`, order=None)
 
 The `(month, day, year or None)` readings of the first numeric date in `text`.
@@ -102,9 +134,9 @@ The `(month, day, year or None)` readings of the first numeric date in `text`.
 Which month word goes with which day number, as `{month index: day index}` in `toks`.
 
 Each number serves one month. Days written as one date with their month (“7 May”, “May
-7”, “7 de mayo”) are paired first; then those with something in between (“May, 7”) or
-that seem to count something else (“10:30 May”); then, with `far`, those with any one
-word in between. A token that starts at a position in `taken` is left out.
+7”, “7 de mayo”) are paired first; then those that are followed by what they may count
+(“May 7 guests arrive”); then those with something in between (“May, 7”) or that seem to
+be something else (“10:30 May”); then, with `far`, those with any one word in between. A token that starts at a position in `taken` is left out.
 
 ```pycon
 >>> def pairs(text):

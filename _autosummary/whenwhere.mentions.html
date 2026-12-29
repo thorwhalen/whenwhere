@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=f7cdbf68"></script>
+    <script src="../_static/documentation_options.js?v=a83ce22a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.9" />
+  <meta name="docsearch:version" content="0.0.10" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -391,7 +391,9 @@
 <p><a class="reference internal" href="#whenwhere.mentions.find_dates" title="whenwhere.mentions.find_dates"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_dates()</span></code></a> scans free text (a sketch, an email, a supplier’s confirmation) for what
 looks like a date: ISO dates, numeric dates, a day number next to a month name in any of the
 reader’s six languages, weekday names, and relative phrases (“the next day”, “the day after
-the concert”, “le lendemain”). It finds; it does not decide. Each mention is resolved with
+the concert”, “le lendemain”). Days listed under one month (“7, 8 et 9 mai”, “May 7-9”) are
+a mention each; a range gives its two ends, not the days between, which are not written.
+It finds; it does not decide. Each mention is resolved with
 <a class="reference internal" href="whenwhere.reading.html#whenwhere.reading.read_date" title="whenwhere.reading.read_date"><code class="xref py py-func docutils literal notranslate"><span class="pre">whenwhere.reading.read_date()</span></code></a> when a trip window is given, and a relative one is left
 for an anchor (<code class="docutils literal notranslate"><span class="pre">needs_anchor</span></code>).</p>
 <p>Some month and weekday abbreviations are also ordinary words (“may”, “set”, “out”, “ago”,

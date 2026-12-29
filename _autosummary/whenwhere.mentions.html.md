@@ -5,7 +5,9 @@ Find every date mention in a text, with its span, kind and confidence.
 [`find_dates()`](#whenwhere.mentions.find_dates) scans free text (a sketch, an email, a supplier’s confirmation) for what
 looks like a date: ISO dates, numeric dates, a day number next to a month name in any of the
 reader’s six languages, weekday names, and relative phrases (“the next day”, “the day after
-the concert”, “le lendemain”). It finds; it does not decide. Each mention is resolved with
+the concert”, “le lendemain”). Days listed under one month (“7, 8 et 9 mai”, “May 7-9”) are
+a mention each; a range gives its two ends, not the days between, which are not written.
+It finds; it does not decide. Each mention is resolved with
 [`whenwhere.reading.read_date()`](whenwhere.reading.html.md#whenwhere.reading.read_date) when a trip window is given, and a relative one is left
 for an anchor (`needs_anchor`).
 

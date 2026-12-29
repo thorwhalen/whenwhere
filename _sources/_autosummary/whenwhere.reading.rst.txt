@@ -9,6 +9,7 @@ whenwhere.reading
    .. autosummary::
    
       MDY_REGIONS
+      COUNTED
       LINKING_WORDS
    
    .. rubric:: Functions
@@ -17,6 +18,7 @@ whenwhere.reading
    
       date_order
       date_tokens
+      listed_days
       numeric_readings
       pair_days
       read_date

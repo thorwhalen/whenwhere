@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-29 17:54 UTC** from commit 69ce68b on branch master, for **whenwhere 0.0.9** (from pyproject.toml).
+This documentation was built on **2026-12-29 20:27 UTC** from commit 5b92944 on branch master, for **whenwhere 0.0.10** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.9) is behind the latest release on PyPI (0.0.10): `pip install whenwhere` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 69ce68b705d05596ca5df8b5157efd96088665bf |
+| Commit              | 5b92944c2a1ceefba2562037e49ef54289aa8301 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 52579410061                                                                   |
+| Run          | 52606758963                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 69ce68b705d05596ca5df8b5157efd96088665bf (in the history of the built commit) |
+| Event commit | 5b92944c2a1ceefba2562037e49ef54289aa8301 (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.10, newer than the documented version (0.0.9).
+Latest release: 0.0.10, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 69ce68b705d05596ca5df8b5157efd96088665bf
+git checkout 5b92944c2a1ceefba2562037e49ef54289aa8301
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -1,4 +1,4 @@
-> built 2026-12-29 17:54 UTC from 69ce68b (master) · whenwhere 0.0.9. Details: build_info.json
+> built 2026-12-29 20:27 UTC from 5b92944 (master) · whenwhere 0.0.10. Details: build_info.json
 
 # index.html.md
 
@@ -951,7 +951,9 @@ Find every date mention in a text, with its span, kind and confidence.
 [`find_dates()`](_autosummary/whenwhere.mentions.html.md#whenwhere.mentions.find_dates) scans free text (a sketch, an email, a supplier’s confirmation) for what
 looks like a date: ISO dates, numeric dates, a day number next to a month name in any of the
 reader’s six languages, weekday names, and relative phrases (“the next day”, “the day after
-the concert”, “le lendemain”). It finds; it does not decide. Each mention is resolved with
+the concert”, “le lendemain”). Days listed under one month (“7, 8 et 9 mai”, “May 7-9”) are
+a mention each; a range gives its two ends, not the days between, which are not written.
+It finds; it does not decide. Each mention is resolved with
 [`whenwhere.reading.read_date()`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.read_date) when a trip window is given, and a relative one is left
 for an anchor (`needs_anchor`).
 
@@ -1236,6 +1238,7 @@ datetime.date(2029, 1, 2)
 
 | [`MDY_REGIONS`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.MDY_REGIONS)   | Regions that write numeric dates month first (CLDR short date patterns).   |
 |----------------------------------------------------------------|----------------------------------------------------------------------------|
+| [`COUNTED`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.COUNTED)       | "5 nights", not the label of "Nights: 3" or "Day 2".                       |
 | [`LINKING_WORDS`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.LINKING_WORDS) | "7 de mayo", "the 7th of May", "7 d'agosto".                               |
 
 ### Functions
@@ -1243,10 +1246,20 @@ datetime.date(2029, 1, 2)
 | [`date_order`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.date_order)(locale)                                 | How a writer from `locale` orders a numeric date: `"DMY"`, `"MDY"`, `"YMD"`, or None when the locale does not say (no region, or a region that mixes orders).   |
 |-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`date_tokens`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.date_tokens)(text)                                  | The words and numbers of `text`, as matches (an ordinal ending or a dot included).                                                                              |
+| [`listed_days`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.listed_days)(text, toks, pairs, \*[, taken])        | The other days written under the month of each pair: "7, 8 et 9 mai", "May 7-9".                                                                                |
 | [`numeric_readings`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.numeric_readings)(text, \*[, order])                | The `(month, day, year or None)` readings of the first numeric date in `text`.                                                                                  |
 | [`pair_days`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.pair_days)(text, toks, \*[, taken, far])            | Which month word goes with which day number, as `{month index: day index}` in `toks`.                                                                           |
 | [`read_date`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.read_date)(text, \*[, start, end, ref, order, ...]) | Read the date in `text`: `{date, readings, basis, ambiguous, weekday, weekday_ok}`.                                                                             |
 | [`weekday_dates`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.weekday_dates)(weekday, \*, start, end)             | The dates in `start`..\`\`end\`\` (inclusive) that fall on `weekday` (0 = Monday).                                                                              |
+
+### whenwhere.reading.COUNTED *= re.compile('[^\\\\S\\\\n\\\\t]\*(?:(nights|nuits|noches|notti|noites|nächte|days|jours|días|dias|giorni|tage|people|persons|guests|adults|pax|pers|personnes|personas|persone|pessoas|personen)|(night|day|person|guest|ad, re.IGNORECASE)*
+
+“5 nights”, not the
+label of “Nights: 3” or “Day 2”. Group 1: more than one; 2: one, or an English adjective
+(“a 5 night stay”); 3: one, in the other languages.
+
+* **Type:**
+  Nights, days or people on the line of the number that counts them
 
 ### whenwhere.reading.LINKING_WORDS *= frozenset({'d', 'de', 'del', 'di', 'of', 'the'})*
 
@@ -1287,6 +1300,27 @@ The words and numbers of `text`, as matches (an ordinal ending or a dot included
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Match`](https://docs.python.org/3/library/re.html#re.Match)]
 
+### whenwhere.reading.listed_days(text, toks, pairs, `*`, taken=())
+
+The other days written under the month of each pair: “7, 8 et 9 mai”, “May 7-9”.
+
+`{month index: [(day index, sure), ...]}`, for the `pairs` of [`pair_days()`](_autosummary/whenwhere.reading.html.md#whenwhere.reading.pair_days), in
+the order of the text. The days go up, and lie on the side of the month where its own
+day is. A range gives its two ends, as they are what is written. Not `sure`: a day that
+the words around it may explain otherwise (“May 7 and 8 friends”, “Porto 5 - 7 May”).
+
+```pycon
+>>> def listed(text):
+...     toks = date_tokens(text)
+...     found = listed_days(text, toks, pair_days(text, toks))
+...     return [toks[j].group() for days in found.values() for j, _ in days]
+>>> listed("7, 8 et 9 mai"), listed("May 7-9"), listed("Room 5 - 7 May")
+(['7', '8'], ['9'], [])
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]]]
+
 ### whenwhere.reading.numeric_readings(text, `*`, order=None)
 
 The `(month, day, year or None)` readings of the first numeric date in `text`.
@@ -1306,9 +1340,9 @@ The `(month, day, year or None)` readings of the first numeric date in `text`.
 Which month word goes with which day number, as `{month index: day index}` in `toks`.
 
 Each number serves one month. Days written as one date with their month (“7 May”, “May
-7”, “7 de mayo”) are paired first; then those with something in between (“May, 7”) or
-that seem to count something else (“10:30 May”); then, with `far`, those with any one
-word in between. A token that starts at a position in `taken` is left out.
+7”, “7 de mayo”) are paired first; then those that are followed by what they may count
+(“May 7 guests arrive”); then those with something in between (“May, 7”) or that seem to
+be something else (“10:30 May”); then, with `far`, those with any one word in between. A token that starts at a position in `taken` is left out.
 
 ```pycon
 >>> def pairs(text):
@@ -1489,18 +1523,16 @@ Every normalized weekday word, longest first.
 
 # About this build
 
-This documentation was built on **2026-12-29 17:54 UTC** from commit 69ce68b on branch master, for **whenwhere 0.0.9** (from pyproject.toml).
+This documentation was built on **2026-12-29 20:27 UTC** from commit 5b92944 on branch master, for **whenwhere 0.0.10** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.9) is behind the latest release on PyPI (0.0.10): `pip install whenwhere` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 69ce68b705d05596ca5df8b5157efd96088665bf |
+| Commit              | 5b92944c2a1ceefba2562037e49ef54289aa8301 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1511,9 +1543,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/whenwhere                                                          |
-| Run          | 52579410061                                                                   |
+| Run          | 52606758963                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 69ce68b705d05596ca5df8b5157efd96088665bf (in the history of the built commit) |
+| Event commit | 5b92944c2a1ceefba2562037e49ef54289aa8301 (in the history of the built commit) |
 
 ## Tools
 
@@ -1538,13 +1570,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.10, newer than the documented version (0.0.9).
+Latest release: 0.0.10, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/whenwhere && cd whenwhere
-git checkout 69ce68b705d05596ca5df8b5157efd96088665bf
+git checkout 5b92944c2a1ceefba2562037e49ef54289aa8301
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
