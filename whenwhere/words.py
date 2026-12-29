@@ -4,7 +4,10 @@
 :func:`month_number` and :func:`weekday_number` read full names and the usual abbreviations
 (with or without a final dot) in English, German, French, Italian, Spanish and Portuguese,
 ignoring case and accents. A word that means two different things across the supported
-languages is not guessed: it returns ``None`` (see :func:`ambiguous_words`).
+languages is not guessed: it returns ``None`` (see :func:`ambiguous_words`). One that is a
+month in some languages and a weekday in others ("mar": March, or the short form of mardi,
+martedì, martes) is in both tables, and only the words around it settle which it is
+(:data:`MONTH_OR_WEEKDAY`).
 
 >>> month_number("März"), month_number("août"), month_number("Sept."), month_number("dic")
 (3, 8, 9, 12)
@@ -116,6 +119,9 @@ def _index(table, languages: Iterable[str]) -> tuple[dict[str, int], set[str]]:
 
 _MONTH_INDEX, _MONTH_CLASHES = _index(MONTHS, LANGUAGES)
 _WEEKDAY_INDEX, _WEEKDAY_CLASHES = _index(WEEKDAYS, LANGUAGES)
+
+#: Normalized words that name a month in one language and a weekday in another.
+MONTH_OR_WEEKDAY = frozenset(set(_MONTH_INDEX) & set(_WEEKDAY_INDEX))
 
 
 def month_number(word: str, *, languages: Iterable[str] | None = None) -> int | None:

@@ -30,8 +30,12 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
-from whenwhere.reading import read_date
-from whenwhere.words import month_number, normalize, weekday_number
+from whenwhere.reading import (
+    date_tokens,
+    pair_days,
+    read_date,
+)
+from whenwhere.words import normalize, weekday_number
 
 #: Abbreviations that are also common words in one of the languages read.
 DFLT_RISKY_WORDS = frozenset(
@@ -59,13 +63,10 @@ _ISO = re.compile(r"\b\d{4}-\d{1,2}-\d{1,2}\b")
 _NUMERIC = re.compile(
     r"(?<![\d:.,])\d{1,2}\s*[./]\s*\d{1,2}(?:\s*[./]\s*\d{2,4})?(?![\d:])"
 )
-_TOKEN = re.compile(r"[^\W\d_]+\.?|\d+(?:st|nd|rd|th|er|º|ª)?\.?", re.UNICODE)
+#: The year after a day and its month: "May 7, 2028", "7 de mayo de 2028", not "the 1950s".
+_YEAR = re.compile(r"(?:\W*|[^\S\n]+del?[^\S\n]+)\d{4}(?!\w)\.?", re.IGNORECASE)
 
 CONFIDENCES = ("low", "high")
-
-
-def _overlaps(span, taken) -> bool:
-    return any(span[0] < b and a < span[1] for a, b in taken)
 
 
 def find_dates(
@@ -88,12 +89,12 @@ def find_dates(
         raise ValueError(f"min_confidence must be one of {CONFIDENCES}")
     risky = {normalize(w) for w in risky_words}
     found: list[dict] = []
-    taken: list[tuple[int, int]] = []
+    taken: set[int] = set()  # the positions of the characters already in a mention
 
     def add(span, kind, confidence="high", **extra):
-        if _overlaps(span, taken):
+        if not taken.isdisjoint(range(*span)):
             return
-        taken.append(span)
+        taken.update(range(*span))
         found.append({"text": text[span[0]:span[1]], "span": span, "kind": kind,
                       "confidence": confidence, **extra})  # fmt: skip
 
@@ -103,28 +104,20 @@ def find_dates(
     for rx in (_ISO, _NUMERIC):
         for m in rx.finditer(text):
             add(m.span(), "date")
-    toks = list(_TOKEN.finditer(text))
+    toks = date_tokens(text)
+    pairs = pair_days(text, toks, taken=taken)
+
     for i, t in enumerate(toks):
         word = t.group()
-        if word[0].isdigit():
-            continue
         w = normalize(word)
-        if len(w) < 3:
-            continue
         low = w in risky and not word[0].isupper() and not word.endswith(".")
-        if month_number(w) is not None:
-            near = [j for j in (i - 1, i + 1) if 0 <= j < len(toks)
-                    and toks[j].group()[0].isdigit()
-                    and 1 <= int(re.match(r"\d+", toks[j].group())[0]) <= 31]  # fmt: skip
-            if near:
-                lo, hi = min(i, near[0]), max(i, near[0])
-                if hi + 1 < len(toks) and re.fullmatch(r"\d{4}", toks[hi + 1].group()):
-                    hi += 1
-                add(
-                    (toks[lo].start(), toks[hi].end()), "date", "low" if low else "high"
-                )
-                continue
-        if weekday_number(w) is not None:
+        if i in pairs:
+            begin, stop = toks[min(i, pairs[i])].start(), toks[max(i, pairs[i])].end()
+            year = _YEAR.match(text, stop)
+            if year and taken.isdisjoint(range(*year.span())):
+                stop = year.end()
+            add((begin, stop), "date", "low" if low else "high")
+        elif weekday_number(w) is not None:
             add(t.span(), "weekday", "low" if low else "high")
     found.sort(key=lambda m: m["span"][0])
     out = []
