@@ -95,9 +95,14 @@ DFLT_ANCHORED_DAY = {
     r"\btag nach\s+(?:de[mrn]|eine[mr]|unsere[mrn]|unserem|ihre[mr]|meine[mr])\b": 1,
     r"\bfolgetag\s+(?:des|der)\b": 1,
 }  # fmt: skip
-_DETERMINER = re.compile(r"(?:the|our|my|his|her|their|your|an?|el|la|le|il|lo)\s+", re.IGNORECASE)
+_DETERMINER = re.compile(
+    r"(?:the|our|my|his|her|their|your|an?|el|la|le|il|lo)\s+", re.IGNORECASE
+)
 #: Where the name ends: "the concert at the opera", "the concert, early".
-_NAME_END = re.compile(r"[,;:.!?()|\n\"”»]|\s(?:at|in|on|en|à|au|im|am|a|no|na|em|sur|from)\s", re.IGNORECASE)
+_NAME_END = re.compile(
+    r"[,;:.!?()|\n\"”»]|\s(?:at|in|on|en|à|au|im|am|a|no|na|em|sur|from)\s",
+    re.IGNORECASE,
+)
 
 #: Where an item's date came from, from strongest to weakest.
 DATE_SOURCES = (
@@ -252,7 +257,9 @@ def complete_dates(
                 if named:
                     counted = _from_name(named[0], named[2], out, **window)
                     said = date  # "Concert 9 May; the day after the concert": the concert's
-                    if date and not (counted and _resolve_inferred(counted, out)[0] == date):
+                    if date and not (
+                        counted and _resolve_inferred(counted, out)[0] == date
+                    ):
                         date = source = None
         if date is None and current is not None and not named:
             date, basis, source = current, "under its heading", "heading"

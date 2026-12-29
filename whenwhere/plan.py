@@ -86,7 +86,9 @@ def _days_carried(it: Mapping, spanning_categories: Iterable[str]):
             continue
         spans = category in spanning
         if spans and category in DFLT_TRANSIT_CATEGORIES:
-            days.add(last)  # the arrival; a cruise that ends may hide a missed flight home
+            days.add(
+                last
+            )  # the arrival; a cruise that ends may hide a missed flight home
         longer.append((first, last, spans, item))
     return days, longer
 

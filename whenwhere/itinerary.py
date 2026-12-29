@@ -63,7 +63,16 @@ DFLT_TRANSIT_CATEGORIES = frozenset(
 #: Categories of an item that fills the days from its ``date`` to its ``end_date``. Any other
 #: (a hotel, a hired car, a pass) is booked for those days and says nothing of what is done.
 DFLT_SPANNING_CATEGORIES = (DFLT_TRANSIT_CATEGORIES - {"car"}) | frozenset(
-    {"cruise", "trek", "tour", "expedition", "safari", "retreat", "festival", "conference"}
+    {
+        "cruise",
+        "trek",
+        "tour",
+        "expedition",
+        "safari",
+        "retreat",
+        "festival",
+        "conference",
+    }
 )
 #: How far from the day's base an activity may be before it looks like the wrong day.
 DFLT_MAX_DAY_RADIUS_KM = 120.0
