@@ -5,7 +5,10 @@ Month and weekday names in several languages, as numbers.
 [`month_number()`](#whenwhere.words.month_number) and [`weekday_number()`](#whenwhere.words.weekday_number) read full names and the usual abbreviations
 (with or without a final dot) in English, German, French, Italian, Spanish and Portuguese,
 ignoring case and accents. A word that means two different things across the supported
-languages is not guessed: it returns `None` (see [`ambiguous_words()`](#whenwhere.words.ambiguous_words)).
+languages is not guessed: it returns `None` (see [`ambiguous_words()`](#whenwhere.words.ambiguous_words)). One that is a
+month in some languages and a weekday in others (“mar”: March, or the short form of mardi,
+martedì, martes) is in both tables, and only the words around it settle which it is
+([`MONTH_OR_WEEKDAY`](#whenwhere.words.MONTH_OR_WEEKDAY)).
 
 ```pycon
 >>> month_number("März"), month_number("août"), month_number("Sept."), month_number("dic")
@@ -18,9 +21,10 @@ True
 
 ### Module Attributes
 
-| [`MONTHS`](#whenwhere.words.MONTHS)   | full name, then abbreviations.                  |
-|-----------------------------------------------------------|-------------------------------------------------|
-| [`WEEKDAYS`](#whenwhere.words.WEEKDAYS) | too many are ordinary words ("do", "so", "mi"). |
+| [`MONTHS`](#whenwhere.words.MONTHS)           | full name, then abbreviations.                                               |
+|-------------------------------------------------------------------|------------------------------------------------------------------------------|
+| [`WEEKDAYS`](#whenwhere.words.WEEKDAYS)         | too many are ordinary words ("do", "so", "mi").                              |
+| [`MONTH_OR_WEEKDAY`](#whenwhere.words.MONTH_OR_WEEKDAY) | Normalized words that name a month in one language and a weekday in another. |
 
 ### Functions
 
@@ -38,6 +42,10 @@ full name, then abbreviations.
 
 * **Type:**
   Month names per language, January first. Each entry
+
+### whenwhere.words.MONTH_OR_WEEKDAY *= frozenset({'mar'})*
+
+Normalized words that name a month in one language and a weekday in another.
 
 ### whenwhere.words.WEEKDAYS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...], ...]]* *= {'de': (('montag',), ('dienstag',), ('mittwoch',), ('donnerstag',), ('freitag',), ('samstag', 'sonnabend'), ('sonntag',)), 'en': (('monday', 'mon'), ('tuesday', 'tue', 'tues'), ('wednesday', 'wed'), ('thursday', 'thu', 'thur', 'thurs'), ('friday', 'fri'), ('saturday', 'sat'), ('sunday', 'sun')), 'es': (('lunes', 'lun'), ('martes', 'mar'), ('miércoles', 'mié'), ('jueves', 'jue'), ('viernes', 'vie'), ('sábado', 'sáb'), ('domingo', 'dom')), 'fr': (('lundi', 'lun'), ('mardi', 'mar'), ('mercredi', 'mer'), ('jeudi', 'jeu'), ('vendredi', 'ven'), ('samedi', 'sam'), ('dimanche', 'dim')), 'it': (('lunedì', 'lun'), ('martedì', 'mar'), ('mercoledì', 'mer'), ('giovedì', 'gio'), ('venerdì', 'ven'), ('sabato', 'sab'), ('domenica', 'dom')), 'pt': (('segunda-feira', 'segunda', 'seg'), ('terça-feira', 'terça', 'ter'), ('quarta-feira', 'quarta', 'qua'), ('quinta-feira', 'quinta', 'qui'), ('sexta-feira', 'sexta', 'sex'), ('sábado', 'sáb'), ('domingo', 'dom'))}*
 

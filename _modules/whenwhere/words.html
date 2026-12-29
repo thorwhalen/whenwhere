@@ -41,7 +41,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="../../_static/documentation_options.js?v=53b53b71"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -705,7 +705,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">:func:`month_number` and :func:`weekday_number` read full names and the usual abbreviations</span>
 <span class="sd">(with or without a final dot) in English, German, French, Italian, Spanish and Portuguese,</span>
 <span class="sd">ignoring case and accents. A word that means two different things across the supported</span>
-<span class="sd">languages is not guessed: it returns ``None`` (see :func:`ambiguous_words`).</span>
+<span class="sd">languages is not guessed: it returns ``None`` (see :func:`ambiguous_words`). One that is a</span>
+<span class="sd">month in some languages and a weekday in others ("mar": March, or the short form of mardi,</span>
+<span class="sd">martedì, martes) is in both tables, and only the words around it settle which it is</span>
+<span class="sd">(:data:`MONTH_OR_WEEKDAY`).</span>
 
 <span class="sd">&gt;&gt;&gt; month_number("März"), month_number("août"), month_number("Sept."), month_number("dic")</span>
 <span class="sd">(3, 8, 9, 12)</span>
@@ -820,6 +823,9 @@ window.runMermaid = runMermaid;</script>
 
 <span class="n">_MONTH_INDEX</span><span class="p">,</span> <span class="n">_MONTH_CLASHES</span> <span class="o">=</span> <span class="n">_index</span><span class="p">(</span><span class="n">MONTHS</span><span class="p">,</span> <span class="n">LANGUAGES</span><span class="p">)</span>
 <span class="n">_WEEKDAY_INDEX</span><span class="p">,</span> <span class="n">_WEEKDAY_CLASHES</span> <span class="o">=</span> <span class="n">_index</span><span class="p">(</span><span class="n">WEEKDAYS</span><span class="p">,</span> <span class="n">LANGUAGES</span><span class="p">)</span>
+
+<span class="c1">#: Normalized words that name a month in one language and a weekday in another.</span>
+<span class="n">MONTH_OR_WEEKDAY</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">_MONTH_INDEX</span><span class="p">)</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">_WEEKDAY_INDEX</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="month_number">

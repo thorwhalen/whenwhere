@@ -41,7 +41,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="../../_static/documentation_options.js?v=53b53b71"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -712,7 +712,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">  wins; if both fit, nothing is chosen and the caller asks;</span>
 <span class="sd">- a missing year comes from the trip's window, which handles a trip across the December to</span>
 <span class="sd">  January turn; with no window, from the reference date (:func:`whenwhere.resolve_year`);</span>
-<span class="sd">- a weekday that disagrees with the date is reported, not corrected.</span>
+<span class="sd">- a weekday that disagrees with the date is reported, not corrected;</span>
+<span class="sd">- "mar" is March or Tuesday (mardi, martedì, martes), as the words around it say.</span>
 
 <span class="sd">&gt;&gt;&gt; r = read_date("07/05", start="2028-05-03", end="2028-05-12")</span>
 <span class="sd">&gt;&gt;&gt; r["date"], r["readings"], r["basis"]</span>
@@ -722,15 +723,24 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">&gt;&gt;&gt; r = read_date("Mittwoch, 3. Mai", start="2028-05-01", end="2028-05-09")</span>
 <span class="sd">&gt;&gt;&gt; r["date"], r["weekday_ok"]</span>
 <span class="sd">(datetime.date(2028, 5, 3), True)</span>
+<span class="sd">&gt;&gt;&gt; [str(read_date(t, start="2028-03-01", end="2028-05-31")["date"]) for t in ("Mar 9", "mar. 9 mai")]</span>
+<span class="sd">['2028-03-09', '2028-05-09']</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Container</span><span class="p">,</span> <span class="n">Mapping</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">whenwhere.dates</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_date</span><span class="p">,</span> <span class="n">resolve_year</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">whenwhere.words</span><span class="w"> </span><span class="kn">import</span> <span class="n">month_number</span><span class="p">,</span> <span class="n">normalize</span><span class="p">,</span> <span class="n">weekday_number</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">whenwhere.headings</span><span class="w"> </span><span class="kn">import</span> <span class="n">UNITS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">whenwhere.words</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MONTH_OR_WEEKDAY</span><span class="p">,</span>
+    <span class="n">month_number</span><span class="p">,</span>
+    <span class="n">normalize</span><span class="p">,</span>
+    <span class="n">weekday_number</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">ORDERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"DMY"</span><span class="p">,</span> <span class="s2">"MDY"</span><span class="p">)</span>
 
@@ -771,8 +781,25 @@ window.runMermaid = runMermaid;</script>
     <span class="sa">r</span><span class="s2">"(?&lt;![\d:])(\d{1,2})\s*[./-]\s*(\d{1,2})(?:\s*[./-]\s*(\d{2,4}))?(?![\d:])"</span>
 <span class="p">)</span>
 <span class="n">_TOKEN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
-    <span class="sa">r</span><span class="s2">"[^\W\d_]+(?:-feira)?\.?|\d+(?:st|nd|rd|th|er|º|ª|\.)?"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">UNICODE</span>
+    <span class="sa">r</span><span class="s2">"[^\W\d_]+(?:-feira)?\.?|\d+(?:st|nd|rd|th|er|º|ª|°)?\.?"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span>
 <span class="p">)</span>
+<span class="c1">#: A time of day: "10:30", "9h", "9h30".</span>
+<span class="n">_CLOCK</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\d{1,2}(?::\d</span><span class="si">{2}</span><span class="s2">|h(?:\d</span><span class="si">{2}</span><span class="s2">)?\b)"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+<span class="c1">#: What follows a number that is a time, a distance or a count of nights: "9 am", "12 km",</span>
+<span class="c1">#: or a price ("25 €", but the sign of "Apr 2 $450" belongs to the 450).</span>
+<span class="n">_MEASURED</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"\s*(?:</span><span class="si">{</span><span class="n">UNITS</span><span class="si">}</span><span class="s2">\b|[€$£](?!\s*\d))"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+<span class="c1">#: What may stand between a day and its month when the two are written as one date.</span>
+<span class="n">_JOINED</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^\S\n]*|[-–/'’]"</span><span class="p">)</span>
+<span class="c1">#: What may stand between two days of a range or a list.</span>
+<span class="n">_LISTED</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^\S\n]*[-–/,]?[^\S\n]*"</span><span class="p">)</span>
+<span class="c1">#: An English ordinal: "9th".</span>
+<span class="n">_ORDINAL</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:st|nd|rd|th)\b"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+<span class="c1">#: Words that link a day and a month: "7 de mayo", "the 7th of May", "7 d'agosto".</span>
+<span class="n">LINKING_WORDS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"de"</span><span class="p">,</span> <span class="s2">"del"</span><span class="p">,</span> <span class="s2">"di"</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">,</span> <span class="s2">"of"</span><span class="p">,</span> <span class="s2">"the"</span><span class="p">})</span>
+<span class="c1">#: Month abbreviations that are also English words: "Mar 9 may work", "12 set lunches".</span>
+<span class="n">_ENGLISH_WORDS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"may"</span><span class="p">,</span> <span class="s2">"set"</span><span class="p">,</span> <span class="s2">"out"</span><span class="p">,</span> <span class="s2">"ago"</span><span class="p">,</span> <span class="s2">"gen"</span><span class="p">,</span> <span class="s2">"mag"</span><span class="p">})</span>
+<span class="c1">#: Words of a range or a list of days: "mar 9 al jue 11 de mayo", "mar. 9 et mer. 10 mai".</span>
+<span class="n">_RANGE_WORDS</span> <span class="o">=</span> <span class="n">LINKING_WORDS</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"of"</span><span class="p">,</span> <span class="s2">"the"</span><span class="p">}</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"al"</span><span class="p">,</span> <span class="s2">"au"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"et"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="s2">"e"</span><span class="p">,</span> <span class="s2">"le"</span><span class="p">}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_window</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">):</span>
@@ -866,35 +893,219 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_textual</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""``(month, day, year, weekday)`` read from words, any of the six languages."""</span>
-    <span class="n">toks</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">_TOKEN</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">text</span><span class="p">)]</span>
-    <span class="n">words</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">normalize</span><span class="p">(</span><span class="n">t</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">toks</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()]</span>
-    <span class="n">nums</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\d+"</span><span class="p">,</span> <span class="n">t</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">toks</span><span class="p">)</span> <span class="k">if</span> <span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span>
+<div class="viewcode-block" id="date_tokens">
+<a class="viewcode-back" href="../../_autosummary/whenwhere.reading.html#whenwhere.reading.date_tokens">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">date_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The words and numbers of ``text``, as matches (an ordinal ending or a dot included).</span>
+
+<span class="sd">    &gt;&gt;&gt; [t.group() for t in date_tokens("Sept. 7th, 10:30")]</span>
+<span class="sd">    ['Sept.', '7th', '10', '30']</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">_TOKEN</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="n">text</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="pair_days">
+<a class="viewcode-back" href="../../_autosummary/whenwhere.reading.html#whenwhere.reading.pair_days">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pair_days</span><span class="p">(</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">toks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">taken</span><span class="p">:</span> <span class="n">Container</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span> <span class="n">far</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Which month word goes with which day number, as ``{month index: day index}`` in ``toks``.</span>
+
+<span class="sd">    Each number serves one month. Days written as one date with their month ("7 May", "May</span>
+<span class="sd">    7", "7 de mayo") are paired first; then those with something in between ("May, 7") or</span>
+<span class="sd">    that seem to count something else ("10:30 May"); then, with ``far``, those with any one</span>
+<span class="sd">    word in between. A token that starts at a position in ``taken`` is left out.</span>
+
+<span class="sd">    &gt;&gt;&gt; def pairs(text):</span>
+<span class="sd">    ...     toks = date_tokens(text)</span>
+<span class="sd">    ...     return [(toks[i].group(), toks[j].group()) for i, j in pair_days(text, toks).items()]</span>
+<span class="sd">    &gt;&gt;&gt; pairs("May 30 - June 2"), pairs("at 10:30 May 8"), pairs("mar. 7 mai")</span>
+<span class="sd">    ([('May', '30'), ('June', '2')], [('May', '8')], [('mai', '7')])</span>
+<span class="sd">    """</span>
+    <span class="n">clocks</span> <span class="o">=</span> <span class="p">{</span><span class="n">p</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">_CLOCK</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="o">*</span><span class="n">m</span><span class="o">.</span><span class="n">span</span><span class="p">())}</span>
+    <span class="n">free</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">toks</span><span class="p">)</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">taken</span><span class="p">]</span>
+    <span class="n">days</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">i</span><span class="p">:</span> <span class="n">_counts_else</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">clocks</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">free</span>
+        <span class="k">if</span> <span class="n">_is_number</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="ow">and</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">_number</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">31</span>
     <span class="p">}</span>
-    <span class="n">weekday</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
-        <span class="p">(</span>
-            <span class="n">weekday_number</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">weekday_number</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="p">),</span>
-        <span class="kc">None</span><span class="p">,</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">day_is_taken</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>  <span class="c1"># in "7/8 May 9 am" the 9 is not the day of May</span>
+        <span class="n">before</span> <span class="o">=</span> <span class="n">toks</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">taken_day</span> <span class="o">=</span> <span class="n">before</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="ow">in</span> <span class="n">taken</span> <span class="ow">and</span> <span class="n">_is_number</span><span class="p">(</span><span class="n">before</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span>
+            <span class="ow">and</span> <span class="n">taken_day</span>
+            <span class="ow">and</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">_number</span><span class="p">(</span><span class="n">before</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">31</span>  <span class="c1"># not the "45" of "10.45 May 7"</span>
+            <span class="ow">and</span> <span class="n">_joined</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">before</span><span class="p">,</span> <span class="n">toks</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="p">)</span>
+
+    <span class="n">months</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">free</span> <span class="k">if</span> <span class="n">month_number</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">())</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">day_is_taken</span><span class="p">(</span><span class="n">i</span><span class="p">)]</span>
+    <span class="n">tuesdays</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="c1"># from the end: in "mar. 9 - mar. 16 avril" the second one settles the first</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">months</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">_is_weekday</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="n">clocks</span><span class="p">,</span> <span class="n">tuesdays</span><span class="p">):</span>
+            <span class="n">tuesdays</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="n">pairs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">allowed</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span> <span class="k">if</span> <span class="n">far</span> <span class="k">else</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">months</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">pairs</span> <span class="ow">or</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">tuesdays</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">days</span> <span class="ow">and</span> <span class="n">_looseness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">days</span><span class="p">)</span> <span class="o">==</span> <span class="n">allowed</span><span class="p">:</span>
+                    <span class="n">pairs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">j</span>
+                    <span class="k">del</span> <span class="n">days</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                    <span class="k">break</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">pairs</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_joined</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Neighbours ``a`` and ``b`` are written as one, with no punctuation or line end."""</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_JOINED</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">end</span><span class="p">(),</span> <span class="n">b</span><span class="o">.</span><span class="n">start</span><span class="p">()))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_counts_else</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">j</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">clocks</span><span class="p">:</span> <span class="n">Container</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Number ``j`` seems to count something else than the days of a month: "10:30", "9 am",</span>
+<span class="sd">    "Gate B3", or the 3 of a heading "Day 3 May 7"."""</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">toks</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="ow">in</span> <span class="n">clocks</span> <span class="ow">or</span> <span class="n">_MEASURED</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">end</span><span class="p">()):</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">if</span> <span class="n">j</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="n">toks</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">before</span><span class="o">.</span><span class="n">end</span><span class="p">()</span> <span class="o">==</span> <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="ow">and</span> <span class="n">before</span><span class="o">.</span><span class="n">group</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">isalpha</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">month_number</span><span class="p">(</span><span class="n">before</span><span class="o">.</span><span class="n">group</span><span class="p">())</span> <span class="ow">is</span> <span class="kc">None</span>  <span class="c1"># not "May7"</span>
+    <span class="k">if</span> <span class="n">normalize</span><span class="p">(</span><span class="n">before</span><span class="o">.</span><span class="n">group</span><span class="p">())</span> <span class="o">!=</span> <span class="s2">"day"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="p">(</span>  <span class="c1"># a heading's "Day 3", not "Rest day 7 May"</span>
+        <span class="n">j</span> <span class="o">==</span> <span class="mi">1</span>
+        <span class="ow">or</span> <span class="n">toks</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"."</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">_joined</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">2</span><span class="p">],</span> <span class="n">before</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="n">month</span> <span class="o">=</span> <span class="n">day</span> <span class="o">=</span> <span class="n">year</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span><span class="p">:</span>
-        <span class="n">n</span> <span class="o">=</span> <span class="n">month_number</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">continue</span>
-        <span class="n">near</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">j</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)</span> <span class="k">if</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">nums</span> <span class="ow">and</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">nums</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">31</span>
-        <span class="p">]</span>
-        <span class="k">if</span> <span class="n">near</span><span class="p">:</span>
-            <span class="n">month</span><span class="p">,</span> <span class="n">day</span> <span class="o">=</span> <span class="n">n</span><span class="p">,</span> <span class="n">nums</span><span class="p">[</span><span class="n">near</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
-            <span class="n">years</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">nums</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="mi">1900</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">j</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">4</span><span class="p">]</span>
-            <span class="n">year</span> <span class="o">=</span> <span class="n">years</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">years</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_own_day</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">days</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">bool</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether a day of its own follows the month word ``i``: "apr 2" in "mar 28 - apr 2"."""</span>
+    <span class="k">return</span> <span class="n">days</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span> <span class="ow">and</span> <span class="n">_joined</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">toks</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_looseness</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">j</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">days</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">bool</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""0 when month ``i`` and day ``j`` are written as one date; 2 when a word stands between</span>
+<span class="sd">    them; else 1: there is punctuation, the number seems to count something else, or it comes</span>
+<span class="sd">    after a month whose name is not English ("ago 7 May"), as only English writes "May 7"."""</span>
+    <span class="n">span</span> <span class="o">=</span> <span class="n">toks</span><span class="p">[</span><span class="nb">min</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span> <span class="p">:</span> <span class="nb">max</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">span</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">normalize</span><span class="p">(</span><span class="n">span</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">())</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">LINKING_WORDS</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">2</span>
+    <span class="n">joined</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span><span class="n">_joined</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">span</span><span class="p">,</span> <span class="n">span</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">span</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">joined</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">2</span>
+    <span class="n">after</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">j</span> <span class="o">&gt;</span> <span class="n">i</span>
+        <span class="ow">and</span> <span class="ow">not</span> <span class="n">month_number</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">(),</span> <span class="n">languages</span><span class="o">=</span><span class="p">(</span><span class="s2">"en"</span><span class="p">,))</span>
+        <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span>  <span class="c1"># in "Abr 28-May 2" each month has the day after it</span>
+            <span class="n">j</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">toks</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">month_number</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">())</span>
+            <span class="ow">and</span> <span class="n">_own_day</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">days</span><span class="p">)</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">joined</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">days</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">after</span> <span class="k">else</span> <span class="mi">1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_weekday</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">days</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">bool</span><span class="p">],</span> <span class="n">clocks</span><span class="p">,</span> <span class="n">tuesdays</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the month word ``i`` is a weekday here: "mar. 7 mai", "mar. 9 - jeu. 11 mai",</span>
+<span class="sd">    "mar 9h30". ``tuesdays`` are the later ones already known to be."""</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">word</span> <span class="o">=</span> <span class="n">toks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">normalize</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">MONTH_OR_WEEKDAY</span> <span class="ow">or</span> <span class="n">j</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">days</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="n">k</span> <span class="ow">in</span> <span class="n">days</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_looseness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">days</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>  <span class="c1"># "9 mar.", "9 de mar"</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="ow">and</span> <span class="n">weekday_number</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">())</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">_joined</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">toks</span><span class="p">[</span><span class="n">i</span><span class="p">]):</span>
+            <span class="k">return</span> <span class="kc">False</span>  <span class="c1"># "Thu Mar 9"</span>
+    <span class="k">if</span> <span class="n">toks</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="ow">in</span> <span class="n">clocks</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">word</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">islower</span><span class="p">()</span>  <span class="c1"># "mar 9h30", not "Mar 9:10 km walk"</span>
+    <span class="n">month</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">toks</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">_LISTED</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">end</span><span class="p">(),</span> <span class="n">toks</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">start</span><span class="p">()):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">toks</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">month_number</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tuesdays</span><span class="p">:</span>
+            <span class="n">month</span> <span class="o">=</span> <span class="n">k</span>
             <span class="k">break</span>
-    <span class="k">return</span> <span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="p">,</span> <span class="n">year</span><span class="p">,</span> <span class="n">weekday</span>
+        <span class="n">listed</span> <span class="o">=</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">days</span> <span class="ow">or</span> <span class="n">weekday_number</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">listed</span> <span class="ow">and</span> <span class="n">normalize</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_RANGE_WORDS</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="n">month</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">day</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">month</span> <span class="o">-</span> <span class="mi">2</span> <span class="k">if</span> <span class="n">normalize</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">month</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">())</span> <span class="ow">in</span> <span class="n">LINKING_WORDS</span> <span class="k">else</span> <span class="n">month</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">day</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">days</span> <span class="ow">or</span> <span class="p">(</span><span class="n">day</span> <span class="o">==</span> <span class="n">j</span> <span class="ow">and</span> <span class="n">_own_day</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">month</span><span class="p">,</span> <span class="n">days</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="kc">False</span>  <span class="c1"># "mar 28 - apr 2"</span>
+    <span class="c1"># a month name that is not English, with no day after it, has the day before it</span>
+    <span class="n">named</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">group</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">toks</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">month</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">_is_date_word</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">group</span><span class="p">())]</span>
+    <span class="n">also_english</span> <span class="o">=</span> <span class="n">named</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="ow">in</span> <span class="n">_ENGLISH_WORDS</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span>
+        <span class="n">_is_date_word</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">languages</span><span class="o">=</span><span class="p">(</span><span class="s2">"en"</span><span class="p">,))</span>
+        <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">named</span><span class="p">[:</span> <span class="o">-</span><span class="mi">1</span> <span class="k">if</span> <span class="n">also_english</span> <span class="k">else</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">if</span> <span class="n">day</span> <span class="o">!=</span> <span class="n">j</span> <span class="ow">or</span> <span class="n">_ORDINAL</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">()):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="n">also_english</span><span class="p">:</span>  <span class="c1"># "mar 9 may", not "Mar 9 may work" or "mar 9, may work"</span>
+        <span class="n">span</span> <span class="o">=</span> <span class="n">toks</span><span class="p">[</span><span class="n">j</span> <span class="p">:</span> <span class="n">month</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">joined</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span><span class="n">_joined</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">span</span><span class="p">,</span> <span class="n">span</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+        <span class="k">return</span> <span class="n">word</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">islower</span><span class="p">()</span> <span class="ow">and</span> <span class="n">joined</span>
+    <span class="k">return</span> <span class="kc">True</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_number</span><span class="p">(</span><span class="n">token</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">token</span><span class="o">.</span><span class="n">group</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">isdecimal</span><span class="p">()</span>  <span class="c1"># what \d matches: not the "²" of "30 m ²"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_number</span><span class="p">(</span><span class="n">token</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The number written, or 0 when it is too long to be a day or a year."""</span>
+    <span class="n">digits</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\d+"</span><span class="p">,</span> <span class="n">token</span><span class="o">.</span><span class="n">group</span><span class="p">())[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">digits</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">digits</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">4</span> <span class="k">else</span> <span class="mi">0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_date_word</span><span class="p">(</span><span class="n">word</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">languages</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">month_number</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">**</span><span class="n">languages</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="ow">or</span> <span class="n">weekday_number</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">**</span><span class="n">languages</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_textual</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""``(month, day, year, weekday, unclear)`` read from words, any of the six languages;</span>
+<span class="sd">    ``unclear`` for a text that starts with "mar 9", which may be a Tuesday ("Mar 9" and</span>
+<span class="sd">    "9 mar" are in March)."""</span>
+    <span class="n">toks</span> <span class="o">=</span> <span class="n">date_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="n">pair_days</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">,</span> <span class="n">far</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">weekdays</span> <span class="o">=</span> <span class="p">(</span><span class="n">weekday_number</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">group</span><span class="p">())</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">toks</span><span class="p">)</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">)</span>
+    <span class="n">weekday</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">weekdays</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">weekday</span><span class="p">,</span> <span class="kc">False</span>
+    <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">pairs</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span>
+    <span class="n">years</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">_number</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">toks</span><span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">5</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">_is_number</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_number</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">1900</span>
+    <span class="p">]</span>
+    <span class="n">year</span> <span class="o">=</span> <span class="n">years</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">years</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">word</span> <span class="o">=</span> <span class="n">toks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">()</span>
+    <span class="n">unclear</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">normalize</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="ow">in</span> <span class="n">MONTH_OR_WEEKDAY</span>
+        <span class="ow">and</span> <span class="n">word</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">islower</span><span class="p">()</span>
+        <span class="ow">and</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># not "deposit paid mar 9"</span>
+        <span class="ow">and</span> <span class="n">weekday</span> <span class="ow">is</span> <span class="kc">None</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">month_number</span><span class="p">(</span><span class="n">word</span><span class="p">),</span> <span class="n">_number</span><span class="p">(</span><span class="n">toks</span><span class="p">[</span><span class="n">j</span><span class="p">]),</span> <span class="n">year</span><span class="p">,</span> <span class="n">weekday</span><span class="p">,</span> <span class="n">unclear</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_by_locale</span><span class="p">(</span><span class="n">pool</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">locale</span><span class="p">):</span>
@@ -953,7 +1164,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">out</span><span class="p">[</span><span class="s2">"weekday_ok"</span><span class="p">]</span> <span class="o">=</span> <span class="n">date</span><span class="o">.</span><span class="n">weekday</span><span class="p">()</span> <span class="o">==</span> <span class="n">out</span><span class="p">[</span><span class="s2">"weekday"</span><span class="p">]</span>
         <span class="k">return</span> <span class="n">out</span>
 
-    <span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="p">,</span> <span class="n">year</span><span class="p">,</span> <span class="n">weekday</span> <span class="o">=</span> <span class="n">_textual</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="p">,</span> <span class="n">year</span><span class="p">,</span> <span class="n">weekday</span><span class="p">,</span> <span class="n">unclear</span> <span class="o">=</span> <span class="n">_textual</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
     <span class="n">out</span><span class="p">[</span><span class="s2">"weekday"</span><span class="p">]</span> <span class="o">=</span> <span class="n">weekday</span>
     <span class="k">if</span> <span class="n">m</span> <span class="o">:=</span> <span class="n">_ISO</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
         <span class="n">d</span> <span class="o">=</span> <span class="n">_date_or_none</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="mi">3</span><span class="p">]))</span>
@@ -963,6 +1174,16 @@ window.runMermaid = runMermaid;</script>
             <span class="n">d</span> <span class="o">=</span> <span class="n">_date_or_none</span><span class="p">(</span><span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">done</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="s2">"written in full"</span> <span class="k">if</span> <span class="n">d</span> <span class="k">else</span> <span class="s2">"no such day"</span><span class="p">,</span> <span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="k">if</span> <span class="n">d</span> <span class="k">else</span> <span class="p">[])</span>
         <span class="n">d</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_year_for</span><span class="p">(</span><span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="p">,</span> <span class="n">window</span><span class="p">,</span> <span class="n">ref</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">unclear</span> <span class="ow">and</span> <span class="n">window</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">d</span> <span class="ow">and</span> <span class="n">window</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">d</span> <span class="o">&lt;=</span> <span class="n">window</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+            <span class="n">tuesdays</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">t</span>
+                <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">weekday_dates</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">window</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">end</span><span class="o">=</span><span class="n">window</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">day</span> <span class="o">==</span> <span class="n">day</span>
+            <span class="p">]</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">tuesdays</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">out</span><span class="p">[</span><span class="s2">"weekday"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+                <span class="n">basis</span> <span class="o">=</span> <span class="s2">"a Tuesday, the only reading inside the trip"</span>
+                <span class="k">return</span> <span class="n">done</span><span class="p">(</span><span class="n">tuesdays</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">basis</span><span class="p">,</span> <span class="p">[</span><span class="o">*</span><span class="p">([</span><span class="n">d</span><span class="p">]</span> <span class="k">if</span> <span class="n">d</span> <span class="k">else</span> <span class="p">[]),</span> <span class="o">*</span><span class="n">tuesdays</span><span class="p">])</span>
         <span class="k">return</span> <span class="n">done</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">basis</span><span class="p">,</span> <span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="k">if</span> <span class="n">d</span> <span class="k">else</span> <span class="p">[])</span>
     <span class="n">readings</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">mo</span><span class="p">,</span> <span class="n">da</span><span class="p">,</span> <span class="n">yr</span> <span class="ow">in</span> <span class="n">numeric_readings</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">):</span>

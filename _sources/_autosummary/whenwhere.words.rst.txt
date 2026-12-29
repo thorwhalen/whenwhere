@@ -10,6 +10,7 @@ whenwhere.words
    
       MONTHS
       WEEKDAYS
+      MONTH_OR_WEEKDAY
    
    .. rubric:: Functions
 

@@ -41,7 +41,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="../../_static/documentation_options.js?v=53b53b71"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -737,7 +737,8 @@ window.runMermaid = runMermaid;</script>
     <span class="p">)</span>
 <span class="p">}</span>
 <span class="c1">#: "Day 4 - 5 km walk" is day 4, not days 4 to 5: a unit after the second number unmakes the range.</span>
-<span class="n">_UNIT</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"(?!\s*(?:h|hrs?|hours?|km|kms|mi|miles?|mins?|minutes?|nights?|pm|am)\b)"</span>
+<span class="n">UNITS</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">"(?:h|hrs?|hours?|km|kms|mi|miles?|mins?|minutes?|nights?|pm|am)"</span>
+<span class="n">_UNIT</span> <span class="o">=</span> <span class="sa">rf</span><span class="s2">"(?!\s*</span><span class="si">{</span><span class="n">UNITS</span><span class="si">}</span><span class="s2">\b)"</span>
 <span class="n">_DAY</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
     <span class="sa">rf</span><span class="s2">"^days?\s+(\d+)(?:\s*(?:[-–—]|to|&amp;|and)\s*(?:days?\s+)?(\d+)</span><span class="si">{</span><span class="n">_UNIT</span><span class="si">}</span><span class="s2">)?\b\s*[:.\-–—]*\s*(.*)$"</span><span class="p">,</span>
     <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">,</span>

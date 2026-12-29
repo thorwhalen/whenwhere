@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="../_static/documentation_options.js?v=53b53b71"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -398,7 +398,8 @@ every reading, the one it chose (or <code class="docutils literal notranslate"><
 wins; if both fit, nothing is chosen and the caller asks;</p></li>
 <li><p>a missing year comes from the trip’s window, which handles a trip across the December to
 January turn; with no window, from the reference date (<code class="xref py py-func docutils literal notranslate"><span class="pre">whenwhere.resolve_year()</span></code>);</p></li>
-<li><p>a weekday that disagrees with the date is reported, not corrected.</p></li>
+<li><p>a weekday that disagrees with the date is reported, not corrected;</p></li>
+<li><p>“mar” is March or Tuesday (mardi, martedì, martes), as the words around it say.</p></li>
 </ul>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">r</span> <span class="o">=</span> <span class="n">read_date</span><span class="p">(</span><span class="s2">"07/05"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2028-05-03"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2028-05-12"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="p">[</span><span class="s2">"date"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"readings"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"basis"</span><span class="p">]</span>
@@ -408,6 +409,8 @@ January turn; with no window, from the reference date (<code class="xref py py-f
 <span class="gp">&gt;&gt;&gt; </span><span class="n">r</span> <span class="o">=</span> <span class="n">read_date</span><span class="p">(</span><span class="s2">"Mittwoch, 3. Mai"</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2028-05-01"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2028-05-09"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="p">[</span><span class="s2">"date"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"weekday_ok"</span><span class="p">]</span>
 <span class="go">(datetime.date(2028, 5, 3), True)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">read_date</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="s2">"2028-03-01"</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">"2028-05-31"</span><span class="p">)[</span><span class="s2">"date"</span><span class="p">])</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Mar 9"</span><span class="p">,</span> <span class="s2">"mar. 9 mai"</span><span class="p">)]</span>
+<span class="go">['2028-03-09', '2028-05-09']</span>
 </pre></div>
 </div>
 <p class="rubric">Module Attributes</p>
@@ -415,6 +418,9 @@ January turn; with no window, from the reference date (<code class="xref py py-f
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.reading.MDY_REGIONS" title="whenwhere.reading.MDY_REGIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MDY_REGIONS</span></code></a></p></td>
 <td><p>Regions that write numeric dates month first (CLDR short date patterns).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.reading.LINKING_WORDS" title="whenwhere.reading.LINKING_WORDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LINKING_WORDS</span></code></a></p></td>
+<td><p>&quot;7 de mayo&quot;, &quot;the 7th of May&quot;, &quot;7 d'agosto&quot;.</p></td>
 </tr>
 </tbody>
 </table>
@@ -425,8 +431,14 @@ January turn; with no window, from the reference date (<code class="xref py py-f
 <tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.reading.date_order" title="whenwhere.reading.date_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">date_order</span></code></a>(locale)</p></td>
 <td><p>How a writer from <code class="docutils literal notranslate"><span class="pre">locale</span></code> orders a numeric date: <code class="docutils literal notranslate"><span class="pre">&quot;DMY&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;MDY&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;YMD&quot;</span></code>, or None when the locale does not say (no region, or a region that mixes orders).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.reading.numeric_readings" title="whenwhere.reading.numeric_readings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numeric_readings</span></code></a>(text, *[, order])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.reading.date_tokens" title="whenwhere.reading.date_tokens"><code class="xref py py-obj docutils literal notranslate"><span class="pre">date_tokens</span></code></a>(text)</p></td>
+<td><p>The words and numbers of <code class="docutils literal notranslate"><span class="pre">text</span></code>, as matches (an ordinal ending or a dot included).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.reading.numeric_readings" title="whenwhere.reading.numeric_readings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numeric_readings</span></code></a>(text, *[, order])</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">(month,</span> <span class="pre">day,</span> <span class="pre">year</span> <span class="pre">or</span> <span class="pre">None)</span></code> readings of the first numeric date in <code class="docutils literal notranslate"><span class="pre">text</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.reading.pair_days" title="whenwhere.reading.pair_days"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pair_days</span></code></a>(text, toks, *[, taken, far])</p></td>
+<td><p>Which month word goes with which day number, as <code class="docutils literal notranslate"><span class="pre">{month</span> <span class="pre">index:</span> <span class="pre">day</span> <span class="pre">index}</span></code> in <code class="docutils literal notranslate"><span class="pre">toks</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.reading.read_date" title="whenwhere.reading.read_date"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_date</span></code></a>(text, *[, start, end, ref, order, ...])</p></td>
 <td><p>Read the date in <code class="docutils literal notranslate"><span class="pre">text</span></code>: <code class="docutils literal notranslate"><span class="pre">{date,</span> <span class="pre">readings,</span> <span class="pre">basis,</span> <span class="pre">ambiguous,</span> <span class="pre">weekday,</span> <span class="pre">weekday_ok}</span></code>.</p></td>
@@ -437,6 +449,17 @@ January turn; with no window, from the reference date (<code class="xref py py-f
 </tbody>
 </table>
 </div>
+<dl class="py data">
+<dt class="sig sig-object py" id="whenwhere.reading.LINKING_WORDS">
+<span class="sig-prename descclassname"><span class="pre">whenwhere.reading.</span></span><span class="sig-name descname"><span class="pre">LINKING_WORDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'d',</span> <span class="pre">'de',</span> <span class="pre">'del',</span> <span class="pre">'di',</span> <span class="pre">'of',</span> <span class="pre">'the'})</span></span><a class="headerlink" href="#whenwhere.reading.LINKING_WORDS" title="Link to this definition">#</a></dt>
+<dd><p>“7 de mayo”, “the 7th of May”, “7 d’agosto”.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Words that link a day and a month</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py data">
 <dt class="sig sig-object py" id="whenwhere.reading.MDY_REGIONS">
 <span class="sig-prename descclassname"><span class="pre">whenwhere.reading.</span></span><span class="sig-name descname"><span class="pre">MDY_REGIONS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'AS',</span> <span class="pre">'FM',</span> <span class="pre">'GU',</span> <span class="pre">'MH',</span> <span class="pre">'MP',</span> <span class="pre">'PH',</span> <span class="pre">'PR',</span> <span class="pre">'PW',</span> <span class="pre">'UM',</span> <span class="pre">'US',</span> <span class="pre">'VI'})</span></span><a class="headerlink" href="#whenwhere.reading.MDY_REGIONS" title="Link to this definition">#</a></dt>
@@ -463,6 +486,21 @@ or None when the locale does not say (no region, or a region that mixes orders).
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="whenwhere.reading.date_tokens">
+<span class="sig-prename descclassname"><span class="pre">whenwhere.reading.</span></span><span class="sig-name descname"><span class="pre">date_tokens</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/whenwhere/reading.html#date_tokens"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#whenwhere.reading.date_tokens" title="Link to this definition">#</a></dt>
+<dd><p>The words and numbers of <code class="docutils literal notranslate"><span class="pre">text</span></code>, as matches (an ordinal ending or a dot included).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">group</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">date_tokens</span><span class="p">(</span><span class="s2">"Sept. 7th, 10:30"</span><span class="p">)]</span>
+<span class="go">['Sept.', '7th', '10', '30']</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/re.html#re.Match" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Match</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="whenwhere.reading.numeric_readings">
 <span class="sig-prename descclassname"><span class="pre">whenwhere.reading.</span></span><span class="sig-name descname"><span class="pre">numeric_readings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/whenwhere/reading.html#numeric_readings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#whenwhere.reading.numeric_readings" title="Link to this definition">#</a></dt>
 <dd><p>The <code class="docutils literal notranslate"><span class="pre">(month,</span> <span class="pre">day,</span> <span class="pre">year</span> <span class="pre">or</span> <span class="pre">None)</span></code> readings of the first numeric date in <code class="docutils literal notranslate"><span class="pre">text</span></code>.</p>
@@ -474,6 +512,28 @@ or None when the locale does not say (no region, or a region that mixes orders).
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="whenwhere.reading.pair_days">
+<span class="sig-prename descclassname"><span class="pre">whenwhere.reading.</span></span><span class="sig-name descname"><span class="pre">pair_days</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">toks</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">taken</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">far</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/whenwhere/reading.html#pair_days"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#whenwhere.reading.pair_days" title="Link to this definition">#</a></dt>
+<dd><p>Which month word goes with which day number, as <code class="docutils literal notranslate"><span class="pre">{month</span> <span class="pre">index:</span> <span class="pre">day</span> <span class="pre">index}</span></code> in <code class="docutils literal notranslate"><span class="pre">toks</span></code>.</p>
+<p>Each number serves one month. Days written as one date with their month (“7 May”, “May
+7”, “7 de mayo”) are paired first; then those with something in between (“May, 7”) or
+that seem to count something else (“10:30 May”); then, with <code class="docutils literal notranslate"><span class="pre">far</span></code>, those with any one
+word in between. A token that starts at a position in <code class="docutils literal notranslate"><span class="pre">taken</span></code> is left out.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">pairs</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">toks</span> <span class="o">=</span> <span class="n">date_tokens</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="p">[(</span><span class="n">toks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">(),</span> <span class="n">toks</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">group</span><span class="p">())</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">pair_days</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">toks</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pairs</span><span class="p">(</span><span class="s2">"May 30 - June 2"</span><span class="p">),</span> <span class="n">pairs</span><span class="p">(</span><span class="s2">"at 10:30 May 8"</span><span class="p">),</span> <span class="n">pairs</span><span class="p">(</span><span class="s2">"mar. 7 mai"</span><span class="p">)</span>
+<span class="go">([('May', '30'), ('June', '2')], [('May', '8')], [('mai', '7')])</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -573,9 +633,12 @@ first such weekday after that date (the day before it in the itinerary).</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.LINKING_WORDS"><code class="docutils literal notranslate"><span class="pre">LINKING_WORDS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.MDY_REGIONS"><code class="docutils literal notranslate"><span class="pre">MDY_REGIONS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.date_order"><code class="docutils literal notranslate"><span class="pre">date_order()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.date_tokens"><code class="docutils literal notranslate"><span class="pre">date_tokens()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.numeric_readings"><code class="docutils literal notranslate"><span class="pre">numeric_readings()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.pair_days"><code class="docutils literal notranslate"><span class="pre">pair_days()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.read_date"><code class="docutils literal notranslate"><span class="pre">read_date()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.reading.weekday_dates"><code class="docutils literal notranslate"><span class="pre">weekday_dates()</span></code></a></li>
 </ul>

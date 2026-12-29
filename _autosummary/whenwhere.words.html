@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="../_static/documentation_options.js?v=53b53b71"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -390,7 +390,10 @@
 <p><a class="reference internal" href="#whenwhere.words.month_number" title="whenwhere.words.month_number"><code class="xref py py-func docutils literal notranslate"><span class="pre">month_number()</span></code></a> and <a class="reference internal" href="#whenwhere.words.weekday_number" title="whenwhere.words.weekday_number"><code class="xref py py-func docutils literal notranslate"><span class="pre">weekday_number()</span></code></a> read full names and the usual abbreviations
 (with or without a final dot) in English, German, French, Italian, Spanish and Portuguese,
 ignoring case and accents. A word that means two different things across the supported
-languages is not guessed: it returns <code class="docutils literal notranslate"><span class="pre">None</span></code> (see <a class="reference internal" href="#whenwhere.words.ambiguous_words" title="whenwhere.words.ambiguous_words"><code class="xref py py-func docutils literal notranslate"><span class="pre">ambiguous_words()</span></code></a>).</p>
+languages is not guessed: it returns <code class="docutils literal notranslate"><span class="pre">None</span></code> (see <a class="reference internal" href="#whenwhere.words.ambiguous_words" title="whenwhere.words.ambiguous_words"><code class="xref py py-func docutils literal notranslate"><span class="pre">ambiguous_words()</span></code></a>). One that is a
+month in some languages and a weekday in others (“mar”: March, or the short form of mardi,
+martedì, martes) is in both tables, and only the words around it settle which it is
+(<a class="reference internal" href="#whenwhere.words.MONTH_OR_WEEKDAY" title="whenwhere.words.MONTH_OR_WEEKDAY"><code class="xref py py-data docutils literal notranslate"><span class="pre">MONTH_OR_WEEKDAY</span></code></a>).</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">month_number</span><span class="p">(</span><span class="s2">"März"</span><span class="p">),</span> <span class="n">month_number</span><span class="p">(</span><span class="s2">"août"</span><span class="p">),</span> <span class="n">month_number</span><span class="p">(</span><span class="s2">"Sept."</span><span class="p">),</span> <span class="n">month_number</span><span class="p">(</span><span class="s2">"dic"</span><span class="p">)</span>
 <span class="go">(3, 8, 9, 12)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">weekday_number</span><span class="p">(</span><span class="s2">"Donnerstag"</span><span class="p">),</span> <span class="n">weekday_number</span><span class="p">(</span><span class="s2">"mercredi"</span><span class="p">),</span> <span class="n">weekday_number</span><span class="p">(</span><span class="s2">"sáb."</span><span class="p">)</span>
@@ -407,6 +410,9 @@ languages is not guessed: it returns <code class="docutils literal notranslate">
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.words.WEEKDAYS" title="whenwhere.words.WEEKDAYS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WEEKDAYS</span></code></a></p></td>
 <td><p>too many are ordinary words (&quot;do&quot;, &quot;so&quot;, &quot;mi&quot;).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.words.MONTH_OR_WEEKDAY" title="whenwhere.words.MONTH_OR_WEEKDAY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MONTH_OR_WEEKDAY</span></code></a></p></td>
+<td><p>Normalized words that name a month in one language and a weekday in another.</p></td>
 </tr>
 </tbody>
 </table>
@@ -444,6 +450,12 @@ languages is not guessed: it returns <code class="docutils literal notranslate">
 <dd class="field-odd"><p>Month names per language, January first. Each entry</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="whenwhere.words.MONTH_OR_WEEKDAY">
+<span class="sig-prename descclassname"><span class="pre">whenwhere.words.</span></span><span class="sig-name descname"><span class="pre">MONTH_OR_WEEKDAY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'mar'})</span></span><a class="headerlink" href="#whenwhere.words.MONTH_OR_WEEKDAY" title="Link to this definition">#</a></dt>
+<dd><p>Normalized words that name a month in one language and a weekday in another.</p>
 </dd></dl>
 
 <dl class="py data">
@@ -581,6 +593,7 @@ many are ordinary words (“do”, “so”, “mi”).</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.words.MONTHS"><code class="docutils literal notranslate"><span class="pre">MONTHS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.words.MONTH_OR_WEEKDAY"><code class="docutils literal notranslate"><span class="pre">MONTH_OR_WEEKDAY</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.words.WEEKDAYS"><code class="docutils literal notranslate"><span class="pre">WEEKDAYS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.words.ambiguous_words"><code class="docutils literal notranslate"><span class="pre">ambiguous_words()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.words.month_number"><code class="docutils literal notranslate"><span class="pre">month_number()</span></code></a></li>

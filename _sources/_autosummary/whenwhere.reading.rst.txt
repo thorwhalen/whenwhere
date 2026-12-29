@@ -9,13 +9,16 @@ whenwhere.reading
    .. autosummary::
    
       MDY_REGIONS
+      LINKING_WORDS
    
    .. rubric:: Functions
 
    .. autosummary::
    
       date_order
+      date_tokens
       numeric_readings
+      pair_days
       read_date
       weekday_dates
    

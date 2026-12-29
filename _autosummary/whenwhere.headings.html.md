@@ -11,6 +11,7 @@ and never interprets it; [`shift_date()`](#whenwhere.headings.shift_date) moves 
 
 | [`DFLT_COUNTING_YEAR`](#whenwhere.headings.DFLT_COUNTING_YEAR)       | a common year (February has 28 days).                                                                                                                                |
 |---------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`UNITS`](#whenwhere.headings.UNITS)                    | a unit after the second number unmakes the range.                                                                                                                    |
 | [`MAX_BULLET_HEADING_WORDS`](#whenwhere.headings.MAX_BULLET_HEADING_WORDS) | A dated line in a bullet is a heading only when its text after the date is this short.                                                                               |
 | [`MAX_DATED_HEADING_WORDS`](#whenwhere.headings.MAX_DATED_HEADING_WORDS)  | A dated line is a heading only when what follows the date reads as a heading, not a sentence: this short, no final full stop, not starting with a verb or a pronoun. |
 
@@ -35,6 +36,13 @@ A dated line in a bullet is a heading only when its text after the date is this 
 
 A dated line is a heading only when what follows the date reads as a heading, not a
 sentence: this short, no final full stop, not starting with a verb or a pronoun.
+
+### whenwhere.headings.UNITS *= '(?:h|hrs?|hours?|km|kms|mi|miles?|mins?|minutes?|nights?|pm|am)'*
+
+a unit after the second number unmakes the range.
+
+* **Type:**
+  ”Day 4 - 5 km walk” is day 4, not days 4 to 5
 
 ### whenwhere.headings.day_heading(line, `*`, bullet=False)
 

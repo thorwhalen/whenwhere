@@ -9,6 +9,7 @@ whenwhere.headings
    .. autosummary::
    
       DFLT_COUNTING_YEAR
+      UNITS
       MAX_BULLET_HEADING_WORDS
       MAX_DATED_HEADING_WORDS
    

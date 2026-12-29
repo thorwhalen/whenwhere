@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="../_static/documentation_options.js?v=53b53b71"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -398,10 +398,13 @@ and never interprets it; <a class="reference internal" href="#whenwhere.headings
 <tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.headings.DFLT_COUNTING_YEAR" title="whenwhere.headings.DFLT_COUNTING_YEAR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_COUNTING_YEAR</span></code></a></p></td>
 <td><p>a common year (February has 28 days).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.headings.MAX_BULLET_HEADING_WORDS" title="whenwhere.headings.MAX_BULLET_HEADING_WORDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_BULLET_HEADING_WORDS</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.headings.UNITS" title="whenwhere.headings.UNITS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UNITS</span></code></a></p></td>
+<td><p>a unit after the second number unmakes the range.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.headings.MAX_BULLET_HEADING_WORDS" title="whenwhere.headings.MAX_BULLET_HEADING_WORDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_BULLET_HEADING_WORDS</span></code></a></p></td>
 <td><p>A dated line in a bullet is a heading only when its text after the date is this short.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#whenwhere.headings.MAX_DATED_HEADING_WORDS" title="whenwhere.headings.MAX_DATED_HEADING_WORDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_DATED_HEADING_WORDS</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#whenwhere.headings.MAX_DATED_HEADING_WORDS" title="whenwhere.headings.MAX_DATED_HEADING_WORDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_DATED_HEADING_WORDS</span></code></a></p></td>
 <td><p>A dated line is a heading only when what follows the date reads as a heading, not a sentence: this short, no final full stop, not starting with a verb or a pronoun.</p></td>
 </tr>
 </tbody>
@@ -441,6 +444,17 @@ and never interprets it; <a class="reference internal" href="#whenwhere.headings
 <span class="sig-prename descclassname"><span class="pre">whenwhere.headings.</span></span><span class="sig-name descname"><span class="pre">MAX_DATED_HEADING_WORDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#whenwhere.headings.MAX_DATED_HEADING_WORDS" title="Link to this definition">#</a></dt>
 <dd><p>A dated line is a heading only when what follows the date reads as a heading, not a
 sentence: this short, no final full stop, not starting with a verb or a pronoun.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="whenwhere.headings.UNITS">
+<span class="sig-prename descclassname"><span class="pre">whenwhere.headings.</span></span><span class="sig-name descname"><span class="pre">UNITS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'(?:h|hrs?|hours?|km|kms|mi|miles?|mins?|minutes?|nights?|pm|am)'</span></span><a class="headerlink" href="#whenwhere.headings.UNITS" title="Link to this definition">#</a></dt>
+<dd><p>a unit after the second number unmakes the range.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>”Day 4 - 5 km walk” is day 4, not days 4 to 5</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -542,6 +556,7 @@ bullet counts only when what follows the date is short (<code class="docutils li
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.headings.DFLT_COUNTING_YEAR"><code class="docutils literal notranslate"><span class="pre">DFLT_COUNTING_YEAR</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.headings.MAX_BULLET_HEADING_WORDS"><code class="docutils literal notranslate"><span class="pre">MAX_BULLET_HEADING_WORDS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.headings.MAX_DATED_HEADING_WORDS"><code class="docutils literal notranslate"><span class="pre">MAX_DATED_HEADING_WORDS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.headings.UNITS"><code class="docutils literal notranslate"><span class="pre">UNITS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.headings.day_heading"><code class="docutils literal notranslate"><span class="pre">day_heading()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#whenwhere.headings.shift_date"><code class="docutils literal notranslate"><span class="pre">shift_date()</span></code></a></li>
 </ul>

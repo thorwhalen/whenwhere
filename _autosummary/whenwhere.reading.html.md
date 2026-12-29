@@ -12,7 +12,8 @@ every reading, the one it chose (or `None`), and the basis of the choice:
   wins; if both fit, nothing is chosen and the caller asks;
 - a missing year comes from the trip’s window, which handles a trip across the December to
   January turn; with no window, from the reference date (`whenwhere.resolve_year()`);
-- a weekday that disagrees with the date is reported, not corrected.
+- a weekday that disagrees with the date is reported, not corrected;
+- “mar” is March or Tuesday (mardi, martedì, martes), as the words around it say.
 
 ```pycon
 >>> r = read_date("07/05", start="2028-05-03", end="2028-05-12")
@@ -23,20 +24,32 @@ datetime.date(2029, 1, 2)
 >>> r = read_date("Mittwoch, 3. Mai", start="2028-05-01", end="2028-05-09")
 >>> r["date"], r["weekday_ok"]
 (datetime.date(2028, 5, 3), True)
+>>> [str(read_date(t, start="2028-03-01", end="2028-05-31")["date"]) for t in ("Mar 9", "mar. 9 mai")]
+['2028-03-09', '2028-05-09']
 ```
 
 ### Module Attributes
 
 | [`MDY_REGIONS`](#whenwhere.reading.MDY_REGIONS)   | Regions that write numeric dates month first (CLDR short date patterns).   |
 |----------------------------------------------------------------|----------------------------------------------------------------------------|
+| [`LINKING_WORDS`](#whenwhere.reading.LINKING_WORDS) | "7 de mayo", "the 7th of May", "7 d'agosto".                               |
 
 ### Functions
 
 | [`date_order`](#whenwhere.reading.date_order)(locale)                                 | How a writer from `locale` orders a numeric date: `"DMY"`, `"MDY"`, `"YMD"`, or None when the locale does not say (no region, or a region that mixes orders).   |
 |-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`date_tokens`](#whenwhere.reading.date_tokens)(text)                                  | The words and numbers of `text`, as matches (an ordinal ending or a dot included).                                                                              |
 | [`numeric_readings`](#whenwhere.reading.numeric_readings)(text, \*[, order])                | The `(month, day, year or None)` readings of the first numeric date in `text`.                                                                                  |
+| [`pair_days`](#whenwhere.reading.pair_days)(text, toks, \*[, taken, far])            | Which month word goes with which day number, as `{month index: day index}` in `toks`.                                                                           |
 | [`read_date`](#whenwhere.reading.read_date)(text, \*[, start, end, ref, order, ...]) | Read the date in `text`: `{date, readings, basis, ambiguous, weekday, weekday_ok}`.                                                                             |
 | [`weekday_dates`](#whenwhere.reading.weekday_dates)(weekday, \*, start, end)             | The dates in `start`..\`\`end\`\` (inclusive) that fall on `weekday` (0 = Monday).                                                                              |
+
+### whenwhere.reading.LINKING_WORDS *= frozenset({'d', 'de', 'del', 'di', 'of', 'the'})*
+
+“7 de mayo”, “the 7th of May”, “7 d’agosto”.
+
+* **Type:**
+  Words that link a day and a month
 
 ### whenwhere.reading.MDY_REGIONS *= frozenset({'AS', 'FM', 'GU', 'MH', 'MP', 'PH', 'PR', 'PW', 'UM', 'US', 'VI'})*
 
@@ -58,6 +71,18 @@ or None when the locale does not say (no region, or a region that mixes orders).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+### whenwhere.reading.date_tokens(text)
+
+The words and numbers of `text`, as matches (an ordinal ending or a dot included).
+
+```pycon
+>>> [t.group() for t in date_tokens("Sept. 7th, 10:30")]
+['Sept.', '7th', '10', '30']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Match`](https://docs.python.org/3/library/re.html#re.Match)]
+
 ### whenwhere.reading.numeric_readings(text, `*`, order=None)
 
 The `(month, day, year or None)` readings of the first numeric date in `text`.
@@ -71,6 +96,26 @@ The `(month, day, year or None)` readings of the first numeric date in `text`.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]]
+
+### whenwhere.reading.pair_days(text, toks, `*`, taken=(), far=False)
+
+Which month word goes with which day number, as `{month index: day index}` in `toks`.
+
+Each number serves one month. Days written as one date with their month (“7 May”, “May
+7”, “7 de mayo”) are paired first; then those with something in between (“May, 7”) or
+that seem to count something else (“10:30 May”); then, with `far`, those with any one
+word in between. A token that starts at a position in `taken` is left out.
+
+```pycon
+>>> def pairs(text):
+...     toks = date_tokens(text)
+...     return [(toks[i].group(), toks[j].group()) for i, j in pair_days(text, toks).items()]
+>>> pairs("May 30 - June 2"), pairs("at 10:30 May 8"), pairs("mar. 7 mai")
+([('May', '30'), ('June', '2')], [('May', '8')], [('mai', '7')])
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
 ### whenwhere.reading.read_date(text, `*`, start=None, end=None, ref=None, order=None, locale=None, after=None)
 
