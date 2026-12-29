@@ -211,6 +211,9 @@ def test_a_list_beside_a_count_or_a_time_is_whole(text):
         ("Jour 3, 7 et 9 juin", ["06-09"], ["06-07"]),
         ("May 7, 8 to 10", ["05-07"], ["05-08", "05-10"]),
         ("7 May 5 - 9 - 11 May", ["05-07", "05-11"], ["05-09"]),
+        ("Suites 5 and 6, 7-9 May", ["05-07", "05-09"], ["05-05", "05-06"]),
+        ("Líneas 5 y 6, 7 y 8 de mayo", ["05-07", "05-08"], ["05-05", "05-06"]),
+        ("Porto 5, 6 and 7 May", ["05-06", "05-07"], ["05-05"]),
         ("Pax 2 and 7 May", ["05-07"], []),
         ("Open 9 to 17, 18 May", ["05-18"], []),
         ("on Sat 5, 6 and 7 May", ["05-05", "05-06", "05-07"], []),
@@ -225,12 +228,15 @@ def test_how_sure_a_listed_day_is(text, sure, not_sure):
     assert (by["high"], by["low"]) == (sure, not_sure)
 
 
-@pytest.mark.parametrize("after", ["Porto", "ferry", "(Porto)", ": Porto", ""])
-def test_a_year_after_a_list_may_have_a_word_after_it(after):
+@pytest.mark.parametrize("after", ["(Porto)", ": Porto", ", Porto", " - Porto", ".", ""])
+def test_a_year_after_a_list_is_read(after):
     days = [m["date"] for m in find_dates(f"May 7-9, 2031 {after}", **YEAR)]
     assert days == ["2031-05-07", "2031-05-09"]
 
 
-@pytest.mark.parametrize("text", ["May 7-9, 2031-32", "May 7-9 20:30", "May 7-9, 1200", "May 7-9 2100 guests"])
+@pytest.mark.parametrize("text", ["May 7-9, 2031-32", "May 7-9 20:30", "May 7-9, 1200", "May 7-9 2100 guests",
+     "May 7-9, 2010 Hill Road", "May 7-9 2000 Antwerp", "May 7-9, 2000 vertical metres",
+     "May 7-9, 2030 hrs", "May 7-9, 2000–2800 m", "May 7-9 2000 / 2800 m", "May 7-9, 2000.50 EUR",
+     "May 7-9, 2000,50 €", "May 7-9, 2000+ m"])
 def test_other_numbers_after_a_list_are_no_year(text):
     assert {m["date"][:4] for m in find_dates(text, **YEAR) if m["date"]} == {"2028"}

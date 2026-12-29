@@ -90,12 +90,11 @@ _MONTH_AFTER = re.compile(
 )
 #: The year after a day and its month: "May 7, 2028", "7 de mayo de 2028", not "the 1950s".
 _YEAR = re.compile(r"(?:\W*|[^\S\n]+del?[^\S\n]+)\d{4}(?!\w)\.?", re.IGNORECASE)
-#: The year after the last day of a list, on its line, and not a height or a price: "May 7-9,
-#: 2028", not "May 7-9, 2000 m climb".
+#: The year after the last day of a list, on its line, with nothing after it that it may
+#: count or number: "May 7-9, 2028", not "May 7-9, 2000 m climb" or "2010 Hill Road".
 _LIST_YEAR = re.compile(
-    r"(?:,?[^\S\n]*|[^\S\n]+del?[^\S\n]+)(?:19|20)\d\d(?!\w|[-:/]\d|[^\S\n]*(?:[€$£°%]|"
-    r"(?:k?m|met(?:er|re)s?|mi|miles|ft|feet|k?g|lbs?|steps|people|guests|pax|eur|euros?|usd|"
-    r"gbp|chf|isk|nok|sek|dkk|kr|pts|points)\b))",
+    r"(?:,?[^\S\n]*|[^\S\n]+del?[^\S\n]+)(?:19|20)\d\d"
+    r"(?!\w|[:.,]\d|[^\S\n]*(?:[^\W\d]|[€$£°%+]|[-–—/][^\S\n]*\d))",
     re.IGNORECASE,
 )
 

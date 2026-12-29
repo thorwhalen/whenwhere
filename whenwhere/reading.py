@@ -450,8 +450,9 @@ def _days_before(text: str, toks, first: int, chain) -> list[tuple[int, bool]]:
     known = _is_date_word(word) or word in _BEFORE_DAYS | _RANGE_WORDS
     if word in _MAY_LABEL or not (known or link not in ("to", " - ")):  # "Porto 5 - 7 May"
         return [(j, False) for j, _ in out]
-    if not known and link == "comma":  # "Hill Road 14, 15-17 May"
-        out[-1] = (out[-1][0], False)
+    if not known and "comma" in links:  # "Hill Road 14, 15-17 May", "Suites 5 and 6, 7-9 May"
+        c = max(n for n, link in enumerate(links) if link == "comma")
+        out[c:] = [(j, False) for j, _ in out[c:]]
     return out
 
 
