@@ -25,6 +25,10 @@ choose them, and keyword arguments to tune them (a check takes the parameters it
 ignores the rest). Items whose category is in ``exempt_categories`` (markers, comments,
 notes) are skipped by the time and place checks, so a note that only marks a moment is not
 mistaken for an activity.
+
+A date, a time or a mode that cannot be read ("9am", "7 Oct", "metro") does not stop the
+others: each check that needed it says ``unknown`` for that item or leg, and :func:`validate`
+names each field that a chosen check needed once, as a violation of ``fields``.
 """
 
 from __future__ import annotations
@@ -41,7 +45,13 @@ from whenwhere.dates import (
     plausible_date,
     within_trip,
 )
-from whenwhere.geo import DFLT_MODES, estimate_minutes, has_coordinates, haversine_km
+from whenwhere.geo import (
+    DFLT_MODES,
+    estimate_minutes,
+    has_coordinates,
+    haversine_km,
+    mode_of,
+)
 from whenwhere.hours import DFLT_WINDOWS, as_minutes, open_during, plausible_time
 
 #: Categories that mark a moment rather than an activity: no time or place checks.
@@ -58,6 +68,26 @@ DFLT_WALK_KM = 1.5
 Itinerary = Mapping
 
 
+def _text(x) -> str:
+    if not isinstance(x, str):
+        raise TypeError(f"not a string: {x!r}")
+    return x
+
+
+#: How a field is read, and what a readable one looks like.
+_DATE = (as_date, "an ISO date such as 2028-10-06")
+_TIME = (as_minutes, "a time of day such as 09:30")
+_TRIP_FIELDS = {"start": _DATE, "end": _DATE}
+_ITEM_FIELDS = {
+    "date": _DATE,
+    "end_date": _DATE,
+    "start": _TIME,
+    "end": _TIME,
+    "category": (_text, "a string"),
+    "opening_hours": (_text, "a string"),
+}
+
+
 def _items(it: Itinerary) -> list[Mapping]:
     return list(it.get("items") or [])
 
@@ -67,15 +97,93 @@ def _subject(item: Mapping) -> str:
     return f"item {item.get('id', '?')}" + (f" ({title})" if title else "")
 
 
+def _category(item: Mapping) -> str:
+    return str(item.get("category") or "").lower()
+
+
 def _exempt(item: Mapping, exempt_categories) -> bool:
-    return (item.get("category") or "").lower() in exempt_categories
+    return _category(item) in exempt_categories
+
+
+def _part(place, key: str):
+    """A place's ``key``; a place written as a string is its name, and a pair has no parts."""
+    if isinstance(place, Mapping):
+        return place.get(key)
+    return place if key == "name" and isinstance(place, str) else None
+
+
+def _unread(record: Mapping, fields: Mapping[str, tuple]) -> dict[str, str]:
+    """Why each written field of ``record`` that cannot be read cannot, by field name."""
+    out = {}
+    for key, (read, wanted) in fields.items():
+        if record.get(key):
+            try:
+                read(record[key])
+            except (ValueError, TypeError):
+                out[key] = f"{key} {record[key]!r} is not {wanted}"
+    return out
+
+
+def _item_unread(item: Mapping, *keys: str) -> dict[str, str]:
+    return _unread(item, {k: _ITEM_FIELDS[k] for k in keys})
+
+
+class _NotChecked(Finding):
+    """An ``unknown`` finding of a check that needed fields it could not read. Its evidence
+    says why, by field (``unread``), and whose fields they are (``of``)."""
+
+
+def _not_checked(
+    check: str, subject: str, why: Mapping[str, str], *, of: str = ""
+) -> Finding:
+    """The finding for the unread fields in ``why``, ``of`` an item (default: the subject)."""
+    return _NotChecked(check, subject, UNKNOWN, WARNING,
+                       "not checked: " + "; ".join(why.values()),
+                       evidence={"of": of or subject, "unread": dict(why)})  # fmt: skip
+
+
+def _fields_unread(findings: Iterable[Finding]) -> list[Finding]:
+    """One violation for each field that left a check of ``findings`` without an answer."""
+    unread = dict.fromkeys(  # in order, each once
+        (f.evidence["of"], key, message)
+        for f in findings
+        if isinstance(f, _NotChecked)
+        for key, message in f.evidence["unread"].items()
+    )
+    return [
+        Finding("fields", of, VIOLATED, ERROR, message, evidence={"field": key})
+        for of, key, message in unread
+    ]
+
+
+def _day(item: Mapping) -> dt.date | None:
+    """The item's date, or None when it has none that can be read."""
+    if not item.get("date") or _item_unread(item, "date"):
+        return None
+    return as_date(item["date"])
+
+
+#: The dates that place an item's start and its end.
+_DATE_OF = {"start": ("date",), "end": ("date", "end_date")}
+
+
+def _moments_unread(item: Mapping, *moments: str) -> dict[str, str]:
+    """Why the item's ``start`` or ``end`` cannot be placed (one that is not written, or has
+    no date, is no matter)."""
+    keys = [
+        k
+        for m in moments
+        if item.get(m) and any(item.get(d) for d in _DATE_OF[m])
+        for k in (*_DATE_OF[m], m)
+    ]
+    return _item_unread(item, *keys)
 
 
 def _when(item: Mapping, which: str) -> dt.datetime | None:
-    """The item's start or end as a naive local datetime, or None."""
+    """The item's start or end as a naive local datetime, or None (absent or unreadable)."""
     date = item.get("end_date" if which == "end" else "date") or item.get("date")
     t = item.get(which)
-    if not date or not t:
+    if not date or not t or _moments_unread(item, which):
         return None
     m = as_minutes(t)
     return dt.datetime.combine(as_date(date), dt.time()) + dt.timedelta(minutes=m)
@@ -84,7 +192,7 @@ def _when(item: Mapping, which: str) -> dt.datetime | None:
 def _sorted(items: Iterable[Mapping]) -> list[Mapping]:
     def key(item):
         when = _when(item, "start")
-        return (as_date(item["date"]) if item.get("date") else dt.date.max,
+        return (_day(item) or dt.date.max,
                 when or dt.datetime.max)  # fmt: skip
 
     return sorted(items, key=key)
@@ -95,13 +203,18 @@ def _sorted(items: Iterable[Mapping]) -> list[Mapping]:
 
 def check_within_trip(it: Itinerary, *, severity: str = ERROR) -> list[Finding]:
     """Every dated item falls on one of the trip's days."""
-    if not (it.get("start") and it.get("end")):
-        return [Finding("within-trip", "itinerary", UNKNOWN, WARNING,
-                        "the itinerary has no start or end date")]  # fmt: skip
     out = []
+    if not (it.get("start") and it.get("end")):
+        out.append(Finding("within-trip", "itinerary", UNKNOWN, WARNING,
+                           "the itinerary has no start or end date"))  # fmt: skip
+    elif why := _unread(it, _TRIP_FIELDS):
+        out.append(_not_checked("within-trip", "itinerary", why))
+    judged = not out
     for item in _items(it):
         for key in ("date", "end_date"):
-            if item.get(key):
+            if why := _item_unread(item, key):
+                out.append(_not_checked("within-trip", _subject(item), why))
+            elif judged and item.get(key):
                 out.append(within_trip(item[key], it["start"], it["end"],
                                        subject=_subject(item), severity=severity))  # fmt: skip
     return out
@@ -115,8 +228,11 @@ def check_plausible_dates(
     max_future: dt.timedelta | None = DFLT_MAX_FUTURE,
 ) -> list[Finding]:
     """The trip's own dates are not typos (a wrong year, a wrong century)."""
+    unread = _unread(it, _TRIP_FIELDS)
     return [
-        plausible_date(
+        _not_checked("plausible-date", f"trip {k}", {k: unread[k]}, of="itinerary")
+        if k in unread
+        else plausible_date(
             it[k],
             ref=ref,
             subject=f"trip {k}",
@@ -130,8 +246,13 @@ def check_plausible_dates(
 
 def check_order(it: Itinerary, *, severity: str = ERROR) -> list[Finding]:
     """Each item ends after it starts, and timed items of a day do not overlap."""
-    out = []
-    timed = [i for i in _sorted(_items(it)) if _when(i, "start")]
+    items = _sorted(_items(it))
+    out = [
+        _not_checked("order", _subject(i), why)
+        for i in items
+        if i.get("start") and (why := _moments_unread(i, "start", "end"))
+    ]
+    timed = [i for i in items if _when(i, "start")]
     for item in timed:
         start, end = _when(item, "start"), _when(item, "end")
         if end is not None and end < start:
@@ -158,9 +279,11 @@ def check_times(
 ) -> list[Finding]:
     """Each item's start time is plausible for its category (no museum at 02:00)."""
     return [
-        plausible_time(
+        _not_checked("plausible-time", _subject(item), why)
+        if (why := _item_unread(item, "start", "category"))
+        else plausible_time(
             item["start"],
-            item["category"].lower(),
+            _category(item),
             windows=windows,
             subject=_subject(item),
         )  # fmt: skip
@@ -185,13 +308,20 @@ def check_opening_hours(
     if hours_parser is not None:
         kw["parser"] = hours_parser
     for item in _items(it):
-        start = _when(item, "start")
-        if not (item.get("opening_hours") and start) or _exempt(
+        hours = item.get("opening_hours")
+        if not (hours and item.get("start") and item.get("date")) or _exempt(
             item, exempt_categories
         ):
             continue
+        why = _moments_unread(item, "start", "end") | _item_unread(item, "category")
+        if hours_parser is None:  # another parser may read another shape
+            why |= _item_unread(item, "opening_hours")
+        if why:
+            out.append(_not_checked("open-during", _subject(item), why))
+            continue
+        start = _when(item, "start")
         end = _when(item, "end") or start + dt.timedelta(minutes=default_visit_min)
-        out.append(open_during(start, end, item["opening_hours"],
+        out.append(open_during(start, end, hours,
                                subject=_subject(item), **kw))  # fmt: skip
     return out
 
@@ -212,49 +342,68 @@ def check_place_vs_base(
     """
     days = it.get("days") or {}
     items = _items(it)
-    moving_days = {
-        str(as_date(i["date"])) for i in items
-        if i.get("date") and (i.get("category") or "").lower() in transit_categories
-    }  # fmt: skip
+    unread = {id(i): _item_unread(i, "date", "category") for i in items}
+
+    def moves(item) -> bool:  # one whose category cannot be read may
+        return _category(item) in transit_categories or "category" in unread[id(item)]
+
+    moving_days = {str(_day(i)) for i in items if _day(i) and moves(i)}
+    # one that moves on a day that cannot be read may do so on any day
+    maybe_moving = any("date" in unread[id(i)] and moves(i) for i in items)
     out = []
     for item in items:
-        cat = (item.get("category") or "").lower()
-        if not (item.get("date") and item.get("place")) or _exempt(
-            item, exempt_categories
-        ):
+        if _exempt(item, exempt_categories):
             continue
-        if cat in transit_categories:
+        subject, why = _subject(item), unread[id(item)]
+        if why and (item.get("place") or moves(item)):
+            out.append(_not_checked("place-vs-base", subject, why))
             continue
-        day = str(as_date(item["date"]))
-        base = (days.get(day) or {}).get("base")
-        subject = _subject(item)
+        if not (item.get("date") and item.get("place")) or moves(item):
+            continue
+        day = str(_day(item))
+        if days.get(day) and not isinstance(days[day], Mapping):
+            why = {"day": f"day {days[day]!r} is not a mapping with a base"}
+            out.append(_not_checked("place-vs-base", subject, why, of=f"day {day}"))
+            continue
+        base = _part(days.get(day), "base")
         if not base:
             continue
         place = item["place"]
-        ev = {"date": day, "base": base.get("name"), "place": place.get("name")}
+        ev = {"date": day, "base": _part(base, "name"), "place": _part(place, "name")}
+        place_name = ev["place"] or "the place"
         if has_coordinates(place) and has_coordinates(base):
             km = haversine_km(place, base)
             ev["km"] = round(km, 1)
             if km > max_km:
-                sev = WARNING if day in moving_days else severity
+                sev = WARNING if maybe_moving or day in moving_days else severity
                 out.append(Finding("place-vs-base", subject, VIOLATED, sev,
-                                   f"{place.get('name', 'the place')} is {km:.0f} km from "
-                                   f"{base.get('name', 'the day base')}, where the traveller "
+                                   f"{place_name} is {km:.0f} km from "
+                                   f"{ev['base'] or 'the day base'}, where the traveller "
                                    f"is on {day}", max_km - km, "km", ev))  # fmt: skip
             else:
                 out.append(Finding("place-vs-base", subject, MET, severity, "",
                                    max_km - km, "km", ev))  # fmt: skip
-        elif place.get("region") and base.get("region"):
-            same = place["region"].strip().lower() == base["region"].strip().lower()
-            sev = WARNING if day in moving_days else severity
+        elif _part(place, "region") and _part(base, "region"):
+            region, home = str(place["region"]), str(base["region"])
+            same = region.strip().lower() == home.strip().lower()
+            sev = WARNING if maybe_moving or day in moving_days else severity
             out.append(Finding("place-vs-base", subject, MET if same else VIOLATED, sev,
-                               "" if same else f"{place.get('name', 'the place')} is in "
-                               f"{place['region']}, but the traveller is in {base['region']} "
+                               "" if same else f"{place_name} is in "
+                               f"{region}, but the traveller is in {home} "
                                f"on {day}", evidence=ev))  # fmt: skip
         else:
             out.append(Finding("place-vs-base", subject, UNKNOWN, WARNING,
                                "no coordinates or region to compare", evidence=ev))  # fmt: skip
     return out
+
+
+def _mode_unread(mode, modes) -> dict[str, str]:
+    """Why there is no speed for ``mode``, by field name (empty when there is one)."""
+    try:
+        mode_of(mode, modes=modes)
+    except (KeyError, AttributeError):  # an unknown name, or no name at all
+        return {"mode": f"no speed is known for mode {mode!r}: pass modes= or router="}
+    return {}
 
 
 def check_legs(
@@ -270,23 +419,53 @@ def check_legs(
 
     Violated when even the optimistic estimate does not fit the gap; a warning when only the
     typical one does not. The mode is the next item's ``mode``; without one, legs shorter
-    than ``walk_km`` are walked and longer ones driven (and the finding says it assumed).
+    than ``walk_km`` are walked and longer ones driven (and the finding says it assumed). A
+    leg is ``unknown`` when ``modes`` has no speed for its mode (a ``router`` gets any mode),
+    or when an item whose time cannot be read may stand between its two ends.
     """
     route = router or (lambda a, b, mode: estimate_minutes(a, b, mode, modes=modes))
-    timed = [
-        i for i in _sorted(_items(it))
-        if _when(i, "start") and i.get("place") and has_coordinates(i["place"])
+    items = _items(it)
+    place_in_list = {id(i): n for n, i in enumerate(items)}
+    placed = [
+        i for i in _sorted(items)
+        if i.get("place") and has_coordinates(i["place"])
         and not _exempt(i, exempt_categories)
     ]  # fmt: skip
-    out = []
+
+    def unread(item) -> dict[str, str]:
+        if not (item.get("date") and item.get("start")):
+            return {}  # it has no moment, so it is on no leg
+        return _moments_unread(item, "start") | _item_unread(item, "category")
+
+    lost = [i for i in placed if unread(i)]
+    out = [_not_checked("leg-feasible", _subject(i), unread(i)) for i in lost]
+    timed = [i for i in placed if _when(i, "start") and not unread(i)]
+    positions = [place_in_list[id(i)] for i in timed]
+    listed_in_order = positions == sorted(positions)
+
+    def may_stand_between(item, prev, nxt) -> bool:
+        if day := _day(item):
+            return _day(prev) <= day <= _day(nxt)
+        a, x, b = (place_in_list[id(i)] for i in (prev, item, nxt))
+        return a < x < b or not listed_in_order
+
     for prev, nxt in zip(timed, timed[1:]):
+        subject = f"leg {prev.get('id', '?')} -> {nxt.get('id', '?')}"
+        unread_end = [prev] if _moments_unread(prev, "end") else []
+        between = [i for i in lost if may_stand_between(i, prev, nxt)]
+        if first := next(iter(unread_end + between), None):
+            why = unread(first) | _moments_unread(first, "end")
+            out.append(_not_checked("leg-feasible", subject, why, of=_subject(first)))
+            continue
         leave = _when(prev, "end") or _when(prev, "start")
         gap = (_when(nxt, "start") - leave).total_seconds() / 60
         crow_km = haversine_km(prev["place"], nxt["place"])
         mode = nxt.get("mode") or ("walk" if crow_km < walk_km else "car")
+        if router is None and (why := _mode_unread(mode, modes)):
+            out.append(_not_checked("leg-feasible", subject, why, of=_subject(nxt)))
+            continue
         est = route(prev["place"], nxt["place"], mode)
         km = est.get("km", crow_km)  # a router's route length when it gives one
-        subject = f"leg {prev.get('id', '?')} -> {nxt.get('id', '?')}"
         ev = {"mode": mode, "km": round(km, 1), "gap_min": round(gap),
               "optimistic_min": round(est["optimistic"]), "typical_min": round(est["typical"]),
               "mode_assumed": not nxt.get("mode")}  # fmt: skip
@@ -328,7 +507,8 @@ def validate(
 
     A parameter that no selected check takes raises ``TypeError`` (a typo never passes
     silently). A parameter several checks name (``severity``, ``exempt_categories``) goes to
-    each of them.
+    each of them. A field that one of ``checks`` needed and could not read comes first,
+    once, as a violation of ``fields``.
 
     >>> it = {"start": "2028-10-06", "end": "2028-10-08", "items": [
     ...     {"id": "1", "date": "2028-10-07", "start": "02:00", "category": "museum"},
@@ -348,4 +528,4 @@ def validate(
     for check in checks:
         kw = {k: v for k, v in params.items() if k in accepted[check]}
         out.extend(check(it, **kw))
-    return out
+    return [*_fields_unread(out), *out]
