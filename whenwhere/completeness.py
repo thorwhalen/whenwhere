@@ -10,7 +10,7 @@ current day. Any other line is an item, dated by the first of these that applies
    ("next day", "the following day", "le lendemain", "am nächsten Tag", ...). A phrase that
    counts from something it names ("the day after the concert") is not the day after the
    previous item, nor its heading's day: it goes to rule 5, then to the dated item of that
-   name, and waits for a person;
+   name, and waits for a person, unless a date written before it says the same day;
 4. the current heading's date;
 5. an *inferred* date: the line's ``inferred`` record, or what the ``infer`` callable returns
    (the seam for a language model, asked only here, where a date is expected and no rule

@@ -162,16 +162,23 @@ def test_the_next_day_after_a_date_that_waits_waits_too():
 @pytest.mark.parametrize(
     "when",
     ["the day after", "the day after, early", "The day after at 10", "the day after in the morning",
-     "the day after breakfast", "the day after that", "next day", "the following day after lunch",
+     "the day after breakfast", "the day after breakfast at 9", "the day after that", "next day", "the following day after lunch",
      "le lendemain", "le lendemain à 10h", "le lendemain de 9h à 11h", "le lendemain de bonne heure",
      "il giorno dopo", "il giorno dopo alle 10", "il giorno dopo la colazione",
      "al día siguiente a las 10", "al día siguiente a las diez", "al día siguiente a la una",
      "al día siguiente al amanecer", "no dia seguinte às 10", "no dia seguinte à tarde",
      "no dia seguinte ao meio-dia", "am nächsten Tag", "am nächsten Tag nach 10 Uhr",
-     "am nächsten Tag nach dem Frühstück"],
+     "am nächsten Tag nach dem Frühstück", "am nächsten Tag nach 10.30 Uhr"],
 )  # fmt: skip
 def test_the_next_day_follows_the_previous_item(when):
     assert dated(when) == ("2028-05-10", "relative", True)
+
+
+def test_a_weekday_in_the_name_is_the_first_after_the_previous_item():
+    draft = [{"text": "Museum", "date": "2028-05-09"},
+             {"text": "Picnic", "when": "the day after the Wednesday gala"}]  # fmt: skip
+    last = complete_dates(draft, start="2028-05-06", end="2028-05-20")[0][-1]
+    assert (last["date"], last["date_confirmed"]) == ("2028-05-11", False)
 
 
 def test_a_date_before_the_phrase_is_read_when_both_agree():
