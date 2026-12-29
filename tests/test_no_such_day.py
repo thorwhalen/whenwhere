@@ -55,6 +55,7 @@ def test_resolve_year_raises(prefer, month, day):
         ("1904-02-28", "past", dt.date(1896, 2, 29)),
         ("2028-02-29", "future", dt.date(2028, 2, 29)),
         ("2026-12-19", "past", dt.date(2024, 2, 29)),
+        ("2028-02-29", "past", dt.date(2028, 2, 29)),
     ],
 )
 def test_leap_day_is_still_found(ref, prefer, expected):
