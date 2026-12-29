@@ -35,25 +35,43 @@ def test_the_days_inside_a_longer_item_are_unknown_not_missed():
     assert found["source-dates", "10 May"] == "violated"
 
 
-@pytest.mark.parametrize("category", ["hotel", "Lodging", "car rental"])
-def test_a_stay_does_not_plan_the_days_between(category):
+@pytest.mark.parametrize(
+    "category", ["hotel", "Lodging", "car", "villa", "hôtel", "insurance", ["hotel"], None]
+)
+def test_a_booking_of_several_days_does_not_plan_them(category):
     stay = {"id": "h", "category": category, "date": "2028-05-06", "end_date": "2028-05-11"}
-    found = outcomes([stay], source="8 May: snorkelling")
+    source = "8 May: snorkelling. 11 May: fly home"
+    found = outcomes([stay], source=source)
     assert found["day-coverage", "08"] == found["source-dates", "8 May"] == "violated"
-    assert found["day-coverage", "11"] == "met"  # check-out
-    assert outcomes([stay], stay_categories=())["day-coverage", "08"] == "unknown"
+    # the check-out is on it, but the flight home may be missed
+    assert found["day-coverage", "11"] == found["source-dates", "11 May"] == "unknown"
 
 
-@pytest.mark.parametrize("end_date", ["2028-05-05", "soon", None, "9999-12-31"])
-def test_an_odd_end_date_covers_no_day_of_its_own(end_date):
-    found = outcomes([{"id": "x", "category": "hotel", "date": "2028-05-06", "end_date": end_date}])
+@pytest.mark.parametrize("category", ["note", "marker", "comment"])
+def test_a_note_of_several_days_is_on_its_first(category):
+    note = {"id": "n", "category": category, "date": "2028-05-06", "end_date": "2028-05-11"}
+    found = outcomes([note], source="11 May: fly home")
     assert found["day-coverage", "06"] == "met"
-    assert found["day-coverage", "07"] == "violated"
+    assert found["day-coverage", "11"] == found["source-dates", "11 May"] == "violated"
 
 
-def test_a_category_that_is_no_text_stops_nothing():
-    item = {"id": "x", "category": ["hotel"], "date": "2028-05-06", "end_date": "2028-05-09"}
-    assert outcomes([item])["day-coverage", "08"] == "unknown"
+def test_what_fills_its_days_can_be_named_and_is_shown_as_a_warning():
+    course = {"id": "x", "category": "Course ", "date": "2028-05-06", "end_date": "2028-05-09"}
+    trip = {"start": "2028-05-06", "end": "2028-05-09", "items": [course]}
+    params = {"source": "8 May: lesson", "ref": "2028-01-01"}
+    fs = validate_plan(trip, **params, spanning_categories=["course"])
+    maybe = [f for f in fs if f.check in ("day-coverage", "source-dates") and f.outcome == "unknown"]
+    assert [(f.subject, f.severity) for f in maybe] == [
+        ("2028-05-07", "warning"), ("2028-05-08", "warning"), ("8 May", "warning"),
+    ]  # fmt: skip
+    assert "x (2028-05-06 to 2028-05-09)" in maybe[0].message and maybe[2].evidence
+
+
+@pytest.mark.parametrize("end_date", ["2028-05-05", "soon", None])
+def test_an_odd_end_date_covers_no_day_of_its_own(end_date):
+    cruise = {"id": "x", "category": "cruise", "date": "2028-05-07", "end_date": end_date}
+    found = outcomes([cruise])
+    assert [found["day-coverage", d] for d in ("06", "07", "08")] == ["violated", "met", "violated"]
 
 
 def dated(when, *, heading=None, **params):
@@ -67,36 +85,85 @@ def dated(when, *, heading=None, **params):
     return last["date"], last["date_source"], last["date_confirmed"]
 
 
+@pytest.mark.parametrize("heading", [None, "Wed 10 May"])
+@pytest.mark.parametrize(
+    "when, date",
+    [
+        ("the day after the concert", "2028-05-08"),
+        ("the following day after the concert at the opera", "2028-05-08"),
+        ('The day after "Concert"', "2028-05-08"),
+        ("le lendemain du concert", "2028-05-08"),
+        ("le jour suivant le concert", "2028-05-08"),
+        ("le surlendemain du concert", "2028-05-09"),
+        ("la veille du concert", "2028-05-06"),
+        ("the day before the concert", "2028-05-06"),
+        ("the day after the concert on 7 May", "2028-05-08"),
+        ("the day after the 10 May gala", "2028-05-11"),
+        ("le lendemain du 10 mai", "2028-05-11"),
+        ("al día siguiente del 10 de mayo", "2028-05-11"),
+        ("the day after the Wednesday gala", "2028-05-11"),
+    ],
+)
+def test_a_day_counted_from_what_the_phrase_names(when, date, heading):
+    assert dated(when, heading=heading) == (date, "inferred", False)
+
+
+@pytest.mark.parametrize("heading", [None, "Tue 9 May"])
 @pytest.mark.parametrize(
     "when",
-    ["the day after the concert", "The day after Anna's recital", "the day after we land",
-     "le lendemain du concert", "il giorno dopo il concerto", "il giorno dopo l'arrivo",
-     "al día siguiente del concierto", "al día siguiente a la boda", "no dia seguinte ao concerto",
-     "am Tag nach dem Konzert", "the day before the concert"],
+    ["The day after Anna's recital", "the day after we land", "the day after 2 recitals",
+     "il giorno dopo il ballo", "il giorno dopo l'arrivo", "il giorno seguente al ballo",
+     "al día siguiente de la boda", "el día después del baile", "no dia seguinte ao baile",
+     "am Tag nach dem Ball", "am Tag nach unserer Ankunft", "am Folgetag des Balls",
+     "le lendemain des noces", "am nächsten Tag nach dem Ball"],
 )  # fmt: skip
-@pytest.mark.parametrize("heading", [None, "Wed 10 May"])
-def test_a_day_counted_from_something_named_waits_for_a_person(when, heading):
-    date, source, confirmed = dated(when, heading=heading)
-    assert (source, confirmed) == ("proposed", False)
+def test_a_name_that_is_not_found_waits_for_a_person(when, heading):
+    assert dated(when, heading=heading) == ("2028-05-10", "proposed", False)
 
 
-def test_a_day_counted_from_something_named_goes_to_infer():
+def test_a_day_counted_from_something_named_goes_to_infer_first():
     def ask(line, so_far):
-        return {"anchor": "concert", "offset_days": 1, "reason": line["when"]}
+        return {"anchor": "museum", "offset_days": 1, "reason": line["when"]}
 
-    assert dated("the day after the concert", infer=ask) == ("2028-05-08", "inferred", False)
+    assert dated("the day after the concert", infer=ask) == ("2028-05-10", "inferred", False)
+
+
+def test_the_next_day_after_a_date_that_waits_waits_too():
+    draft = [{"text": "Concert", "date": "2028-05-07"},
+             {"text": "Picnic", "when": "the day after the concert"},
+             {"text": "Walk", "when": "next day"}]  # fmt: skip
+    lines, _ = complete_dates(draft, start="2028-05-06")
+    assert [(ln["date"], ln["date_confirmed"]) for ln in lines[1:]] == [
+        ("2028-05-08", False), ("2028-05-09", False),
+    ]  # fmt: skip
+    draft[1]["date_confirmed"] = True
+    lines, _ = complete_dates(draft, start="2028-05-06")
+    assert (lines[2]["date_source"], lines[2]["date_confirmed"]) == ("relative", True)
 
 
 @pytest.mark.parametrize(
     "when",
     ["the day after", "the day after, early", "The day after at 10", "the day after in the morning",
-     "next day", "the following day after lunch", "le lendemain", "le lendemain à 10h",
-     "il giorno dopo", "il giorno dopo alle 10", "al día siguiente a las 10", "no dia seguinte às 10",
-     "am nächsten Tag"],
+     "the day after breakfast", "the day after that", "next day", "the following day after lunch",
+     "le lendemain", "le lendemain à 10h", "le lendemain de 9h à 11h", "le lendemain de bonne heure",
+     "il giorno dopo", "il giorno dopo alle 10", "il giorno dopo la colazione",
+     "al día siguiente a las 10", "al día siguiente a las diez", "al día siguiente a la una",
+     "al día siguiente al amanecer", "no dia seguinte às 10", "no dia seguinte à tarde",
+     "no dia seguinte ao meio-dia", "am nächsten Tag", "am nächsten Tag nach 10 Uhr",
+     "am nächsten Tag nach dem Frühstück"],
 )  # fmt: skip
 def test_the_next_day_follows_the_previous_item(when):
     assert dated(when) == ("2028-05-10", "relative", True)
 
 
-def test_a_date_beside_the_phrase_is_read():
+def test_a_date_before_the_phrase_is_read():
     assert dated("8 May, the day after the concert") == ("2028-05-08", "read", True)
+
+
+def test_the_phrases_can_be_turned_off():
+    assert dated("the day after the ball", anchored_day={}) == ("2028-05-10", "relative", True)
+
+
+def test_a_when_that_is_no_text_is_not_read_beside_a_date():
+    lines, _ = complete_dates([{"text": "x", "date": "2028-05-07", "when": 10}], start="2028-05-06")
+    assert lines[0]["date_source"] == "given"

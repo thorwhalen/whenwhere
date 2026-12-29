@@ -43,6 +43,8 @@ from whenwhere.geo import has_coordinates
 from whenwhere.itinerary import (
     DFLT_CHECKS,
     DFLT_EXEMPT_CATEGORIES,
+    DFLT_SPANNING_CATEGORIES,
+    _category,
     _day,
     _exempt,
     _item_unread,
@@ -59,14 +61,6 @@ from whenwhere.mentions import find_dates
 UNCONFIRMED_SOURCES = frozenset({"inferred", "proposed"})
 
 
-#: Categories of an item one sleeps in or keeps for days: the days between its first and its
-#: last are not planned by it.
-DFLT_STAY_CATEGORIES = frozenset(
-    {"hotel", "hostel", "lodging", "accommodation", "stay", "apartment", "camping", "base",
-     "car", "rental", "car rental", "pass"}
-)  # fmt: skip
-
-
 def _last_day(item: Mapping) -> dt.date | None:
     """The day the item ends: its ``end_date`` when that can be read and is not before its
     ``date``, else its ``date``."""
@@ -76,29 +70,38 @@ def _last_day(item: Mapping) -> dt.date | None:
     return max(first, as_date(item["end_date"]))
 
 
-def _days_filled(items: Iterable[Mapping], stay_categories: Iterable[str]):
-    """``(ends, spanning)`` of the dated items: the days one starts or ends on, and those
-    that go on for days, stays left out, as ``(first, last, item)``."""
-    stays = {c.casefold() for c in stay_categories}
-    ends, spanning = set(), []
-    for item in items:
+def _days_carried(it: Mapping, spanning_categories: Iterable[str]):
+    """``(days, longer)``: the days that have an item, and the items of more than one day as
+    ``(first, last, spans, item)``. A note's or a marker's ``end_date`` counts for nothing."""
+    spanning = {c.casefold() for c in spanning_categories}
+    days, longer = set(), []
+    for item in _items(it):
         first, last = _day(item), _last_day(item)
         if first is None:
             continue
-        ends |= {first, last}
-        stay = str(item.get("category")).casefold() in stays
-        if (last - first).days > 1 and not stay:
-            spanning.append((first, last, item))
-    return ends, spanning
+        days.add(first)
+        category = _category(item).strip()
+        if first == last or category in DFLT_EXEMPT_CATEGORIES:
+            continue
+        spans = category in spanning
+        if spans:
+            days.add(last)
+        longer.append((first, last, spans, item))
+    return days, longer
 
 
-def _only_spanned(check: str, subject: str, day: dt.date, spanning, evidence=None):
-    """The finding for a day that lies inside a longer item and has none of its own, or None."""
-    for first, last, item in spanning:
-        if first < day < last:
-            return Finding(check, subject, UNKNOWN, INFO,
-                           f"no item of its own on {day}, which lies inside {_subject(item)} "
-                           f"({first} to {last})", evidence=dict(evidence or {}))  # fmt: skip
+def _maybe_carried(check: str, subject: str, day: dt.date, longer, evidence=None):
+    """The ``unknown`` finding for a day with no item of its own that lies inside a cruise, or
+    on which a stay ends; None for any other."""
+    for first, last, spans, item in longer:
+        if spans and first < day < last:
+            why = f"it lies inside {_subject(item)} ({first} to {last})"
+        elif not spans and day == last:
+            why = f"{_subject(item)} ends on it"
+        else:
+            continue
+        return Finding(check, subject, UNKNOWN, WARNING,
+                       f"no item of its own on {day}, but {why}", evidence=dict(evidence or {}))  # fmt: skip
     return None
 
 
@@ -164,27 +167,27 @@ def check_day_coverage(
     it: Mapping,
     *,
     severity: str = WARNING,
-    stay_categories: Iterable[str] = DFLT_STAY_CATEGORIES,
+    spanning_categories: Iterable[str] = DFLT_SPANNING_CATEGORIES,
 ) -> list[Finding]:
     """Each day of the trip has at least one item; an empty day may be a missed date.
 
-    An item with an ``end_date`` is on its first and its last day. A day between, with no
-    item of its own, is ``unknown`` ("day 2 of the cruise"), but for ``stay_categories``: a
-    hotel booked for the week does not plan its days."""
+    An item of ``spanning_categories`` (a night train, a cruise) is also on the day of its
+    ``end_date``, and a day between is ``unknown`` ("day 2 of the cruise"). Of any other, such
+    as a hotel, only the last day is ``unknown`` (the check-out): it does not plan the days."""
     if not it.get("start") or not it.get("end"):
         return []
     if why := _unread(it, _TRIP_FIELDS):
         return [_not_checked("day-coverage", "itinerary", why)]
     start, end = as_date(it["start"]), as_date(it["end"])
-    days, spanning = _days_filled(_items(it), stay_categories)
+    days, longer = _days_carried(it, spanning_categories)
     lost = _dates_unread("day-coverage", it)
     out = [*lost]
     for k in range((end - start).days + 1):
         d = start + dt.timedelta(days=k)
         if d in days:
             out.append(Finding("day-coverage", d.isoformat(), MET, INFO, "has items"))
-        elif inside := _only_spanned("day-coverage", d.isoformat(), d, spanning):
-            out.append(inside)
+        elif maybe := _maybe_carried("day-coverage", d.isoformat(), d, longer):
+            out.append(maybe)
         elif lost:
             out.append(_maybe_missed("day-coverage", d.isoformat()))
         else:
@@ -200,19 +203,18 @@ def check_source_dates(
     locale: str | None = None,
     min_confidence: str = "low",
     severity: str = WARNING,
-    stay_categories: Iterable[str] = DFLT_STAY_CATEGORIES,
+    spanning_categories: Iterable[str] = DFLT_SPANNING_CATEGORIES,
 ) -> list[Finding]:
     """Every date the ``source`` text mentions is carried by an item (no ``source``: no
-    findings), as its ``date`` or its ``end_date``. A mention no item carries is ``violated``
-    (a likely miss); an ambiguous or relative one is ``unknown``, with what it needs, as is a
-    day inside a longer item that is no stay (see :func:`check_day_coverage`); one outside
-    the trip is flagged."""
+    findings). A mention no item carries is ``violated`` (a likely miss); an ambiguous or
+    relative one is ``unknown``, with what it needs, as is a day that may belong to a longer
+    item (see :func:`check_day_coverage`); one outside the trip is flagged."""
     if not source:
         return []
     if why := _unread(it, _TRIP_FIELDS):
         return [_not_checked("source-dates", "itinerary", why)]
     start, end = it.get("start") or None, it.get("end") or None
-    carried, spanning = _days_filled(_items(it), stay_categories)
+    carried, longer = _days_carried(it, spanning_categories)
     lost = _dates_unread("source-dates", it)
     out = [*lost]
     for m in find_dates(source, start=start, end=end, locale=locale,
@@ -235,8 +237,8 @@ def check_source_dates(
                     "source-dates", subj, MET, INFO, f"{d} is in the plan", evidence=ev
                 )
             )
-        elif inside := _only_spanned("source-dates", subj, d, spanning, ev):
-            out.append(inside)
+        elif maybe := _maybe_carried("source-dates", subj, d, longer, ev):
+            out.append(maybe)
         elif lost:
             out.append(_maybe_missed("source-dates", subj, ev))
         else:
